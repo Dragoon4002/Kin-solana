@@ -1,0 +1,32 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+
+# Confidential UI reference screenshots — never commit/share
+/references/
+
+# Private planning notes (kept local)
+/tasks/
+
+/.vercel/
+
+# local screen recordings (too big for git)
+/videos/
+/docs/presentation/screenshots/
+/docs/presentation/youtube-thumbnail-*.png
+
+# Local Claude Code settings + agents copied from ~/.claude/agent-library (never commit)
+/.claude/settings.json
+/.claude/settings.local.json
+/.claude/agents/typescript-reviewer.md
+/.claude/agents/react-reviewer.md
+/.claude/agents/react-build-resolver.md
+
+# Parked code and archived docs — local only
+/.local/
+/solana/target/
+/solana/.anchor/
+/solana/.surfpool/
+/solana/test-ledger/

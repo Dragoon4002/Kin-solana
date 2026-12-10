@@ -1,0 +1,80 @@
+Kin — Long Tail Track Submission (paste-ready, field by field)
+Solana Mobile × CoinGecko track. Fill every TODO before submitting. Earlier drafts (GTM, description) are in git history.
+
+────────────────────────────────────────
+LINK TO YOUR SUBMISSION
+https://github.com/Dragoon4002/Kin-solana
+(Repo README links the APK, demo video, screenshots and setup. Swap for the demo video link if you prefer judges land on the video first.)
+
+────────────────────────────────────────
+TWEET LINK
+TODO: link to your X post/thread tagging @solanamobile @coingecko_api @superteam
+
+────────────────────────────────────────
+PUBLIC GITHUB REPOSITORY
+https://github.com/Dragoon4002/Kin-solana
+(TODO: make the repo public first.)
+
+────────────────────────────────────────
+LINK TO YOUR INSTALLABLE APK
+https://github.com/Dragoon4002/Kin-solana/releases/tag/v1.0.0
+
+────────────────────────────────────────
+DEMO VIDEO (≤3 min, shows the wallet flow)
+TODO: public YouTube / Loom / X link (script: docs/presentation/Kin_Solana_Demo_Script.txt)
+
+────────────────────────────────────────
+PROJECT NAME AND ONE-LINE PITCH
+Kin — crypto made family-friendly: send dollars to @mum like a message and see them in your own currency, set up money with family rules (allowances that stream by the second, dated gifts, chores, family pots, savings circles, red packets), and learn trading with pretend money on live CoinGecko prices — all on your phone, signed in your own Solana wallet.
+
+────────────────────────────────────────
+WHAT ROLE DOES COINGECKO API PLAY IN YOUR PROJECT?
+CoinGecko is how Kin turns stablecoin balances into "my money" and keeps people informed:
+
+- Local currency everywhere: /simple/price (USDC in INR, PHP, MXN, NGN, AED, GBP, EUR) converts every balance and amount in the app into the user's own currency.
+- Token price alerts: pick a token, above/below a USD price → push notification when it crosses. The screen shows the live price from /coins/markets; a server checker makes one /coins/markets call for every watched coin every 30 min and sends one-shot Expo pushes.
+- Your money: mainnet token holdings valued with live prices.
+- Practice trading (paper money, nothing leaves the wallet): $10,000 of pretend money shared by Practice spot (buy/sell coins at live /coins/markets prices, /coins/{id}/market_chart charts) and Practice perps (long/short with 2–20x leverage on live /derivatives prices: open-interest-weighted mark, funding, open interest; live P/L, liquidation, close). Swap shows live prices for the real Jupiter swap.
+
+The API key lives only on our server (/api/cg/* proxy with a path allowlist and per-path caching). It is never in the APK or the repo. "Data by CoinGecko" is shown on every screen with CoinGecko data: Practice, Price alerts, Trade, Swap, Spot, Perps, Your money, and — whenever the local currency isn't USD — every money screen (live FX), plus Home's "1 dollar = …" line.
+
+────────────────────────────────────────
+HOW DOES YOUR APP USE SOLANA (MOBILE WALLET ADAPTER OR SEEKER CONNECT)?
+- Native Android app (Expo / React Native) created from the official template: npx solana-mobile@latest create -t expo-kit-anchor. Not a wrapped web app.
+- Mobile Wallet Adapter is the only account layer: authorize on connect, one signed "Kin session" message for private reads (contacts, messages, alerts), and every money action. No stored keys, no custody server, no relayer — the wallet signs and pays its own fee.
+- Every write goes through one path: build with the generated client for our own Anchor program → simulate first (a failing payment never opens the wallet) → MWA signTransactions → Kin sends and confirms. Works with Phantom (Testnet Mode) and Solana Mobile Fake Wallet.
+- Our Solana program "kin" (Anchor, devnet, USDC, transfer_checked, PDA vaults): @names, escrow (gifts, chores, pay links), streams (live allowance), pots and savings jars, savings circles, autopay mandates, red packets. LiteSVM tests per money-moving branch. Program: 8BS7dSf31zsGmfFAtoW9JFNPxuYQEL86Paxa5A9iW4wY (devnet).
+- Mainnet swaps via Jupiter, signed through the same MWA session.
+- Shareable win cards are Solana Blinks (actions.json + /api/actions): a friend can chip in to a pot straight from the card.
+- Phone-native: camera QR pay, push notifications, haptics, share sheet, getkin.space links that open the app (Android App Links).
+
+────────────────────────────────────────
+TEAM MEMBERS' X HANDLES
+@DragoonSd4
+TODO: add other team members, if any.
+
+────────────────────────────────────────
+ANY FEEDBACK ON BUILDING WITH COINGECKO API?
+(Draft from what we hit while building — edit to your own words.)
+- /coins/markets returning price, name, symbol and image in one batched call made both the token picker and the alert checker simple: one request for every watched coin.
+- /derivatives gave us real funding and open interest across venues in one call, enough to run a believable paper perps simulator.
+- For mobile apps, a client-safe restricted key (path/origin-scoped, read-only) would remove the need for a proxy server just to keep the key out of the APK.
+- Native price-alert webhooks (CoinGecko pushes when a threshold is crossed) would replace our polling cron.
+- Clearer per-endpoint rate-limit and cache-freshness guidance in the docs would help pick cache times.
+
+────────────────────────────────────────
+ANYTHING ELSE?
+How to try it (≈3 min):
+1. Install the APK → Get started → approve in your wallet (Phantom with Testnet Mode on, network Solana Devnet — or Solana Mobile Fake Wallet).
+2. "Pick your Kin name" → Get test money: 1 devnet SOL (fees) + devnet USDC from faucet.circle.com.
+3. Pick an @handle → Home shows your balance in your local currency.
+4. Send → @sounak → sign → printed receipt with "Delivered in Xs" and Verify on the explorer.
+5. Bell → Set alerts → token price alert (push when crossed).
+6. Explore → Live allowance (grows every second), Jars, Family pot, Circles, Gifts, Chores, Autopay, Red packets.
+Home → Practice: practice spot and practice perps with pretend money (no wallet prompt). Swap is the only real-money mainnet screen — skip it or use a small amount.
+
+Links: program on devnet https://explorer.solana.com/address/8BS7dSf31zsGmfFAtoW9JFNPxuYQEL86Paxa5A9iW4wY?cluster=devnet · backend https://kin-api-vhn4.onrender.com
+
+Built from 1 Dec: everything in this entry — the Solana program, the native Android app on MWA, all CoinGecko features and Blinks — was built from 10 Dec 2026.
+
+Known limits: devnet USDC for program money; upgrade authority still held by the deploy key (to be burned after the final deploy); backend on Render's free plan, so the first request after idle can take ~50 s; APK signed with a debug key (not a store build).

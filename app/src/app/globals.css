@@ -1,0 +1,447 @@
+@import "tailwindcss";
+
+/*
+ * Kin design tokens. ALL colors live here — components use token classes only
+ * (bg-surface, text-ink, bg-brand…). Change the palette by editing this block.
+ * light-dark(<light>, <dark>) follows `color-scheme`: system by default,
+ * forced via <html data-theme="light|dark"> (set by Settings → Appearance).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* surfaces */
+  --bg: light-dark(#faf7f3, #0d0c0b);
+  --surface: light-dark(#ffffff, #171513);
+  --surface-2: light-dark(#f3eee8, #201d1a);
+  --line: light-dark(#e9e2d9, #2b2723);
+  --ink: light-dark(#1b1815, #f6f1ea);
+  --muted: light-dark(#776e66, #9a9088);
+
+  /* brand (terracotta) */
+  --brand: light-dark(#e2573b, #ec6a4f);
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in oklab, var(--brand) 14%, transparent);
+
+  /* status */
+  --good: light-dark(#1f9d6b, #3cc28a);
+  --bad: light-dark(#d64545, #f06a6a);
+  --warn: light-dark(#c9851a, #f0b445);
+
+  /* playful palette — Moments cards, Kinko, celebrations */
+  --fun-1: #22b573; /* green */
+  --fun-2: #f2b830; /* yellow */
+  --fun-3: #6c4ee0; /* purple */
+  --fun-4: #ec5a7c; /* pink */
+  --fun-5: #3b8cf0; /* blue */
+  --fun-ink: #ffffff;
+
+  /* Kinko */
+  --kinko-body: #9d8cf6;
+  --kinko-shade: #7e6be6;
+  --kinko-ink: #1b1530;
+  --kinko-cheek: #ff9bb3;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-fun-1: var(--fun-1);
+  --color-fun-2: var(--fun-2);
+  --color-fun-3: var(--fun-3);
+  --color-fun-4: var(--fun-4);
+  --color-fun-5: var(--fun-5);
+  --color-fun-ink: var(--fun-ink);
+  --color-kinko: var(--kinko-body);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-serif);
+}
+
+html, body { background: var(--bg); color: var(--ink); overscroll-behavior-x: none; }
+body { font-family: var(--font-jakarta), system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Tab page slide-in after a swipe/tab change (set by NavBar). */
+@keyframes kin-in-next { from { transform: translateX(28px); opacity: 0; } }
+@keyframes kin-in-prev { from { transform: translateX(-28px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-navdir="next"] main { animation: kin-in-next 0.28s ease-out; }
+  html[data-navdir="prev"] main { animation: kin-in-prev 0.28s ease-out; }
+}
+
+/* Micro motion for small wins and errors. `kin-pop` = springy scale-in (checks, badges), `kin-rise` = fade up
+   (titles; stagger with animation-delay), `kin-ring` = one soft pulse ring behind a check, `kin-shake` = error nudge. */
+@keyframes kin-pop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes kin-rise { from { transform: translateY(10px); opacity: 0; } }
+@keyframes kin-ring { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes kin-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes kin-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+/* In the components layer so Tailwind's `[animation-delay:…]` utilities (utilities layer) win over the shorthand's
+   delay; unlayered, the shorthand reset every stagger to 0 ms. Inline style delays win either way. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .kin-pop { animation: kin-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+    .kin-rise { animation: kin-rise 0.4s ease-out both; }
+    .kin-ring { animation: kin-ring 0.9s ease-out 0.2s both; }
+    .kin-shake { animation: kin-shake 0.35s ease-in-out; }
+    .kin-draw { animation: kin-draw 0.26s ease-out backwards; }
+  }
+}
+
+/* ── Receipt ticket (components/receipt/ReceiptTicket.tsx) ─────────────────────────────────────────────
+   Printer slot drawn over the paper; .kt-feed clips at the slot's lip so the paper comes out of it.
+   Paper stays off-white in both themes; the metal follows the theme. */
+.kt-printer {
+  --kt-paper: #f5f0e6; --kt-ink: #24201b; --kt-muted: #756c61; --kt-good: #1f9d6b; --kt-line: #b9ae9f;
+  --kt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --kt-edges: linear-gradient(90deg, rgb(0 0 0 / 0.06), transparent 7%, transparent 93%, rgb(0 0 0 / 0.06));
+  position: relative;
+}
+.kt-slot {
+  position: relative; z-index: 2; height: 30px; border-radius: 999px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, light-dark(#f2f2f4, #8d9097) 0%, light-dark(#b9bbc1, #4b4d53) 45%, light-dark(#9a9ca3, #36383d) 55%, light-dark(#d6d7db, #64676e) 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -1px 0 rgb(0 0 0 / 0.35) inset, 0 8px 18px -6px rgb(0 0 0 / 0.55);
+}
+/* The dark mouth the paper comes out of. */
+.kt-slot::after {
+  content: ""; position: absolute; inset: 11px 14px 9px; border-radius: 999px;
+  background: linear-gradient(180deg, #000, #1a1917 70%, #2b2925);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.8) inset, 0 1px 0 rgb(255 255 255 / 0.25);
+}
+/* Feed window: starts at the mouth; sides/bottom open for the shadow and for pulling the paper down. */
+.kt-feed { position: relative; z-index: 1; margin-top: -10px; padding: 0 14px; clip-path: inset(0 -60px -300vh -60px); }
+/* Curl: the paper bends into the slot, so its top is in shade (fixed to the slot, not the paper). */
+.kt-feed::before {
+  content: ""; position: absolute; z-index: 1; left: 14px; right: 14px; top: 0; height: 34px; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.12) 40%, transparent);
+}
+/* The moving piece. No filter here (filter + mask + transform on one moving layer raster-glitched): the shadow is
+   its own unmasked box behind the sheet, stopping short of the scallops. Pull down: touch-action leaves downward
+   pulls to the page script, upward swipes still scroll (useTearOff flips it to pan-y once scrolled). */
+.kt-paper { position: relative; transform-origin: 50% 0; touch-action: pan-y; touch-action: pan-down; backface-visibility: hidden; border-radius: 2px; }
+.kt-paper:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+.kt-shadow { position: absolute; left: 3px; right: 3px; top: -120vh; bottom: 14px; box-shadow: 0 10px 14px rgb(0 0 0 / 0.35), 0 2px 2px rgb(0 0 0 / 0.2); }
+/* Paper still inside the printer: comes out of the slot when pulled, so the top stays held. */
+.kt-lead { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); /* tucks under the sheet: no seam */ height: 120vh; background: var(--kt-noise), var(--kt-edges), var(--kt-paper); }
+.kt-sheet {
+  position: relative;
+  color: var(--kt-ink);
+  background: var(--kt-noise), var(--kt-edges), linear-gradient(180deg, var(--kt-paper) 85%, #ece5d8);
+  /* Scalloped tear at the bottom: 18px bites. */
+  --kt-bite: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px);
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat, var(--kt-bite) bottom / 18px 14px repeat-x;
+}
+/* Category chips: the row opens by height (grid 0fr → 1fr), chips fade/scale in one after another and out in
+   reverse; the picked chip fills with ink and pops. Transitions only (animationend on the paper drives the sway). */
+.kt-cats { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.kt-cats[data-open="true"] { grid-template-rows: 1fr; }
+.kt-cat {
+  background: rgb(36 32 27 / 0.07); color: var(--kt-ink); opacity: 0; scale: 0.8; translate: 0 -6px;
+  transition: opacity 160ms ease, scale 200ms ease, translate 200ms ease, background-color 200ms ease, color 200ms ease;
+  transition-delay: calc((9 - var(--i)) * 12ms); /* exit: last in, first out */
+}
+.kt-cats[data-open="true"] .kt-cat { opacity: 1; scale: 1; translate: 0; transition-delay: calc(60ms + var(--i) * 22ms); }
+.kt-cats[data-open="true"] .kt-cat:active { scale: 0.92; transition-delay: 0ms; }
+.kt-cat[aria-checked="true"] { background: var(--kt-ink); color: var(--kt-paper); }
+.kt-cats[data-open="true"] .kt-cat[aria-checked="true"] { scale: 1.06; transition-delay: 0ms; }
+/* New category name slides into the pill. */
+@keyframes kt-swap { from { opacity: 0; translate: 0 6px; } }
+.kt-swap { animation: kt-swap 220ms ease-out; }
+/* Note: reads like printed text; dashed underline shows it's editable, solid while typing. */
+.kt-note { field-sizing: content; min-height: 2.75rem; overflow-wrap: anywhere; border-bottom: 1.5px dashed var(--kt-line); transition: border-color 160ms ease; }
+.kt-note:focus { border-bottom-style: solid; border-color: var(--kt-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .kt-cats, .kt-cat { transition: none; }
+  .kt-swap { animation: none; }
+}
+
+/* Tension: perforation at the mouth darkens as you pull. Stub: the strip left in the slot after the tear. */
+.kt-perf {
+  position: absolute; z-index: 2; left: 18px; right: 18px; top: 12px; height: 4px; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, var(--kt-ink) 1.3px, transparent 1.8px) 0 50% / 7px 4px repeat-x;
+}
+.kt-stub { position: absolute; left: 14px; right: 14px; top: 0; height: 12px; opacity: 0; pointer-events: none; background: var(--kt-noise), var(--kt-paper); }
+.kt-hint {
+  position: absolute; z-index: 2; left: 50%; top: 13px; translate: -50% 0; display: flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--kt-muted); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 400ms ease-out;
+}
+.kt-hint[data-on="true"] { opacity: 0.85; }
+.kt-sheet ::selection { background: rgb(31 157 107 / 0.25); }
+.kt-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: var(--kt-muted); }
+.kt-dash { width: 100%; border: 0; border-top: 2px dashed var(--kt-line); opacity: 0.8; }
+.kt-cols > :first-child { border-right: 2px dashed var(--kt-line); }
+.kt-pill { background: rgb(36 32 27 / 0.07); color: var(--kt-ink); }
+/* Static paper (Activity Moments, Cash out quote/details; demo Slip Paper). Shadow = its own unmasked box behind the
+   paper, stopping short of the scallops. Never `filter: drop-shadow`: filter over a masked sheet raster-glitches
+   (white stripes) while scrolling — same fix as .kt-shadow. kd- name kept so the demo shares it. */
+.kd-paper-shadow { position: relative; isolation: isolate; }
+.kd-paper-shadow::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 3px 14px; border-radius: 4px; pointer-events: none;
+  box-shadow: 0 6px 8px rgb(0 0 0 / 0.22), 0 1px 1px rgb(0 0 0 / 0.18);
+}
+.kt-ok { background: rgb(31 157 107 / 0.14); color: var(--kt-good); }
+/* Primary action: cream like the paper on dark, ink on light (cream on cream would vanish). */
+.kt-cream { background: light-dark(#24201b, #f5f0e6); color: light-dark(#f5f0e6, #24201b); }
+
+/* Feed: stepped like a print head (push, hitch, push), overshoot, then the hanging end sways once. 2D only, no
+   sub-pixel side wobble; ends exactly at 0. translate / rotate are separate properties, so they never fight. */
+@keyframes kt-feed {
+  0%   { translate: 0 -100%; }
+  16%  { translate: 0 -80%; }
+  21%  { translate: 0 -79%; }
+  37%  { translate: 0 -57%; }
+  42%  { translate: 0 -56%; }
+  58%  { translate: 0 -33%; }
+  63%  { translate: 0 -32%; }
+  82%  { translate: 0 -4%; }
+  90%  { translate: 0 1.5%; }
+  100% { translate: 0 0; }
+}
+@keyframes kt-sway {
+  0%   { rotate: 0deg; }
+  30%  { rotate: 0.9deg; }
+  60%  { rotate: -0.5deg; }
+  82%  { rotate: 0.2deg; }
+  100% { rotate: 0deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kt-paper {
+    animation-name: kt-feed, kt-sway;
+    animation-duration: 1250ms, 800ms;
+    animation-delay: 120ms, 1370ms;
+    animation-timing-function: ease-in-out, ease-in-out;
+    animation-fill-mode: backwards, none;
+  }
+}
+
+/* ── Slips + gifts (components/receipt/Slip.tsx, components/gift/*), moved from the /demo Section E (approved Oct 13). */
+@keyframes kd-calm { from { transform: translateY(6px); opacity: 0; } }
+@keyframes kd-fade { from { opacity: 0; } }
+.kd-sheet-flat { color: var(--kt-ink); background: var(--kt-noise), var(--kt-edges), var(--kt-paper); border-radius: 4px; }
+@keyframes kd-stamp { 0% { transform: scale(1.8); opacity: 0; } 70% { transform: scale(0.94); opacity: 0.9; } 100% { transform: scale(1); opacity: 0.85; } }
+.kd-stamp { opacity: 0.85; mix-blend-mode: multiply; }
+@media (prefers-reduced-motion: no-preference) {
+  .kd-stamp { animation: kd-stamp 360ms cubic-bezier(0.3, 0.7, 0.3, 1.1) 1450ms backwards; }
+}
+/* E1 gift send (EGift.tsx GiftSend): data-phase note → fold → box → closed → lift → fly. Transitions only, so a
+   static state mounts in its pose without playing; JS skips straight to the text with reduced motion. */
+.kd-gift { position: relative; height: 470px; margin-inline: auto; width: 280px; flex-shrink: 0; }
+.kd-gift-fly { position: absolute; inset: 0; perspective: 1100px; transform-origin: 50% 85%; }
+.kd-note { position: absolute; inset: 0 0 auto; height: 330px; transform-style: preserve-3d; transform-origin: 50% 165px; z-index: 2; }
+.kd-note-shadow { position: absolute; inset: 0 3px; border-radius: 4px; transform: translateZ(-1px); box-shadow: 0 8px 14px rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.18); }
+.kd-panel { position: absolute; inset-inline: 0; height: 110px; transform-style: preserve-3d; }
+.kd-p0 { top: 0; transform-origin: 50% 100%; }
+.kd-p1 { top: 110px; }
+.kd-p2 { top: 220px; transform-origin: 50% 0; }
+.kd-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; border-radius: 0; }
+.kd-p0 .kd-face { border-radius: 6px 6px 0 0; }
+.kd-p2 .kd-face { border-radius: 0 0 6px 6px; }
+.kd-face-back { display: grid; place-items: center; transform: rotateX(180deg); background-color: color-mix(in oklab, var(--kt-paper) 93%, #6b5a44); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.kd-p0 .kd-face-back { border-radius: 0 0 6px 6px; background-image: linear-gradient(to top, rgb(0 0 0 / 0.1), transparent 30%), var(--kt-noise); }
+.kd-p2 .kd-face-back { border-radius: 6px 6px 0 0; background-image: linear-gradient(rgb(0 0 0 / 0.1), transparent 30%), var(--kt-noise); }
+.kd-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.kd-p0 .kd-shade { background: linear-gradient(to top, rgb(0 0 0 / 0.28), transparent 70%); }
+.kd-p2 .kd-shade { background: linear-gradient(rgb(0 0 0 / 0.28), transparent 70%); }
+
+/* Box: back wall (inside) < note < front < lid. */
+.kd-box-back, .kd-box-front, .kd-lid { position: absolute; left: 50%; opacity: 0; pointer-events: none; } /* the parked lid sat over the amount */
+.kd-box-back { z-index: 1; top: 300px; width: 200px; height: 30px; margin-left: -100px; border-radius: 6px 6px 0 0; background: color-mix(in oklab, var(--brand) 62%, black); }
+.kd-box-front { z-index: 3; top: 322px; width: 200px; height: 140px; margin-left: -100px; border-radius: 4px 4px 14px 14px; overflow: hidden;
+  background: linear-gradient(transparent 0 8px, rgb(0 0 0 / 0.08) 8px 12px, transparent 12px), var(--brand); box-shadow: 0 10px 18px rgb(0 0 0 / 0.22); }
+.kd-lid { z-index: 4; top: 282px; width: 222px; height: 44px; margin-left: -111px; border-radius: 8px; background: color-mix(in oklab, var(--brand) 88%, white); box-shadow: 0 3px 0 rgb(0 0 0 / 0.12); }
+.kd-ribbon { position: absolute; inset-block: 0; left: 50%; width: 26px; margin-left: -13px; background: #f6d36b; box-shadow: inset 3px 0 rgb(0 0 0 / 0.08); }
+.kd-bow { position: absolute; left: 50%; bottom: 36px; width: 84px; margin-left: -42px; fill: #f6d36b; stroke: #f6d36b; transform: scale(0); transform-origin: 50% 90%; filter: none; }
+
+.kd-gift:not([data-phase="note"]) .kd-p2 { transform: rotateX(180deg) translateZ(-1px); }
+.kd-gift:not([data-phase="note"]) .kd-p0 { transform: rotateX(-180deg) translateZ(-2px); }
+.kd-gift:not([data-phase="note"]) .kd-p0 .kd-shade, .kd-gift:not([data-phase="note"]) .kd-p2 .kd-shade { opacity: 1; }
+.kd-gift:not([data-phase="note"]) .kd-note-shadow { inset: 110px 3px; }
+.kd-gift:not([data-phase="note"]) :is(.kd-box-back, .kd-box-front) { opacity: 1; transform: none; }
+.kd-gift:is([data-phase="box"], [data-phase="closed"], [data-phase="lift"], [data-phase="fly"]) .kd-note { transform: translateY(205px) scale(0.6) rotate(-3deg); }
+.kd-gift:is([data-phase="closed"], [data-phase="lift"], [data-phase="fly"]) .kd-lid { opacity: 1; transform: none; }
+.kd-gift:is([data-phase="closed"], [data-phase="lift"], [data-phase="fly"]) .kd-bow { transform: scale(1); }
+.kd-gift[data-phase="lift"] .kd-gift-fly { transform: translateY(-26px) rotate(-4deg) scale(1.04); }
+.kd-gift[data-phase="fly"] .kd-gift-fly { transform: translate(40px, -760px) rotate(-16deg) scale(0.5); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kd-gift { --fold: cubic-bezier(0.45, 0, 0.35, 1); }
+  .kd-p2 { transition: transform 380ms var(--fold); }
+  .kd-p0 { transition: transform 380ms var(--fold) 360ms; }
+  .kd-p2 .kd-shade { transition: opacity 380ms var(--fold); }
+  .kd-p0 .kd-shade { transition: opacity 380ms var(--fold) 360ms; }
+  .kd-note-shadow { transition: inset 380ms var(--fold) 200ms; }
+  .kd-box-back, .kd-box-front { transform: translateY(70px); transition: opacity 260ms ease-out 520ms, transform 360ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 520ms; }
+  .kd-note { transition: transform 480ms cubic-bezier(0.55, 0, 0.8, 0.3); }
+  .kd-lid { transform: translateY(-150px) rotate(-10deg); transition: opacity 120ms ease-out, transform 340ms cubic-bezier(0.3, 1.25, 0.55, 1); }
+  .kd-bow { transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1) 300ms; }
+  .kd-gift-fly { transition: transform 240ms ease-out; }
+  .kd-gift[data-phase="fly"] .kd-gift-fly { transition: transform 560ms cubic-bezier(0.55, 0, 0.9, 0.35); }
+}
+
+/* E1 gift opening (EGift.tsx GiftReveal). Base = the card pose (also reduced motion). data-step (set by JS):
+   drop (falls + bounces, 720) → wait (idle wiggle until tapped) → burst (pop, lid, flaps, confetti; folded note
+   rises 180–800) → unfold (the note's fold transitions, kd-gift[data-phase]) → card (button). */
+.kd-open { position: relative; display: block; width: 300px; height: 430px; margin-inline: auto; flex-shrink: 0; }
+.kd-open[data-step="wait"] { cursor: pointer; }
+.kd-open-drop { display: block; }
+.kd-ob-note { display: block; width: 280px; height: 330px; }
+.kd-open-drop { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.kd-ob-back, .kd-ob-front, .kd-ob-lid, .kd-ob-flap, .kd-ob-floor { position: absolute; left: 50%; }
+.kd-ob-back { z-index: 1; top: 278px; width: 210px; height: 30px; margin-left: -105px; border-radius: 6px 6px 0 0; background: color-mix(in oklab, var(--brand) 62%, black); }
+.kd-ob-flap { z-index: 1; top: 292px; width: 100px; height: 16px; border-radius: 3px; background: color-mix(in oklab, var(--brand) 80%, black); }
+.kd-ob-flap-l { margin-left: -105px; transform-origin: 0 50%; transform: rotate(-118deg); }
+.kd-ob-flap-r { margin-left: 5px; transform-origin: 100% 50%; transform: rotate(118deg); }
+.kd-ob-front { z-index: 3; top: 300px; width: 210px; height: 130px; margin-left: -105px; border-radius: 4px 4px 14px 14px; overflow: hidden;
+  background: linear-gradient(transparent 0 8px, rgb(0 0 0 / 0.08) 8px 12px, transparent 12px), var(--brand); box-shadow: 0 10px 18px rgb(0 0 0 / 0.22); }
+.kd-ob-lid { z-index: 5; top: 286px; width: 232px; height: 44px; margin-left: -116px; border-radius: 8px; background: color-mix(in oklab, var(--brand) 88%, white); box-shadow: 0 3px 0 rgb(0 0 0 / 0.12);
+  transform: translate(70px, -210px) rotate(28deg); opacity: 0; }
+.kd-ob-lid .kd-bow { transform: none; }
+.kd-ob-card { position: absolute; z-index: 2; left: 10px; width: 280px; bottom: 140px; transform-origin: 50% 100%; }
+.kd-ob-bits { position: absolute; z-index: 4; left: 50%; top: 300px; }
+.kd-ob-bits > i { position: absolute; left: -3px; top: 0; opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+.kd-ob-floor { bottom: -8px; width: 230px; height: 16px; margin-left: -115px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent); }
+
+.kd-open:is([data-step="drop"], [data-step="wait"]) .kd-ob-lid { transform: none; opacity: 1; }
+.kd-open:is([data-step="drop"], [data-step="wait"]) .kd-ob-flap { transform: none; }
+.kd-open:is([data-step="drop"], [data-step="wait"]) .kd-ob-card { transform: translateY(190px) scale(0.6); opacity: 0; }
+
+@keyframes kd-ob-drop {
+  0% { transform: translateY(-600px) rotate(-14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
+  55% { transform: translateY(0) rotate(2deg) scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  71% { transform: translateY(-36px) rotate(-1.5deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
+  85% { transform: translateY(0) scale(1.03, 0.96); animation-timing-function: ease-out; }
+  93% { transform: translateY(-6px); }
+  100% { transform: none; }
+}
+@keyframes kd-ob-floor { 0% { transform: scale(0.25); opacity: 0; } 55% { transform: scale(1.06); opacity: 1; } 71% { transform: scale(0.85); } 85%, 100% { transform: none; } }
+@keyframes kd-ob-wiggle { 20% { transform: rotate(-3deg); } 45% { transform: rotate(3.5deg); } 70% { transform: rotate(-2deg) scale(1.02); } 100% { transform: scale(1.03, 0.97); } }
+@keyframes kd-ob-lid { from { transform: none; opacity: 1; } 45% { transform: translate(34px, -150px) rotate(18deg); opacity: 1; } }
+@keyframes kd-ob-flap-l { from { transform: none; } }
+@keyframes kd-ob-flap-r { from { transform: none; } }
+@keyframes kd-ob-bit { 0% { transform: scale(0.3); opacity: 0; } 8%, 65% { opacity: 1; } 70% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 70px)) rotate(calc(var(--r) + 200deg)); opacity: 0; } }
+@keyframes kd-ob-idle { 0%, 55%, 100% { transform: none; } 64% { transform: rotate(-4deg); } 73% { transform: rotate(4deg) scale(1.03); } 82% { transform: rotate(-2deg); } }
+@keyframes kd-ob-pop { 35% { transform: scale(1.12, 0.88); } 70% { transform: scale(0.97, 1.04); } }
+@keyframes kd-ob-rise { from { transform: translateY(200px) scale(0.5); opacity: 0; } 25% { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kd-open[data-step="drop"] .kd-open-drop { animation: kd-ob-drop 720ms backwards; }
+  .kd-open[data-step="drop"] .kd-ob-floor { animation: kd-ob-floor 720ms linear backwards; }
+  .kd-open[data-step="wait"] .kd-open-drop { animation: kd-ob-idle 1.8s ease-in-out 200ms infinite; }
+  .kd-open[data-step="burst"] .kd-open-drop { animation: kd-ob-pop 320ms ease-out; }
+  .kd-open[data-step="burst"] .kd-ob-lid { animation: kd-ob-lid 620ms cubic-bezier(0.2, 0.7, 0.4, 1) backwards; }
+  .kd-open[data-step="burst"] .kd-ob-flap-l { animation: kd-ob-flap-l 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 30ms backwards; }
+  .kd-open[data-step="burst"] .kd-ob-flap-r { animation: kd-ob-flap-r 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 30ms backwards; }
+  .kd-open[data-step="burst"] .kd-ob-bits > i { animation: kd-ob-bit 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) 10ms backwards; }
+  .kd-open[data-step="burst"] .kd-ob-card { animation: kd-ob-rise 620ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 180ms backwards; }
+  .kd-open-hint { animation: kd-fade 400ms ease-out backwards; }
+  .kd-open-cta { animation: kd-calm 320ms ease-out backwards; }
+  .kd-open .kd-stamp { animation-delay: 0ms; }
+}
+
+/* Gift box like a leather keepsake box seen from above-left: matte body with a collar line, open top showing the
+   inner back wall, a separate lid with its top face and a flat satin ribbon (no bow). Faces are CSS parallelograms:
+   left side 16 px deep, receding up-left by 24 px (skew = atan(24/16) = 56.3°, atan(16/24) = 33.7°). */
+:is(.kd-box-front, .kd-lid, .kd-ob-front, .kd-ob-lid) { --sd: 16px; --sk: 24px; overflow: visible; }
+:is(.kd-box-front, .kd-lid, .kd-ob-front, .kd-ob-lid)::after {
+  content: ""; position: absolute; right: 100%; left: auto; top: 0; width: var(--sd); height: 100%; transform-origin: 100% 0; transform: skewY(56.3deg);
+}
+:is(.kd-box-front, .kd-ob-front) {
+  border-radius: 4px 4px 9px 9px;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.1), transparent 12%, transparent 88%, rgb(0 0 0 / 0.14)),
+    linear-gradient(transparent 0 11px, rgb(0 0 0 / 0.22) 11px 12px, rgb(255 255 255 / 0.12) 12px 13px, transparent 13px),
+    linear-gradient(transparent 55%, rgb(0 0 0 / 0.14)), var(--brand);
+}
+:is(.kd-box-front, .kd-ob-front)::after { background: linear-gradient(rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.14)), var(--brand); border-radius: 3px 0 0 8px; }
+:is(.kd-lid, .kd-ob-lid) {
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.1), transparent 12%, transparent 88%, rgb(0 0 0 / 0.14)),
+    linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.14)), var(--brand);
+  box-shadow: 0 6px 8px -3px rgb(0 0 0 / 0.35); /* the lid's shadow on the box */
+}
+:is(.kd-lid, .kd-ob-lid)::after { background: linear-gradient(rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.14)), var(--brand); border-radius: 4px 0 0 7px; }
+:is(.kd-lid, .kd-ob-lid)::before {
+  content: ""; position: absolute; left: 0; bottom: 100%; width: 100%; height: var(--sk); transform-origin: 100% 100%; transform: skewX(33.7deg);
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, transparent calc(50% - 14px), #e9bd45 calc(50% - 14px) calc(50% + 14px), transparent calc(50% + 14px)),
+    linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04)), var(--brand);
+}
+/* Open top: inner back wall, offset up-left by the same depth as the faces, and the inner right wall. */
+.kd-box-back { top: 298px; margin-left: -116px; height: 30px; }
+.kd-ob-back { top: 276px; margin-left: -121px; height: 30px; }
+:is(.kd-box-back, .kd-ob-back) {
+  border-radius: 3px 0 0 0; background: linear-gradient(rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.14)), color-mix(in oklab, var(--brand) 78%, black);
+}
+:is(.kd-box-back, .kd-ob-back)::after {
+  content: ""; position: absolute; left: 100%; top: 0; width: 16px; height: 24px; background: color-mix(in oklab, var(--brand) 52%, black);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.kd-ribbon {
+  inset-block: 0; width: 28px; margin-left: -14px;
+  background: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 4px), linear-gradient(90deg, #d4a329, #f1cc58 30%, #e8bb42 70%, #cc9c24);
+  box-shadow: inset 1.5px 0 rgb(0 0 0 / 0.14), inset -1.5px 0 rgb(0 0 0 / 0.14);
+}
+.kd-bow { display: none; }
+
+/* Fold: light sweeps across a flap as it turns (the gradient slides while the flap rotates), and the crease between
+   panels catches a thin highlight, so the paper reads as one sheet bending, not three cards rotating. */
+.kd-p0 .kd-shade, .kd-p2 .kd-shade { background-size: 100% 100%, 100% 300%; background-repeat: no-repeat; background-position: 0 0, 0 0; }
+.kd-p0 .kd-shade { background-image: linear-gradient(to top, rgb(0 0 0 / 0.3), transparent 70%), linear-gradient(transparent 44%, rgb(255 255 255 / 0.45) 50%, transparent 56%); }
+.kd-p2 .kd-shade { background-image: linear-gradient(rgb(0 0 0 / 0.3), transparent 70%), linear-gradient(transparent 44%, rgb(255 255 255 / 0.45) 50%, transparent 56%); }
+.kd-gift:not([data-phase="note"]) :is(.kd-p0, .kd-p2) .kd-shade { background-position: 0 0, 0 100%; }
+.kd-face-back { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06), inset 0 0 18px rgb(0 0 0 / 0.1); }
+@media (prefers-reduced-motion: no-preference) {
+  .kd-p2 .kd-shade { transition: opacity 380ms var(--fold), background-position 380ms var(--fold); }
+  .kd-p0 .kd-shade { transition: opacity 380ms var(--fold) 360ms, background-position 380ms var(--fold) 360ms; }
+}
+
+/* Life: the box jumps (crouch → stretched launch → shrinks away on an arc) and the note lifts off the table as it
+   folds. Keyframes, so a pinned /demo pose plays once on mount; the end state equals the transition rules above. */
+.kd-gift:has(> .kd-gift-fly)::before {
+  content: ""; position: absolute; left: 50%; bottom: -2px; width: 220px; height: 20px; margin-left: -110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.3), transparent); opacity: 0;
+}
+.kd-gift[data-phase="closed"]:has(> .kd-gift-fly)::before, .kd-gift[data-phase="lift"]:has(> .kd-gift-fly)::before { opacity: 1; }
+.kd-gift[data-phase="box"]:has(> .kd-gift-fly)::before { opacity: 1; }
+.kd-gift[data-phase="lift"]:has(> .kd-gift-fly)::before { transform: scale(1.12, 0.9); }
+.kd-p1 .kd-face::after { /* creases where the sheet was folded */
+  content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / 0.16), transparent 14px calc(100% - 14px), rgb(0 0 0 / 0.16));
+}
+.kd-gift:not([data-phase="note"]) .kd-p1 .kd-face::after { opacity: 1; }
+@keyframes kd-fold-p2 { 0% { transform: none; } 45% { transform: rotateX(78deg) translateZ(16px) scaleY(0.96); } 100% { transform: rotateX(180deg) translateZ(-1px); } }
+@keyframes kd-fold-p0 { 0% { transform: none; } 45% { transform: rotateX(-78deg) translateZ(16px) scaleY(0.96); } 100% { transform: rotateX(-180deg) translateZ(-2px); } }
+@keyframes kd-fold-p1 { 0%, 100% { transform: none; } 40% { transform: translateZ(7px) rotateX(-3deg); } }
+@keyframes kd-crouch { to { transform: translateY(5px) scale(1.1, 0.86); } }
+@keyframes kd-leap {
+  0% { transform: translateY(5px) scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  14% { transform: translate(6px, -70px) rotate(-3deg) scale(0.86, 1.22); animation-timing-function: ease-out; }
+  55% { transform: translate(28px, -470px) rotate(-10deg) scale(0.7, 0.82); animation-timing-function: ease-in; }
+  100% { transform: translate(40px, -800px) rotate(-16deg) scale(0.36, 0.44); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kd-gift:has(> .kd-gift-fly)::before { transition: opacity 260ms ease-out 520ms, transform 300ms ease-in-out; }
+  .kd-gift[data-phase="fly"]:has(> .kd-gift-fly)::before { opacity: 0; transform: scale(0.3); transition: opacity 500ms ease-out, transform 600ms ease-out; }
+  .kd-p1 .kd-face::after { transition: opacity 380ms var(--fold) 300ms; }
+  .kd-gift[data-phase="fold"] .kd-p2 { animation: kd-fold-p2 380ms var(--fold) backwards; }
+  .kd-gift[data-phase="fold"] .kd-p0 { animation: kd-fold-p0 380ms var(--fold) 360ms backwards; }
+  .kd-gift[data-phase="fold"] .kd-p1 { animation: kd-fold-p1 740ms ease-in-out; }
+  .kd-gift[data-phase="lift"] .kd-gift-fly { animation: kd-crouch 340ms ease-in-out both; }
+  .kd-gift[data-phase="fly"] .kd-gift-fly { animation: kd-leap 780ms both; }
+}
