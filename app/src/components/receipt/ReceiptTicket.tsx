@@ -235,7 +235,7 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
                 <Barcode hash={hash} />
                 <div className="mt-2 grid w-full grid-cols-3 gap-1.5 [&>*]:justify-center">
                   <CopyId hash={hash} />
-                  <a href={r.explorer} target="_blank" rel="noreferrer" aria-label="Verify this payment on the public explorer"
+                  <a href={r.explorer} target="_blank" rel="noreferrer" aria-label="Verify this payment publicly"
                     className="kt-pill flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 font-mono text-xs active:scale-95">
                     Verify <ArrowUpRight size={14} aria-hidden />
                   </a>

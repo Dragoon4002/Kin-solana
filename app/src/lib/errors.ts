@@ -35,7 +35,7 @@ const KIN: Record<number, string> = {
   6023: "You missed a payment, so this round is closed to you.",
   6024: "This was already approved, so it can't be sent back.",
 };
-const NEED_SOL = "Your account needs a small top-up to cover the network fee.";
+const NEED_SOL = "Your account needs a little more to finish this. Add some and try again.";
 const NOT_ENOUGH = "Not enough in your balance.";
 
 /** Every error in the cause chain (kit nests the real reason under plan/simulation errors). */
@@ -70,5 +70,5 @@ export function humanError(e: unknown): string {
   if (/expired|deadline/i.test(msg)) return "That took too long. Let's try again.";
   if (/name not found/i.test(msg)) return "No one on Kin with that name yet. Send a link instead?";
   if (/fetch|network|timeout/i.test(msg)) return "Couldn't send right now. Your money is safe — try again.";
-  return "Something went wrong. Your money is safe.";
+  return "Couldn't finish that. Try again.";
 }

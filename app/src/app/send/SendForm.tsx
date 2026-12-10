@@ -156,7 +156,7 @@ export function SendForm() {
                 <span className="font-semibold">{who}</span>
               </span>
               {!person.name && (
-                <button onClick={() => navigator.clipboard.writeText(person.address).then(() => setAddrCopied(true))} aria-label="Copy address"
+                <button onClick={() => navigator.clipboard.writeText(person.address).then(() => setAddrCopied(true))} aria-label="Copy account code"
                   className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-2">
                   <Ico name={addrCopied ? "check" : "copy"} className={addrCopied ? "text-good" : undefined} />
                 </button>
@@ -165,7 +165,7 @@ export function SendForm() {
                 Change
               </button>
             </div>
-            {!person.name && <p className="px-3 text-sm text-muted">Not on Kin — make sure this address is right.</p>}
+            {!person.name && <p className="px-3 text-sm text-muted">Not on Kin yet. Double-check the account code.</p>}
           </div>
         )
       ) : (

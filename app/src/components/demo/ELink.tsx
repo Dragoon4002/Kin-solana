@@ -91,14 +91,14 @@ function PayForm({ mode: m0 = "link", picking, typed, to = "maya", err = "" }: {
             <Avatar name={isAcct(who) ? undefined : who} size={48} plain={isAcct(who)} />
             <span className="flex-1"><span className="block text-xs text-muted">To</span><span className="whitespace-nowrap font-semibold">{whoLabel(who)}</span></span>
             {isAcct(who) && (
-              <button onClick={() => navigator.clipboard.writeText(who).then(() => setCopied(true))} aria-label="Copy address"
+              <button onClick={() => navigator.clipboard.writeText(who).then(() => setCopied(true))} aria-label="Copy account code"
                 className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-2">
                 <Ico name={copied ? "check" : "copy"} className={copied ? "text-good" : undefined} />
               </button>
             )}
             <button onClick={() => setWho("")} className="h-11 rounded-full px-4 text-sm font-semibold text-brand active:bg-brand-soft">Change</button>
           </div>
-          {isAcct(who) && <p className="px-3 text-sm text-muted">Not on Kin — make sure this address is right.</p>}
+          {isAcct(who) && <p className="px-3 text-sm text-muted">Not on Kin yet. Double-check the account code.</p>}
         </div>
       ) : <Picker onPick={setWho} typed={typed} />) : (
         <p className="rounded-[28px] bg-brand-soft px-5 py-4 text-sm">
