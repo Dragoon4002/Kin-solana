@@ -2,7 +2,7 @@
 //! start + k*period. Anyone may `collect` due payments to the payee's ATA. Payer may cancel:
 //! due -> payee, the rest -> payer. Closed when finished.
 use crate::error::KinError;
-use crate::util::{close_vault, transfer_in, transfer_out};
+use crate::util::{close_vault, pda_seeds, transfer_in, transfer_out, ACCOUNT_DISC};
 use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
@@ -66,7 +66,7 @@ pub struct MandateCreate<'info> {
     /// CHECK: any wallet; only used as the payout owner.
     pub payee: UncheckedAccount<'info>,
     pub mint: Account<'info, Mint>,
-    #[account(init, payer = payer, space = 8 + Mandate::INIT_SPACE,
+    #[account(init, payer = payer, space = ACCOUNT_DISC + Mandate::INIT_SPACE,
         seeds = [b"mandate", payer.key().as_ref(), &id.to_le_bytes()], bump)]
     pub mandate: Account<'info, Mandate>,
     #[account(init, payer = payer, associated_token::mint = mint, associated_token::authority = mandate)]
@@ -145,9 +145,7 @@ pub fn handle_mandate_collect(ctx: Context<MandateCollect>) -> Result<()> {
     require!(n > 0, KinError::NothingDue);
     let total = a.mandate.amount.checked_mul(n as u64).ok_or(KinError::Overflow)?;
     let done = a.mandate.paid + n == a.mandate.periods;
-    let id = a.mandate.id.to_le_bytes();
-    let bump = [a.mandate.bump];
-    let seeds: [&[u8]; 4] = [b"mandate", a.mandate.payer.as_ref(), &id, &bump];
+    pda_seeds!(seeds, b"mandate", a.mandate.payer, a.mandate.id, a.mandate.bump);
     let info = a.mandate.to_account_info();
     let key = a.mandate.key();
     // final payment sweeps the vault (incl. any stray deposits) so it can close
@@ -186,9 +184,7 @@ pub fn handle_mandate_cancel(ctx: Context<MandateCancel>) -> Result<()> {
     let n = a.mandate.due(Clock::get()?.unix_timestamp);
     let to_payee = a.mandate.amount.checked_mul(n as u64).ok_or(KinError::Overflow)?;
     let to_payer = a.vault.amount.checked_sub(to_payee).ok_or(KinError::Overflow)?;
-    let id = a.mandate.id.to_le_bytes();
-    let bump = [a.mandate.bump];
-    let seeds: [&[u8]; 4] = [b"mandate", a.mandate.payer.as_ref(), &id, &bump];
+    pda_seeds!(seeds, b"mandate", a.mandate.payer, a.mandate.id, a.mandate.bump);
     let info = a.mandate.to_account_info();
     transfer_out(&a.token_program, &a.vault, &a.mint, &a.payee_ata, &info, &seeds, to_payee)?;
     transfer_out(&a.token_program, &a.vault, &a.mint, &a.payer_ata, &info, &seeds, to_payer)?;

@@ -6,7 +6,7 @@
 //! Payable = now >= unlock_at, not expired, and (no approver | approved | auto-approve time passed).
 //! Sender can refund after `expires_at` (required in mode B). Approver can reject (refund) any time.
 use crate::error::KinError;
-use crate::util::{close_vault, transfer_in, transfer_out};
+use crate::util::{close_vault, pda_seeds, transfer_in, transfer_out, ACCOUNT_DISC};
 use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
@@ -40,6 +40,7 @@ pub struct EscrowArgs {
     pub auto_approve_at: i64,
 }
 
+/// `EscrowSettled.kind` values.
 pub const RELEASED: u8 = 0;
 pub const CLAIMED: u8 = 1;
 pub const REFUNDED: u8 = 2;
@@ -69,6 +70,30 @@ pub struct EscrowSettled {
     pub amount: u64,
 }
 
+fn payable(e: &Escrow, now: i64) -> Result<()> {
+    require!(now >= e.unlock_at, KinError::Locked);
+    require!(e.expires_at == 0 || now < e.expires_at, KinError::Expired);
+    let none = Pubkey::default();
+    require!(
+        e.approver == none || e.approved || (e.auto_approve_at != 0 && now >= e.auto_approve_at),
+        KinError::NotApproved
+    );
+    Ok(())
+}
+
+/// Pay full vault to `dest`, close vault; escrow account closed by `close = sender`.
+macro_rules! settle {
+    ($ctx:expr, $dest:expr, $dest_owner:expr, $kind:expr) => {{
+        let a = &$ctx.accounts;
+        pda_seeds!(seeds, b"escrow", a.escrow.sender, a.escrow.id, a.escrow.bump);
+        let amount = a.vault.amount;
+        let info = a.escrow.to_account_info();
+        transfer_out(&a.token_program, &a.vault, &a.mint, $dest, &info, &seeds, amount)?;
+        close_vault(&a.token_program, &a.vault, &a.sender.to_account_info(), &info, &seeds)?;
+        emit!(EscrowSettled { escrow: a.escrow.key(), kind: $kind, dest_owner: $dest_owner, amount });
+    }};
+}
+
 // ---------- create ----------
 #[derive(Accounts)]
 #[instruction(args: EscrowArgs)]
@@ -76,7 +101,7 @@ pub struct EscrowCreate<'info> {
     #[account(mut)]
     pub sender: Signer<'info>,
     pub mint: Account<'info, Mint>,
-    #[account(init, payer = sender, space = 8 + Escrow::INIT_SPACE,
+    #[account(init, payer = sender, space = ACCOUNT_DISC + Escrow::INIT_SPACE,
         seeds = [b"escrow", sender.key().as_ref(), &args.id.to_le_bytes()], bump)]
     pub escrow: Account<'info, Escrow>,
     #[account(init, payer = sender, associated_token::mint = mint, associated_token::authority = escrow)]
@@ -88,7 +113,7 @@ pub struct EscrowCreate<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_create(ctx: Context<EscrowCreate>, a: EscrowArgs) -> Result<()> {
+pub fn handle_escrow_create(ctx: Context<EscrowCreate>, a: EscrowArgs) -> Result<()> {
     let none = Pubkey::default();
     require!(a.amount > 0, KinError::ZeroAmount);
     // exactly one of `to` / `claim_key`
@@ -147,37 +172,11 @@ pub struct EscrowApprove<'info> {
     pub escrow: Account<'info, Escrow>,
 }
 
-pub fn handle_approve(ctx: Context<EscrowApprove>) -> Result<()> {
+pub fn handle_escrow_approve(ctx: Context<EscrowApprove>) -> Result<()> {
     let e = &mut ctx.accounts.escrow;
     e.approved = true;
     emit!(EscrowApproved { escrow: e.key() });
     Ok(())
-}
-
-fn payable(e: &Escrow, now: i64) -> Result<()> {
-    require!(now >= e.unlock_at, KinError::Locked);
-    require!(e.expires_at == 0 || now < e.expires_at, KinError::Expired);
-    let none = Pubkey::default();
-    require!(
-        e.approver == none || e.approved || (e.auto_approve_at != 0 && now >= e.auto_approve_at),
-        KinError::NotApproved
-    );
-    Ok(())
-}
-
-/// Pay full vault to `dest`, close vault; escrow account closed by `close = sender`.
-macro_rules! settle {
-    ($ctx:expr, $dest:expr, $dest_owner:expr, $kind:expr) => {{
-        let a = &$ctx.accounts;
-        let id = a.escrow.id.to_le_bytes();
-        let bump = [a.escrow.bump];
-        let seeds: [&[u8]; 4] = [b"escrow", a.escrow.sender.as_ref(), &id, &bump];
-        let amount = a.vault.amount;
-        let info = a.escrow.to_account_info();
-        transfer_out(&a.token_program, &a.vault, &a.mint, $dest, &info, &seeds, amount)?;
-        close_vault(&a.token_program, &a.vault, &a.sender.to_account_info(), &info, &seeds)?;
-        emit!(EscrowSettled { escrow: a.escrow.key(), kind: $kind, dest_owner: $dest_owner, amount });
-    }};
 }
 
 // ---------- release (mode A, permissionless crank) ----------
@@ -197,7 +196,7 @@ pub struct EscrowRelease<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_release(ctx: Context<EscrowRelease>) -> Result<()> {
+pub fn handle_escrow_release(ctx: Context<EscrowRelease>) -> Result<()> {
     payable(&ctx.accounts.escrow, Clock::get()?.unix_timestamp)?;
     let to = ctx.accounts.escrow.to;
     let dest = &ctx.accounts.recipient_ata;
@@ -224,7 +223,7 @@ pub struct EscrowClaim<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_claim(ctx: Context<EscrowClaim>) -> Result<()> {
+pub fn handle_escrow_claim(ctx: Context<EscrowClaim>) -> Result<()> {
     payable(&ctx.accounts.escrow, Clock::get()?.unix_timestamp)?;
     let owner = ctx.accounts.destination.owner;
     let dest = &ctx.accounts.destination;
@@ -248,7 +247,7 @@ pub struct EscrowRefund<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_refund(ctx: Context<EscrowRefund>) -> Result<()> {
+pub fn handle_escrow_refund(ctx: Context<EscrowRefund>) -> Result<()> {
     let e = &ctx.accounts.escrow;
     require!(e.expires_at != 0 && Clock::get()?.unix_timestamp >= e.expires_at, KinError::NotExpired);
     let owner = ctx.accounts.sender.key();
@@ -275,12 +274,12 @@ pub struct EscrowReject<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_reject(ctx: Context<EscrowReject>) -> Result<()> {
+pub fn handle_escrow_reject(ctx: Context<EscrowReject>) -> Result<()> {
     // once approved (or auto-approved) the recipient's payout can't be pulled back
     let e = &ctx.accounts.escrow;
     let now = Clock::get()?.unix_timestamp;
     require!(
-        !e.approved && !(e.auto_approve_at != 0 && now >= e.auto_approve_at),
+        !(e.approved || (e.auto_approve_at != 0 && now >= e.auto_approve_at)),
         KinError::AlreadyApproved
     );
     let owner = ctx.accounts.sender.key();

@@ -1,5 +1,25 @@
+//! Shared helpers: vault token CPIs, PDA signer seeds, remaining-accounts loading.
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, CloseAccount, Mint, Token, TokenAccount, TransferChecked};
+
+/// Anchor account discriminator size; every `space = ACCOUNT_DISC + T::INIT_SPACE`.
+pub const ACCOUNT_DISC: usize = 8;
+
+/// Basis points in 100%.
+pub const BPS_TOTAL: u32 = 10_000;
+
+pub const SECS_PER_DAY: i64 = 24 * 3600;
+
+/// Bind `$seeds: [&[u8]; 4]` = `[prefix, owner, id_le, bump]`, the layout of every PDA in this
+/// program (`<prefix>/<creator>/<id>`). Declares the backing locals in the caller's scope.
+macro_rules! pda_seeds {
+    ($seeds:ident, $prefix:expr, $owner:expr, $id:expr, $bump:expr) => {
+        let id_le = $id.to_le_bytes();
+        let bump_arr = [$bump];
+        let $seeds: [&[u8]; 4] = [$prefix, $owner.as_ref(), &id_le, &bump_arr];
+    };
+}
+pub(crate) use pda_seeds;
 
 /// User-signed transfer into a vault.
 pub fn transfer_in<'info>(

@@ -1,4 +1,6 @@
-//! Kin: names, conditional escrow (also gift links / invoices / earmarks) and streams.
+//! Kin: names, conditional escrow (also gift links / invoices / earmarks), streams, pots,
+//! savings circles and mandates. This file only dispatches to the per-module handlers.
+//! Every module is laid out: consts, state, events, helpers, then accounts + handler per ix.
 //! No admin, no upgrade-by-design (revoke upgrade authority after deploy). Classic SPL Token only.
 pub mod circle;
 pub mod error;
@@ -31,22 +33,22 @@ pub mod kin {
 
     // ---- escrow ----
     pub fn escrow_create(ctx: Context<EscrowCreate>, args: EscrowArgs) -> Result<()> {
-        escrow::handle_create(ctx, args)
+        escrow::handle_escrow_create(ctx, args)
     }
     pub fn escrow_approve(ctx: Context<EscrowApprove>) -> Result<()> {
-        escrow::handle_approve(ctx)
+        escrow::handle_escrow_approve(ctx)
     }
     pub fn escrow_release(ctx: Context<EscrowRelease>) -> Result<()> {
-        escrow::handle_release(ctx)
+        escrow::handle_escrow_release(ctx)
     }
     pub fn escrow_claim(ctx: Context<EscrowClaim>) -> Result<()> {
-        escrow::handle_claim(ctx)
+        escrow::handle_escrow_claim(ctx)
     }
     pub fn escrow_refund(ctx: Context<EscrowRefund>) -> Result<()> {
-        escrow::handle_refund(ctx)
+        escrow::handle_escrow_refund(ctx)
     }
     pub fn escrow_reject(ctx: Context<EscrowReject>) -> Result<()> {
-        escrow::handle_reject(ctx)
+        escrow::handle_escrow_reject(ctx)
     }
 
     // ---- stream ----
@@ -60,10 +62,10 @@ pub mod kin {
         stream::handle_stream_create(ctx, id, total, start, end)
     }
     pub fn stream_withdraw(ctx: Context<StreamWithdraw>) -> Result<()> {
-        stream::handle_withdraw(ctx)
+        stream::handle_stream_withdraw(ctx)
     }
     pub fn stream_cancel(ctx: Context<StreamCancel>) -> Result<()> {
-        stream::handle_cancel(ctx)
+        stream::handle_stream_cancel(ctx)
     }
 
     // ---- pot ----

@@ -7,7 +7,7 @@
 //! forfeited pots are split among honest members. Honest members get their deposit back.
 //! Before start members may `leave` and are refunded.
 use crate::error::KinError;
-use crate::util::{close_vault, load_atas, transfer_in, transfer_out};
+use crate::util::{close_vault, load_atas, pda_seeds, transfer_in, transfer_out, ACCOUNT_DISC, SECS_PER_DAY};
 use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
@@ -15,7 +15,7 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 pub const MAX_MEMBERS: usize = 12;
 
 /// 90 days: bounds how long a stuck round can hold deposits.
-pub const MAX_PERIOD_SECS: i64 = 90 * 24 * 3600;
+pub const MAX_PERIOD_SECS: i64 = 90 * SECS_PER_DAY;
 
 #[account]
 #[derive(InitSpace)]
@@ -43,14 +43,6 @@ impl Circle {
     fn index_of(&self, k: &Pubkey, upto: u8) -> Option<usize> {
         self.members[..upto as usize].iter().position(|m| m == k)
     }
-}
-
-macro_rules! seeds {
-    ($c:expr, $id:ident, $bump:ident, $seeds:ident) => {
-        let $id = $c.id.to_le_bytes();
-        let $bump = [$c.bump];
-        let $seeds: [&[u8]; 4] = [b"circle", $c.creator.as_ref(), &$id, &$bump];
-    };
 }
 
 #[event]
@@ -114,7 +106,7 @@ pub struct CircleCreate<'info> {
     #[account(mut)]
     pub creator: Signer<'info>,
     pub mint: Account<'info, Mint>,
-    #[account(init, payer = creator, space = 8 + Circle::INIT_SPACE,
+    #[account(init, payer = creator, space = ACCOUNT_DISC + Circle::INIT_SPACE,
         seeds = [b"circle", creator.key().as_ref(), &id.to_le_bytes()], bump)]
     pub circle: Account<'info, Circle>,
     #[account(init, payer = creator, associated_token::mint = mint, associated_token::authority = circle)]
@@ -228,7 +220,7 @@ pub fn handle_circle_leave(ctx: Context<CircleLeave>) -> Result<()> {
     let k = a.member.key();
     let i = c.index_of(&k, c.joined).ok_or(KinError::NotMember)?;
     let refund = c.dep[i];
-    seeds!(c, id, bump, seeds);
+    pda_seeds!(seeds, b"circle", c.creator, c.id, c.bump);
     let info = c.to_account_info();
     transfer_out(&a.token_program, &a.vault, &a.mint, &a.member_ata, &info, &seeds, refund)?;
     let key = c.key();
@@ -299,7 +291,18 @@ pub struct CircleSettle<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-/// Final round also needs `remaining_accounts` = one ATA per member, in slot order.
+/// Settle round `round`: pay the pot to `members[round]` (unless that member defaulted).
+///
+/// Slashing invariants:
+/// - A member who did not `pay` is marked defaulted; their deposit (`dep[i]`) covers up to one
+///   `contribution` and is added to the pot, so honest payees are always paid in full
+///   (`deposit >= contribution * (n-1)` guarantees cover for every later round).
+/// - A defaulted payee forfeits: the pot stays in the vault instead of being paid out.
+/// - On the final round, honest members get their remaining `dep` back, then whatever is left in
+///   the vault (slashed leftovers + forfeited pots) is split equally among honest members, last
+///   one taking the remainder. If everyone defaulted, it is split among all members.
+///
+/// Final round also needs `remaining_accounts` = one ATA per member, in slot order (`members[0..n]`).
 pub fn handle_circle_settle<'info>(ctx: Context<'info, CircleSettle<'info>>, round: u8) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let c = &mut ctx.accounts.circle;
@@ -331,7 +334,7 @@ pub fn handle_circle_settle<'info>(ctx: Context<'info, CircleSettle<'info>>, rou
 
     let c = &ctx.accounts.circle;
     let a = &ctx.accounts;
-    seeds!(c, id, bump, seeds);
+    pda_seeds!(seeds, b"circle", c.creator, c.id, c.bump);
     let info = c.to_account_info();
     if !forfeited {
         transfer_out(&a.token_program, &a.vault, &a.mint, &a.payee_ata, &info, &seeds, pot)?;
@@ -341,11 +344,11 @@ pub fn handle_circle_settle<'info>(ctx: Context<'info, CircleSettle<'info>>, rou
         return Ok(());
     }
 
-    // final: return honest deposits, split the rest (slashed deposits + forfeited pots) among honest
+    // final round: see invariants above
     let atas = load_atas(ctx.remaining_accounts, &c.mint, &c.members[..n])?;
-    for i in 0..n {
+    for (i, ata) in atas.iter().enumerate() {
         if !c.defaulted[i] {
-            transfer_out(&a.token_program, &a.vault, &a.mint, &atas[i], &info, &seeds, c.dep[i])?;
+            transfer_out(&a.token_program, &a.vault, &a.mint, ata, &info, &seeds, c.dep[i])?;
         }
     }
     let mut vault = a.vault.clone();

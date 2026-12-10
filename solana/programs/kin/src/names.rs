@@ -1,5 +1,10 @@
+//! Handle registry: one permanent handle per wallet, via two PDAs (name->owner, owner->handle).
 use crate::error::KinError;
+use crate::util::ACCOUNT_DISC;
 use anchor_lang::prelude::*;
+
+pub const MIN_HANDLE_LEN: usize = 3;
+pub const MAX_HANDLE_LEN: usize = 20;
 
 /// handle -> owner. Permanent: no release/transfer.
 #[account]
@@ -12,7 +17,7 @@ pub struct NameRecord {
 #[account]
 #[derive(InitSpace)]
 pub struct OwnerRecord {
-    #[max_len(20)]
+    #[max_len(MAX_HANDLE_LEN)]
     pub handle: String,
 }
 
@@ -27,10 +32,10 @@ pub struct NameClaimed {
 pub struct ClaimName<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
-    #[account(init, payer = owner, space = 8 + NameRecord::INIT_SPACE,
+    #[account(init, payer = owner, space = ACCOUNT_DISC + NameRecord::INIT_SPACE,
         seeds = [b"name", handle.as_bytes()], bump)]
     pub name: Account<'info, NameRecord>,
-    #[account(init, payer = owner, space = 8 + OwnerRecord::INIT_SPACE,
+    #[account(init, payer = owner, space = ACCOUNT_DISC + OwnerRecord::INIT_SPACE,
         seeds = [b"owner", owner.key().as_ref()], bump)]
     pub owner_record: Account<'info, OwnerRecord>,
     pub system_program: Program<'info, System>,
@@ -38,7 +43,7 @@ pub struct ClaimName<'info> {
 
 /// 3..=20 chars of [a-z0-9_]; lowercase only so seeds are canonical.
 pub fn valid_handle(h: &str) -> bool {
-    (3..=20).contains(&h.len())
+    (MIN_HANDLE_LEN..=MAX_HANDLE_LEN).contains(&h.len())
         && h.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
 }
 

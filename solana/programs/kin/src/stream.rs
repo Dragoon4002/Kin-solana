@@ -1,7 +1,7 @@
 //! Linear per-second stream (allowance). Payer funds upfront; payee withdraws what has vested;
 //! payer can cancel: vested goes to payee, the rest back to payer.
 use crate::error::KinError;
-use crate::util::{close_vault, transfer_in, transfer_out};
+use crate::util::{close_vault, pda_seeds, transfer_in, transfer_out, ACCOUNT_DISC};
 use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
@@ -21,6 +21,7 @@ pub struct Stream {
 }
 
 impl Stream {
+    /// Vested so far: `total * (now - start) / (end - start)`, clamped to `0..=total`.
     pub fn accrued(&self, now: i64) -> Result<u64> {
         if now <= self.start {
             return Ok(0);
@@ -67,7 +68,7 @@ pub struct StreamCreate<'info> {
     /// CHECK: any wallet; only used as the payout owner.
     pub payee: UncheckedAccount<'info>,
     pub mint: Account<'info, Mint>,
-    #[account(init, payer = payer, space = 8 + Stream::INIT_SPACE,
+    #[account(init, payer = payer, space = ACCOUNT_DISC + Stream::INIT_SPACE,
         seeds = [b"stream", payer.key().as_ref(), &id.to_le_bytes()], bump)]
     pub stream: Account<'info, Stream>,
     #[account(init, payer = payer, associated_token::mint = mint, associated_token::authority = stream)]
@@ -124,13 +125,11 @@ pub struct StreamWithdraw<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_withdraw(ctx: Context<StreamWithdraw>) -> Result<()> {
+pub fn handle_stream_withdraw(ctx: Context<StreamWithdraw>) -> Result<()> {
     let a = &ctx.accounts;
     let due = a.stream.accrued(Clock::get()?.unix_timestamp)? - a.stream.withdrawn;
     require!(due > 0, KinError::NothingDue);
-    let id = a.stream.id.to_le_bytes();
-    let bump = [a.stream.bump];
-    let seeds: [&[u8]; 4] = [b"stream", a.stream.payer.as_ref(), &id, &bump];
+    pda_seeds!(seeds, b"stream", a.stream.payer, a.stream.id, a.stream.bump);
     let info = a.stream.to_account_info();
     let done = a.stream.withdrawn + due == a.stream.total;
     // on completion sweep the whole vault so a donated unit can't block the close
@@ -166,14 +165,12 @@ pub struct StreamCancel<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handle_cancel(ctx: Context<StreamCancel>) -> Result<()> {
+pub fn handle_stream_cancel(ctx: Context<StreamCancel>) -> Result<()> {
     let a = &ctx.accounts;
     let vested = a.stream.accrued(Clock::get()?.unix_timestamp)?;
     let to_payee = vested - a.stream.withdrawn;
     let to_payer = a.vault.amount.checked_sub(to_payee).ok_or(KinError::Overflow)?;
-    let id = a.stream.id.to_le_bytes();
-    let bump = [a.stream.bump];
-    let seeds: [&[u8]; 4] = [b"stream", a.stream.payer.as_ref(), &id, &bump];
+    pda_seeds!(seeds, b"stream", a.stream.payer, a.stream.id, a.stream.bump);
     let info = a.stream.to_account_info();
     transfer_out(&a.token_program, &a.vault, &a.mint, &a.payee_ata, &info, &seeds, to_payee)?;
     transfer_out(&a.token_program, &a.vault, &a.mint, &a.payer_ata, &info, &seeds, to_payer)?;
