@@ -30,11 +30,17 @@ const savedAddress = () => {
 // Mirrors TOKEN_POSTS in app/src/lib/server/graph.ts: the only writes the read-session token may make.
 const TOKEN_POSTS = ["/api/pusher/auth", "/api/inbox", "/api/contacts/me"];
 
+let signing: Promise<Record<string, string>> | null = null; // one wallet prompt at a time, shared by concurrent requests
+
 async function authHeaders(method = "GET", path = ""): Promise<Record<string, string>> {
+  if (!readToken()) await ensureReadSession(); // one shared sign-in buys a token; later reads skip the wallet prompt
   const token = readToken();
   if (token && (method === "GET" || TOKEN_POSTS.some((p) => path.endsWith(p)))) return { authorization: `Bearer ${token}` }; // other writes: fresh signature
-  void ensureReadSession(); // no token yet (or it failed earlier): fetch one now so later reads skip the wallet prompt
   if (cached && cached.address === savedAddress() && Date.now() - cached.at < 240_000) return cached.headers;
+  return (signing ??= signFresh().finally(() => (signing = null)));
+}
+
+async function signFresh(): Promise<Record<string, string>> {
   const account = await getAccount();
   const ts = String(Math.floor(Date.now() / 1000));
   const sig = await account.signMessage(`Kin contacts ${account.address} ${ts}`);

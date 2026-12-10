@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui";
-import { connect, setName, useAccount } from "@/lib/chain/account";
+import { client, connect, setName, useAccount } from "@/lib/chain/account";
 import { loadBloom } from "@/lib/social/bloom";
 import { registerMe } from "@/lib/social/contacts";
 import { humanError } from "@/lib/chain/errors";
@@ -52,6 +52,7 @@ export function Onboard({ onDone, start = "name" }: { onDone: () => void; start?
       onHandle(suggest(first));
       setStep("handle");
     } catch (e) {
+      console.error("connect failed", e, client.wallet.getState().wallets.map((w) => w.name));
       setErr(humanError(e));
     } finally {
       setBusy(false);
@@ -66,6 +67,7 @@ export function Onboard({ onDone, start = "name" }: { onDone: () => void; start?
       await claimName(handle);
       setName(handle);
     } catch (e) {
+      console.error("claimName failed", e);
       // Already has a name (e.g. set up earlier) → keep it; name just got taken → say so.
       const existing = await nameOf(profile.address).catch(() => "");
       if (existing) setName(existing);

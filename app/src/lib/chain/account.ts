@@ -74,8 +74,11 @@ function wire() {
 /** Wallets found on this device (Wallet Standard). */
 const wallets = (): readonly UiWallet[] => client.wallet.getState().wallets;
 
-/** Connect `wallet` (default: the first one found). Throws "no wallet" when none is installed. */
-export async function connect(wallet: UiWallet | undefined = wallets()[0]): Promise<Profile> {
+/** Prefer Phantom: browsers ship their own wallet (e.g. Brave) that may not speak devnet. */
+const preferred = (): UiWallet | undefined => wallets().find((w) => /phantom/i.test(w.name)) ?? wallets()[0];
+
+/** Connect `wallet` (default: Phantom, else the first one found). Throws "no wallet" when none is installed. */
+export async function connect(wallet: UiWallet | undefined = preferred()): Promise<Profile> {
   if (!wallet) throw new Error("no wallet");
   await client.wallet.connect(wallet);
   refresh();

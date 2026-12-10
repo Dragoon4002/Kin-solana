@@ -5,6 +5,7 @@ import {
   SOLANA_ERROR__INSTRUCTION_ERROR__INSUFFICIENT_FUNDS,
   SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND,
   SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
+  SOLANA_ERROR__TRANSACTION_ERROR__INVALID_ACCOUNT_FOR_FEE,
 } from "@solana/kit";
 
 // Kin program errors (solana/programs/kin/src/error.rs, Anchor custom codes from 6000).
@@ -58,7 +59,7 @@ export function humanError(e: unknown): string {
       if (code === 0) return "That name is taken. Try another."; // system program: account already in use (name / record exists)
     }
     if (isSolanaError(x, SOLANA_ERROR__INSTRUCTION_ERROR__INSUFFICIENT_FUNDS)) return NOT_ENOUGH;
-    if (isSolanaError(x, SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE) || isSolanaError(x, SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND)) return NEED_SOL;
+    if (isSolanaError(x, SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE) || isSolanaError(x, SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND) || isSolanaError(x, SOLANA_ERROR__TRANSACTION_ERROR__INVALID_ACCOUNT_FOR_FEE)) return NEED_SOL;
     if (isSolanaError(x, SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED)) return "That took too long. Let's try again.";
   }
   const msg = chain(e).map((x) => (x instanceof Error ? x.message : String(x))).join(" ");
