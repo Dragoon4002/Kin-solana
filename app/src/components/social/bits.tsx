@@ -2,7 +2,7 @@
 import { type ReactNode } from "react";
 import { useRequireAccount } from "@/lib/chain/account";
 import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
-import { Avatar, Band, Row } from "../ui";
+import { Avatar, Band, Row } from "@/components/ui";
 
 /** Unlocked-only screens: bounce to welcome when there is no saved account. */
 export const useSignedIn = () => useRequireAccount().profile;

@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { dueLabel, keepChoreMeta, saveChoreMeta, useChore, useChoreMeta, type ChoreMeta } from "@/components/programs/chores";
 import { MyKinko } from "@/components/kinko/PersonKinko";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { Amount, Band, Button, Chip, Delivered, ErrorText, Field, IconTile, Row, Screen, inputClass } from "@/components/ui";
 import { toAddress, type Address } from "@/lib/chain/chain";
 import { formatMoney, fromLocal } from "@/lib/chain/money";
 import { CHORE_MARK, expiryAfter, listEscrows, nowSec, same, type Escrow } from "@/lib/chain/programs";
 import { createEscrow } from "@/lib/chain/tx";
+import { usePoll } from "@/app/usePoll";
 
 // Family chores. Parent holds the reward (to = kid, approver = parent, unlockAt = CHORE_MARK, 30-day exit).
 // Parent checks the chore and pays (approve + release). Titles aren't onchain: the poster saves them
@@ -16,6 +17,8 @@ import { createEscrow } from "@/lib/chain/tx";
 
 const DAY = 86_400;
 const IDEAS = ["Dishes", "Made bed", "Homework", "Walk the dog", "Tidy room"];
+
+const POLL_MS = 15_000;
 
 export default function ChoresPage() {
   const me = useMe();
@@ -33,10 +36,7 @@ export default function ChoresPage() {
   }, []);
 
   // Parent sees "done" taps without a refresh.
-  useEffect(() => {
-    const i = setInterval(() => document.visibilityState === "visible" && reload(), 15_000); // hidden tabs don't poll (RPC budget)
-    return () => clearInterval(i);
-  }, [reload]);
+  usePoll(reload, POLL_MS);
 
   const all = data?.escrows ?? [];
   const metaOf = useChoreMeta(all.map((e) => e.id));

@@ -1,6 +1,6 @@
 "use client";
 import type { Address } from "@solana/kit";
-import type { Person } from "@/components/PersonPicker";
+import type { Person } from "@/components/social/PersonPicker";
 import { DEFAULT_LOOK, type Look } from "@/components/kinko/Kinko";
 import { Trie } from "./trie";
 import { dropReadToken, getAccount, readToken, ensureReadSession } from "../chain/account";

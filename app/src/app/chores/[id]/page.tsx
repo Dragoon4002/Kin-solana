@@ -1,6 +1,5 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect } from "react";
 import { Loading, Pad, Status, Who, WhoAvatar, dateLabel, useLoad, useMe } from "@/components/programs/kit";
 import { dueLabel, useChore, useChoreMeta, type ChoreMeta } from "@/components/programs/chores";
 import { AddressKinko } from "@/components/kinko/PersonKinko";
@@ -9,6 +8,9 @@ import { toAddress, type Address } from "@/lib/chain/chain";
 import type { IconName } from "@/lib/ui/icons";
 import { formatMoney } from "@/lib/chain/money";
 import { listEscrows, same, type Escrow } from "@/lib/chain/programs";
+import { usePoll } from "@/app/usePoll";
+
+const POLL_MS = 15_000;
 
 export default function ChoreDetail() {
   const { id } = useParams<{ id: string }>();
@@ -22,10 +24,7 @@ export default function ChoreDetail() {
   const metaOf = useChoreMeta(data?.e ? [data.e.id] : []);
 
   // Parent sees the "I did it!" tap without a refresh.
-  useEffect(() => {
-    const i = setInterval(() => document.visibilityState === "visible" && reload(), 15_000);
-    return () => clearInterval(i);
-  }, [reload]);
+  usePoll(reload, POLL_MS);
 
   const missing = <Screen title="Chore" back="/chores"><ErrorText>We couldn&apos;t find this chore.</ErrorText></Screen>;
   if (!valid) return missing;

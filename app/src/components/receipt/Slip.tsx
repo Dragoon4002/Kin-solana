@@ -1,15 +1,15 @@
 "use client";
 // The printed-ticket model for every money moment, not just payments (approved in /demo Section E). Same paper /
-// slot / print / tear as ReceiptTicket (kt-*, kd-sheet-flat, kd-stamp in globals.css).
-// ponytail: Slip copies ReceiptTicket's shell markup; extract one shared <Paper> there if they drift.
-import { ArrowUpRight, ChevronsDown } from "lucide-react";
-import Link from "next/link";
+// slot / print / tear as ReceiptTicket (kt-*, kd-stamp in globals.css).
+// ponytail: Slip copies ReceiptTicket's shell markup; extract one shared shell there if they drift.
+import { ChevronsDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Barcode, CopyId, paymentId } from "./ReceiptTicket";
-import { CountUp, Ticks } from "./motion";
+import { CountUp } from "./motion";
 import { READY_MS, useTearOff } from "./useTearOff";
-import { Ico } from "@/components/ui";
-import type { IconName } from "@/lib/ui/icons";
+
+/** The big amount counts up as it comes out of the slot (~0.8 s into the feed). */
+export const AMOUNT_COUNT_DELAY_MS = 780;
+export const AMOUNT_COUNT_MS = 420;
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -49,15 +49,6 @@ export function Slip({ label, onTear, children }: { label: string; onTear?: () =
   );
 }
 
-/** Static paper (no slot, no print): quotes, notes, cards. Scalloped bottom edge, soft shadow. */
-export function Paper({ children, className = "", edge = true }: { children: ReactNode; className?: string; edge?: boolean }) {
-  return (
-    <div className="kt-printer kd-paper-shadow">
-      <div className={`${edge ? "kt-sheet" : "kd-sheet-flat"} ${className}`}>{children}</div>
-    </div>
-  );
-}
-
 /** The empty slot with a spinner and what's happening: the slip prints once it's done. */
 export function SlotWait({ title, text, children }: { title?: string; text: string; children?: ReactNode }) {
   return (
@@ -91,30 +82,14 @@ export const Dash = () => <hr aria-hidden className="kt-dash" />;
 export const Label = ({ children }: { children: ReactNode }) => <span className="kt-label">{children}</span>;
 
 /** Big amount that counts up as it leaves the slot. */
-export function Big({ value, format, label, unit, delay = 780 }: { value: number; format: (n: number) => string; label?: string; unit?: string; delay?: number }) {
+export function Big({ value, format, label, unit, delay = AMOUNT_COUNT_DELAY_MS }: { value: number; format: (n: number) => string; label?: string; unit?: string; delay?: number }) {
   return (
     <div className="flex flex-col items-center gap-2">
       {label && <Label>{label}</Label>}
       <span className="flex items-baseline gap-1.5">
-        <span className="text-5xl font-bold tracking-tight tabular-nums"><CountUp value={value} format={format} delay={delay} ms={420} /></span>
+        <span className="text-5xl font-bold tracking-tight tabular-nums"><CountUp value={value} format={format} delay={delay} ms={AMOUNT_COUNT_MS} /></span>
         {unit && <span className="font-mono text-sm font-bold text-[var(--kt-muted)]">{unit}</span>}
       </span>
-    </div>
-  );
-}
-
-/** Green "Delivered ✓" pill, like the receipt. */
-export const Ok = ({ children }: { children: ReactNode }) => (
-  <span className="kt-ok flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold">{children} <Ticks /></span>
-);
-
-/** "LABEL ........ value" printed line. */
-export function Line({ k, v, strong, muted }: { k: ReactNode; v: ReactNode; strong?: boolean; muted?: boolean }) {
-  return (
-    <div className={`flex w-full items-baseline gap-2 text-left font-mono text-[13px] ${muted ? "text-[var(--kt-muted)]" : ""}`}>
-      <span className="min-w-0 shrink">{k}</span>
-      <span aria-hidden className="min-w-4 flex-1 border-b-2 border-dotted border-[var(--kt-line)]" />
-      <span className={`shrink-0 tabular-nums ${strong ? "text-base font-bold" : "font-bold"}`}>{v}</span>
     </div>
   );
 }
@@ -139,37 +114,6 @@ export function Stamp({ children, tone = "ink" }: { children: ReactNode; tone?: 
   return <span className={`kd-stamp inline-block -rotate-6 rounded-lg border-[3px] border-current px-3 py-1 font-mono text-sm font-bold tracking-[0.2em] ${c}`}>{children}</span>;
 }
 
-export const pill = "kt-pill flex h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 font-mono text-xs active:scale-95";
-
-/** Receipt number + barcode + Copy ID / Details / Share. Details = the receipt screen (where the explorer lives). */
-export function IdBlock({ hash, label = "PAYMENT ID", details, onShare, shareLabel = "Share" }: { hash: string; label?: string; details?: string; onShare?: () => void; shareLabel?: string }) {
-  return (
-    <div className="flex w-full flex-col items-center gap-1">
-      <Label>{label}</Label>
-      <span className="font-mono text-sm font-bold tracking-wider">{paymentId(hash)}</span>
-      <Barcode hash={hash} />
-      <div className="mt-2 flex w-full gap-1.5 [&>*]:flex-1 [&>*]:justify-center">
-        <CopyId hash={hash} />
-        {details && <Link href={details} className={pill}>Details <ArrowUpRight size={14} aria-hidden /></Link>}
-        {onShare && <button onClick={onShare} className={pill}>{shareLabel} <Ico name="share" size={14} /></button>}
-      </div>
-    </div>
-  );
-}
-
-/** Copy a link, printed on the paper: the link (shortened) + Copy. */
-export function LinkStrip({ url }: { url: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button onClick={() => navigator.clipboard?.writeText(url).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)), () => {})}
-      aria-label="Copy link" className="kt-pill flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left active:scale-[0.98]">
-      <Ico name="link" size={16} />
-      <span className="min-w-0 flex-1 truncate font-mono text-xs">{url.replace(/^https?:\/\//, "")}</span>
-      <span className="shrink-0 font-mono text-xs font-bold">{done ? "Copied ✓" : "Copy"}</span>
-    </button>
-  );
-}
-
 /** Mono countdown in four boxes (DAYS : HRS : MIN : SEC). */
 export function TicketCountdown({ seconds }: { seconds: number }) {
   const s = Math.max(0, Math.floor(seconds));
@@ -188,48 +132,3 @@ export function TicketCountdown({ seconds }: { seconds: number }) {
     </div>
   );
 }
-
-export type StepState = "todo" | "doing" | "done" | "practice" | "bad";
-export type Step = { icon: IconName; title: string; sub?: string; state: StepState };
-
-/** Progress printed on paper: each step a box that fills (✓), spins (now), or waits. */
-export function Track({ title, steps }: { title: string; steps: Step[] }) {
-  return (
-    <Paper className="flex flex-col gap-3 px-5 pb-8 pt-5">
-      <Label>{title}</Label>
-      <ol className="flex flex-col gap-3" aria-live="polite">
-        {steps.map((s, i) => (
-          <li key={s.title} className={`flex items-start gap-3 text-left transition-opacity duration-300 ${s.state === "todo" ? "opacity-45" : ""}`}>
-            <span className={`relative mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border-2 ${
-              s.state === "done" ? "kin-pop border-[var(--kt-good)] bg-[var(--kt-good)] text-white"
-              : s.state === "bad" ? "border-[#b3412e] text-[#b3412e]"
-              : s.state === "practice" ? "border-dashed border-[#9a6a00] text-[#9a6a00]" : "border-[var(--kt-line)]"}`}
-              style={s.state === "done" ? { animationDelay: `${i * 120}ms` } : undefined}>
-              {s.state === "done" ? <Ico name="check" size={16} />
-                : s.state === "doing" ? <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-[var(--kt-ink)] border-t-transparent" />
-                : s.state === "bad" ? <span aria-hidden className="font-bold">!</span>
-                : <Ico name={s.icon} size={15} />}
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="font-semibold">{s.title}{s.state === "doing" && <span className="sr-only"> (in progress)</span>}</span>
-              {s.sub && <span className="font-mono text-xs leading-snug text-[var(--kt-muted)]">{s.sub}</span>}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </Paper>
-  );
-}
-
-/** Mono section heading on the page (outside the paper). */
-export const Heading = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
-  <div className="flex min-h-11 items-center justify-between gap-2">
-    <h2 className="font-mono text-xs font-bold tracking-[0.2em] text-muted">{children}</h2>
-    {action}
-  </div>
-);
-
-/** Buttons under a slip: rise in once the paper has landed. */
-export const After = ({ children, at = 1350 }: { children: ReactNode; at?: number }) => (
-  <div className="kin-rise mt-auto flex flex-col gap-2 pt-2" style={{ animationDelay: `${at}ms` }}>{children}</div>
-);

@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PersonPicker } from "@/components/PersonPicker";
+import { PersonPicker } from "@/components/social/PersonPicker";
 import { SkeletonRows, useSignedIn } from "@/components/social/bits";
 import { Avatar, Button, Card, Chip, ErrorText, IconTile, Screen, Tabs } from "@/components/ui";
 import { unlock, useAccount } from "@/lib/chain/account";

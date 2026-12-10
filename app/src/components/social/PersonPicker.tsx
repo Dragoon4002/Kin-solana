@@ -5,7 +5,7 @@ import { toAddress, type Address } from "@/lib/chain/chain";
 import { loadNameTrie, recentPeople } from "@/lib/social/contacts";
 import { resolveName } from "@/lib/chain/names";
 import type { Trie } from "@/lib/social/trie";
-import { Avatar, Ico, inputClass } from "./ui";
+import { Avatar, Ico, inputClass } from "@/components/ui";
 
 export type Person = { address: Address; name: string };
 

@@ -1,6 +1,6 @@
-// Renders Kin's generated sound effects to tone-*.wav for the web (app/public/sounds) and mobile
+// Gen: // Renders Kin's generated sound effects to tone-*.wav for the web (app/public/sounds) and mobile
 // (mobile/assets/sounds). Which sound plays where is decided by the sound routers, not here:
-// app/src/lib/ui/sound.ts and mobile/src/lib/sound.ts. Run: node app/scripts/gen-sounds.mjs
+// app/src/lib/ui/sound.ts and mobile/src/lib/sound.ts. Run: pnpm gen:sounds
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

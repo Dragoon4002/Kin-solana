@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MessagesButton } from "@/components/core/NavBar";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { PersonRow, Section, SkeletonRows, useSignedIn } from "@/components/social/bits";
 import { Button, Card, ErrorText, Field, Ico, IconTile, Screen, inputClass } from "@/components/ui";
 import { unlock, useAccount } from "@/lib/chain/account";

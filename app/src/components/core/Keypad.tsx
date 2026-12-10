@@ -4,7 +4,7 @@ import { Ico } from "@/components/ui";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"] as const;
 
 /** Next amount string after a key press: ≤2 decimals, ≤9 whole digits, no leading zeros. */
-export function press(v: string, k: string): string {
+function press(v: string, k: string): string {
   if (k === "⌫") return v.slice(0, -1);
   if (k === ".") return v.includes(".") ? v : (v || "0") + ".";
   const [whole, frac] = v.split(".");

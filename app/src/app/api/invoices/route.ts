@@ -3,7 +3,7 @@ import { isAddress } from "@solana/kit";
 import { getEscrow } from "@/lib/chain/programs";
 import { cleanDays, cleanParts, cleanText, isInvoiceId, partsTotal, type Invoice, type Part } from "@/lib/social/invoiceMeta";
 import { formatMoney } from "@/lib/chain/money";
-import { addrOf, allowShared, bad, graphEnabled, q, route, UPSERT_ME, UPSERT_THEM, verifiedName } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, addrOf, allowShared, bad, graphEnabled, q, route, UPSERT_ME, UPSERT_THEM, verifiedName } from "@/lib/server/graph";
 import { blocked, saveMessage } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";
 
@@ -65,7 +65,7 @@ export async function GET(req: Request) {
  */
 export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
-    if (!(await allowShared(`invoices:${me}`, 60, 3_600_000))) return bad("slow down", 429);
+    if (!(await allowShared(`invoices:${me}`, 60, HOUR_MS))) return slowDown();
 
     if (b.action === undefined) {
       const title = cleanText(b.title, 60), days = cleanDays(b.days), parts = cleanParts(b.parts);

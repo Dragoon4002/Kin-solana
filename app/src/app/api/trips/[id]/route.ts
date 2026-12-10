@@ -4,7 +4,7 @@ import { isSig, paidOnchain } from "@/lib/server/paid";
 import { CATEGORIES } from "@/lib/ui/categories";
 import { formatMoney } from "@/lib/chain/money";
 import { REMIND_GAP, validDue } from "@/lib/social/reminders";
-import { addrOf, allowShared, bad, q, route, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, addrOf, allowShared, bad, q, route, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
 import { blocked } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";
 import { shares } from "@/lib/social/split";
@@ -26,7 +26,7 @@ export async function POST(req: Request, { params }: Ctx) {
   return route(req, { ok: true }, async (me, b) => {
     const trip = await loadTrip(id, me);
     if (!trip) return bad("not found", 404);
-    if (!(await allowShared(`trip:${me}`, 120, 3_600_000))) return bad("slow down", 429); // expenses/adds notify members
+    if (!(await allowShared(`trip:${me}`, 120, HOUR_MS))) return slowDown(); // expenses/adds notify members
     const isMember = (a: Address | null): a is Address => !!a && trip.members.some((m) => m.address === a);
     const nameOf = (a: Address) => `@${trip.members.find((m) => m.address === a)?.name || "someone"}`;
 

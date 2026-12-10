@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Address } from "@/lib/chain/chain";
-import type { Person } from "@/components/PersonPicker";
+import type { Person } from "@/components/social/PersonPicker";
 import { MoneyInput } from "@/components/programs/kit";
 import { Button, Field, Ico, inputClass } from "@/components/ui";
 import { CATEGORIES, type CategoryId } from "@/lib/ui/categories";

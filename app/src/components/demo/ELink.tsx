@@ -4,20 +4,21 @@
 // claim screen (ClaimView), and the sender's side in Activity: waiting, expired → Take it back → the row goes away.
 // A pasted account (not on Kin) is picked directly, like the real PersonPicker; no Gifts chip here (gifts have their own flow).
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { address } from "@solana/kit";
 import { toAddress } from "@/lib/chain/chain";
 import { share } from "@/components/core/share";
+import { ReceiptTicket, type Receipt } from "@/components/receipt/ReceiptTicket";
 import { AmountInput } from "@/components/social/bits";
-import { Avatar, Button, Card, Delivered, ErrorText, Ico, Screen, Tabs, inputClass } from "@/components/ui";
+import { Avatar, Band, Button, Card, Delivered, ErrorText, Ico, IconTile, Row, Screen, Tabs, inputClass } from "@/components/ui";
 import { humanError } from "@/lib/chain/errors";
-import { CATEGORIES } from "@/lib/ui/categories";
+import { CATEGORIES, type Category } from "@/lib/ui/categories";
 import { formatMoney, toUnits } from "@/lib/chain/money";
 import { shortAddr } from "@/lib/chain/names";
+import { shareCard } from "@/lib/ui/shareCard";
 import { ClaimView, type ClaimViewProps } from "./ClaimView";
-import { PENDING, PendingLinks } from "./EActivity";
 import * as F from "./fixtures";
-import { Ticket } from "./Slip";
 import type { DemoState } from "./screens";
 
 const noop = () => {};
@@ -26,6 +27,7 @@ const AMT = 30_000_000n;
 // An account from another app (pasted or scanned).
 const ADDR = address("7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU");
 const CATS = CATEGORIES.filter((c) => c.id !== "gifts");
+const TAKE_BACK_MS = 1200;
 const isAcct = (who: string) => !!toAddress(who);
 const whoLabel = (who: string) => (isAcct(who) ? shortAddr(who) : `@${who}`);
 
@@ -163,6 +165,19 @@ function LinkReady({ copied }: { copied?: boolean }) {
   );
 }
 
+/* ── Done: the real receipt with fake data ───────────────────────────────────────────────────────── */
+
+// Demo stand-in for setNote(hash, note): kept for this tab only, so reopening the screen shows the saved note.
+let demoNote = "";
+
+/** Tear off = leave, like the real screen (there: Proof's back target). */
+function Ticket({ r = F.RECEIPT_SENT, ms, note }: { r?: Receipt; ms?: number; note?: string }) {
+  const router = useRouter();
+  const [cat, setCat] = useState<Category>(F.CAT_FOOD);
+  return <ReceiptTicket hash={F.fakeHash(0x5a)} r={r} ms={ms} note={note ?? demoNote} onNote={(n) => (demoNote = n)} cat={cat} onCategory={setCat} onShare={(text, card) => (card ? shareCard(card, text) : share(text))}
+    onTear={() => (history.length > 1 ? router.back() : router.push("/demo"))} />;
+}
+
 /* ── Collect (app/claim): the real screen's markup via ClaimView ─────────────────────────────────── */
 
 const SignupStub = () => <Card className="text-sm text-muted">Demo: the real sign-up screen goes here (not rendered, it creates a real account).</Card>;
@@ -172,13 +187,36 @@ const Collect = (p: Partial<ClaimViewProps>) => (
 
 /* ── Sender's side: Activity → links waiting ─────────────────────────────────────────────────────── */
 
-function Waiting({ links = PENDING, busy = null, err = "" }: { links?: typeof PENDING; busy?: bigint | null; err?: string }) {
+type Pending = { id: bigint; amount: bigint; expired: boolean; when: string };
+
+const PENDING: Pending[] = [
+  { id: 1n, amount: 30_000_000n, expired: false, when: "in 5 days" },
+  { id: 2n, amount: 12_500_000n, expired: true, when: "2 days ago" },
+];
+
+/** Links I sent that nobody collected yet (real markup): Take it back once expired. */
+function PendingLinks({ links, busy, err, onTakeBack }: { links: Pending[]; busy?: bigint | null; err?: string; onTakeBack: (id: bigint) => void }) {
+  if (!links.length) return null;
+  return (
+    <section className="flex flex-col">
+      <Band>Links waiting to be collected</Band>
+      {links.map((l) => (
+        <Row key={l.id.toString()} icon={<IconTile name="link" size={44} />} title={formatMoney(l.amount)}
+          sub={l.expired ? `Not collected · expired ${l.when}` : `You can take it back ${l.when}`}
+          trail={l.expired && <Button variant="soft" className="h-11! w-auto! text-sm" busy={busy === l.id} onClick={() => onTakeBack(l.id)}>Take it back</Button>} />
+      ))}
+      <div className="px-5"><ErrorText>{err ?? ""}</ErrorText></div>
+    </section>
+  );
+}
+
+function Waiting({ links = PENDING, busy = null, err = "" }: { links?: Pending[]; busy?: bigint | null; err?: string }) {
   const [list, setList] = useState(links);
   const [taking, setTaking] = useState(busy);
   return (
     <Screen wide title="Activity">
       <PendingLinks links={list} busy={taking} err={err}
-        onTakeBack={(id) => (setTaking(id), setTimeout(() => (setList((l) => l.filter((x) => x.id !== id)), setTaking(null)), 1200))} />
+        onTakeBack={(id) => (setTaking(id), setTimeout(() => (setList((l) => l.filter((x) => x.id !== id)), setTaking(null)), TAKE_BACK_MS))} />
       {!list.length && <p className="px-5 py-6 text-center text-sm text-muted">No links waiting.</p>}
     </Screen>
   );

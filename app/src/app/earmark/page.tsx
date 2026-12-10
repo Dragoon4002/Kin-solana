@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { BILL_FOR, BillState, loadBillFor, saveBillFor, type BillFor } from "@/components/earmark/bill";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, WhoAvatar, useAction, useLoad, useMe } from "@/components/programs/kit";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { Band, Button, Delivered, ErrorText, Row, Screen } from "@/components/ui";
 import type { Address } from "@/lib/chain/chain";
 import { recordPayment } from "@/lib/social/contacts";

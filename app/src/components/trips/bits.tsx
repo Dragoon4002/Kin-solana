@@ -1,6 +1,6 @@
 "use client";
 import type { Address } from "@/lib/chain/chain";
-import type { Person } from "@/components/PersonPicker";
+import type { Person } from "@/components/social/PersonPicker";
 import { Avatar } from "@/components/ui";
 
 /** Overlapping Kinko faces, "+3" after `max`. */

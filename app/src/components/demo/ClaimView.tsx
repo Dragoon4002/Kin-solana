@@ -8,7 +8,7 @@ import { Amount, Avatar, Button, Card, Delivered, ErrorText, Screen } from "@/co
 import type { LinkInfo } from "@/lib/links/claimLink";
 import { formatMoney } from "@/lib/chain/money";
 
-export type ClaimPhase = "view" | "signup" | "collecting" | "done";
+type ClaimPhase = "view" | "signup" | "collecting" | "done";
 
 export type ClaimViewProps = {
   hash: string | null;

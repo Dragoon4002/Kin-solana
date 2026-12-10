@@ -1,6 +1,6 @@
 import { cleanDue, cleanTitle } from "@/lib/social/choreMeta";
 import { getEscrow } from "@/lib/chain/programs";
-import { addrOf, allowShared, bad, parseAddrs, q, route } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, addrOf, allowShared, bad, parseAddrs, q, route } from "@/lib/server/graph";
 
 /**
  * Chore titles/due dates, so every phone sees "Dishes", not "A chore".
@@ -12,7 +12,7 @@ export function POST(req: Request) {
     const id = addrOf(b.id);
     const title = cleanTitle(b.title);
     if (!id || !title) return bad();
-    if (!(await allowShared(`chores:${me}`, 60, 3_600_000))) return bad("slow down", 429);
+    if (!(await allowShared(`chores:${me}`, 60, HOUR_MS))) return slowDown();
     const e = await getEscrow(id).catch(() => null);
     if (!e || e.from !== me || e.kind !== "chore") return bad("forbidden", 403);
     await q(`MERGE (c:Chore {id: $id}) SET c.title = $title, c.due = $due, c.from = $from, c.to = $to, c.at = timestamp()`, {

@@ -1,7 +1,7 @@
 import { isAddress } from "@solana/kit";
 import { cleanText } from "@/lib/social/invoiceMeta";
 import { getEscrow } from "@/lib/chain/programs";
-import { addrOf, allowShared, bad, q, route } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, addrOf, allowShared, bad, q, route } from "@/lib/server/graph";
 
 // (:GiftNote {id, from, to, body, at}) — the message on a Kin-name gift. The held-money record has no message
 // field, so the note lives here keyed by its id (address); the money (amount, date, who) is always read onchain.
@@ -22,7 +22,7 @@ export function GET(req: Request) {
 /** {id, body} → sender only, checked onchain; first write wins (the note can't be swapped after it's sent). */
 export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
-    if (!(await allowShared(`giftnotes:${me}`, 30, 3_600_000))) return bad("slow down", 429);
+    if (!(await allowShared(`giftnotes:${me}`, 30, HOUR_MS))) return slowDown();
     const id = addrOf(b.id);
     const body = cleanText(b.body, MAX_NOTE);
     if (!id || !body) return bad();

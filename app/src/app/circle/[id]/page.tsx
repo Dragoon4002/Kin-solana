@@ -1,6 +1,6 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Loading, Pad, Sheet, Status, Who, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
 import { share } from "@/components/core/share";
 import type { Mood } from "@/components/kinko/Kinko";
@@ -13,6 +13,9 @@ import { recordPayment } from "@/lib/social/contacts";
 import { formatMoney } from "@/lib/chain/money";
 import { canSettle, circleHistory, circlePhase, getCircle, same, type Circle, type CircleMember, type CirclePhase, type KinEvent } from "@/lib/chain/programs";
 import { leaveCircle, payCircle, settleCircle } from "@/lib/chain/tx";
+import { usePoll } from "@/app/usePoll";
+
+const POLL_MS = 10_000;
 
 export default function CircleDetail() {
   const { id: raw } = useParams<{ id: string }>();
@@ -30,11 +33,7 @@ export default function CircleDetail() {
   const [finished, setFinished] = useState(false);
 
   // Others join and pay from their phones — keep this screen current.
-  useEffect(() => {
-    if (finished) return;
-    const i = setInterval(() => document.visibilityState === "visible" && reload(), 10_000);
-    return () => clearInterval(i);
-  }, [reload, finished]);
+  usePoll(reload, POLL_MS, !finished);
 
   const missing = <Screen title="Savings circle" back="/circle"><ErrorText>We couldn&apos;t find this circle.</ErrorText></Screen>;
   if (!id) return missing;

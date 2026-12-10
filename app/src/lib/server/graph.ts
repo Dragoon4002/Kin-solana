@@ -73,6 +73,7 @@ export async function verifiedName(a: Address): Promise<string | null> {
   return (await nameOf(a).catch(() => "")) || null;
 }
 
+const MAX_SKEW_S = 300; // allowed clock skew for signed requests
 const TOKEN_POSTS = new Set(["/api/pusher/auth", "/api/inbox", "/api/contacts/me"]);
 
 /** Caller address from `x-kin-*` headers (wallet signature over `Kin contacts <address> <ts>`, ±300s), or null. */
@@ -88,7 +89,7 @@ async function authed(req: Request): Promise<Address | null> {
   const tsRaw = req.headers.get("x-kin-ts") ?? "";
   const sig = req.headers.get("x-kin-sig") ?? "";
   const ts = Number(tsRaw);
-  if (!isAddress(a) || !/^\d{9,11}$/.test(tsRaw) || Math.abs(Date.now() / 1000 - ts) > 300) return null;
+  if (!isAddress(a) || !/^\d{9,11}$/.test(tsRaw) || Math.abs(Date.now() / 1000 - ts) > MAX_SKEW_S) return null;
   return (await verifyWalletSig(a, `Kin contacts ${a} ${tsRaw}`, sig)) ? a : null;
 }
 
@@ -115,6 +116,8 @@ export async function route(req: Request, empty: unknown, fn: (me: Address, body
 }
 
 export const bad = (error = "invalid", status = 400) => Response.json({ error }, { status });
+export const slowDown = () => bad("slow down", 429);
+export const HOUR_MS = 3_600_000;
 
 /** "a,b,c" → distinct addresses (escrow / record ids). Null when missing, malformed or more than 50. */
 export function parseAddrs(s: string | null): Address[] | null {

@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types scripts/check-trie.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { Trie } from "../src/lib/social/trie.ts";
 

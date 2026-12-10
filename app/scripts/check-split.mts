@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-split.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { balances, settleUp, shares } from "../src/lib/social/split.ts";
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KinMark } from "@/components/KinMark";
+import { KinMark } from "@/components/ui/KinMark";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Amount, Button, Chip, ErrorText, Ico, IconTile } from "@/components/ui";
 import type { IconName } from "@/lib/ui/icons";

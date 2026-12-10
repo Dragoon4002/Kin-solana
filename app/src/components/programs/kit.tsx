@@ -9,7 +9,7 @@ import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
 import { nameOf } from "@/lib/chain/names";
 import { nowSec, same } from "@/lib/chain/programs";
 import { ICON, type IconName } from "@/lib/ui/icons";
-import { Avatar, Field, IconTile, inputClass } from "../ui";
+import { Avatar, Field, IconTile, inputClass } from "@/components/ui";
 
 // Shared bits for programmable-money screens (allowance, pot, circle, bills, invoices, gifts).
 

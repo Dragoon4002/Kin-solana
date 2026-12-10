@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-chore-meta.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { cleanDue, cleanTitle } from "../src/lib/social/choreMeta.ts";
 

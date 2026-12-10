@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode, type SyntheticEvent } from "react";
 import { ICON, type IconName } from "@/lib/ui/icons";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Check, CountTitle } from "@/components/receipt/motion";
@@ -81,21 +81,7 @@ export function Row({ icon, title, sub, trail, href, onClick }: { icon?: ReactNo
   return <div className={cls}>{body}</div>;
 }
 
-/** Round dark icon button with optional label below (quick actions). */
-export function IconButton({ icon, label, href, onClick, big }: { icon: ReactNode; label?: string; href?: string; onClick?: () => void; big?: boolean }) {
-  const circle = (
-    <span className={`grid place-items-center rounded-full border border-line bg-surface-2 text-ink ${big ? "size-16 text-2xl" : "size-14 text-xl"}`}>{icon}</span>
-  );
-  const cls = "flex flex-col items-center gap-2 text-sm text-muted active:scale-95 transition";
-  const inner = (
-    <>
-      {circle}
-      {label && <span className="text-center leading-tight">{label}</span>}
-    </>
-  );
-  if (href) return <Link href={href} className={cls} aria-label={label}>{inner}</Link>;
-  return <button onClick={onClick} className={cls} aria-label={label}>{inner}</button>;
-}
+const PEEK_MS = 3000;
 
 /** Big serif money figure. Pass the already-formatted string ("₹4,425.50"); cents are dimmed. */
 /** `secret` = mask with "••••" in private mode; tap to peek for 3s. */
@@ -104,14 +90,15 @@ export function Amount({ value, size = "xl", className = "", secret }: { value: 
   const [peek, setPeek] = useState(false);
   const m = value.match(/^(.*?)([.,]\d{2})(\D*)$/);
   const cls = { md: "text-4xl", lg: "text-5xl", xl: "text-6xl" }[size];
+  const peekBriefly = (e: SyntheticEvent) => (e.stopPropagation(), setPeek(true), setTimeout(() => setPeek(false), PEEK_MS));
   if (hidden && !peek)
     return (
       <span
         role="button"
         tabIndex={0}
         aria-label="Amount hidden. Tap to peek"
-        onClick={(e) => (e.stopPropagation(), setPeek(true), setTimeout(() => setPeek(false), 3000))}
-        onKeyDown={(e) => e.key === "Enter" && (e.stopPropagation(), setPeek(true), setTimeout(() => setPeek(false), 3000))}
+        onClick={peekBriefly}
+        onKeyDown={(e) => e.key === "Enter" && peekBriefly(e)}
         className={`font-display tabular inline-block min-h-11 cursor-pointer leading-none tracking-widest text-muted ${cls} ${className}`}
       >
         ••••
@@ -215,7 +202,7 @@ export const inputClass = "h-14 w-full rounded-2xl border border-line bg-surface
 const FUN = ["bg-fun-1", "bg-fun-2", "bg-fun-3", "bg-fun-4", "bg-fun-5"];
 
 /** Stable color slot (0–4) for a name — use for Moments cards etc. */
-export const funIndex = (name = "") => [...name].reduce((h, c) => h + c.charCodeAt(0), 0) % FUN.length;
+const funIndex = (name = "") => [...name].reduce((h, c) => h + c.charCodeAt(0), 0) % FUN.length;
 export const funBg = (name = "") => FUN[funIndex(name)];
 
 /** Person's picture = their Kinko character (published look, or a stable default from their name). */

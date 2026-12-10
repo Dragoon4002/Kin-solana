@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-card.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { parseCard } from "../src/app/api/card/params.ts";
 

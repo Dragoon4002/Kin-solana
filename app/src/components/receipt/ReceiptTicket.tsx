@@ -4,8 +4,7 @@
 // the slot, so the paper seems to come out of it. Print motion = CSS (`kt-*` in globals.css); pull down to
 // tear it off and close (useTearOff).
 import { ArrowUpRight, ChevronsDown, Image as ImageIcon } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import type { Address } from "@/lib/chain/chain";
 import type { Look } from "@/components/kinko/Kinko";
 import { MyKinko } from "@/components/kinko/PersonKinko";
@@ -15,13 +14,21 @@ import { shortAddr } from "@/lib/chain/names";
 import { formatMoney, getCurrency } from "@/lib/chain/money";
 import { warmCard, type CardParams } from "@/lib/ui/shareCard";
 import { CountUp, money as moneyAt, Ticks } from "./motion";
+import { AMOUNT_COUNT_DELAY_MS, AMOUNT_COUNT_MS, Dash } from "./Slip";
 import { READY_MS, useTearOff } from "./useTearOff";
 
 /** `explorer` = this payment's page on the public explorer. `block` = its slot. */
 export type Receipt = { explorer: string; amount: bigint; from: string; to: string; fromA?: Address; toA?: Address; out: boolean; at: Date; block: bigint; ok: boolean };
 
+const COPIED_MS = 1500;
+const NOTE_MAX = 200;
+/** Show "N left" once the note gets this long. */
+const NOTE_WARN_AT = 160;
+/** Share-card speed shown only under a minute. */
+const CARD_SECS_MAX_MS = 60_000;
+
 /** Friendly short receipt number: "A1B2C3…9F0E". */
-export const paymentId = (h: string) => `${h.slice(0, 6)}…${h.slice(-4)}`.toUpperCase();
+const paymentId = (h: string) => `${h.slice(0, 6)}…${h.slice(-4)}`.toUpperCase();
 
 export type ReceiptTicketProps = {
   hash: string;
@@ -46,7 +53,7 @@ export type ReceiptTicketProps = {
 };
 
 /** Bars from the receipt number: same receipt, same barcode. Decoration only. */
-export function Barcode({ hash }: { hash: string }) {
+function Barcode({ hash }: { hash: string }) {
   let x = 0;
   const bars = [...hash.slice(2)].map((ch, i) => {
     const c = parseInt(ch, 16);
@@ -63,7 +70,7 @@ export function Barcode({ hash }: { hash: string }) {
 }
 
 /** Who this is: @name, or the short account for someone not on Kin. Tap to copy (@name / full account). */
-export function Who({ label, who, a }: { label: string; who: string; a?: Address }) {
+function Who({ label, who, a }: { label: string; who: string; a?: Address }) {
   const [done, setDone] = useState(false);
   const acct = !!a && who === shortAddr(a); // not on Kin: shown as a short account
   const text = acct ? a : who;
@@ -72,7 +79,7 @@ export function Who({ label, who, a }: { label: string; who: string; a?: Address
       <span className="kt-label">{label}</span>
       <button
         aria-label={who.startsWith("@") ? `Copy name ${who}` : "Copy account for someone not on Kin"}
-        onClick={() => navigator.clipboard.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
+        onClick={() => navigator.clipboard.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), COPIED_MS)))}
         className="flex min-h-11 min-w-0 max-w-full flex-col items-center rounded-xl px-2 active:scale-95"
       >
         {/* Short account (13 chars) doesn't fit at text-lg in a half column: smaller mono, never cut. */}
@@ -84,18 +91,16 @@ export function Who({ label, who, a }: { label: string; who: string; a?: Address
 }
 
 /** Copies the full payment ID (what the public explorer searches by). */
-export function CopyId({ hash }: { hash: string }) {
+function CopyId({ hash }: { hash: string }) {
   const [done, setDone] = useState(false);
   return (
     <button aria-label="Copy full payment ID"
-      onClick={() => navigator.clipboard.writeText(hash).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)))}
+      onClick={() => navigator.clipboard.writeText(hash).then(() => (setDone(true), setTimeout(() => setDone(false), COPIED_MS)))}
       className="kt-pill flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 font-mono text-xs active:scale-95">
       {done ? "Copied" : "Copy ID"} <Ico name={done ? "check" : "copy"} size={14} />
     </button>
   );
 }
-
-const Dash = () => <hr aria-hidden className="kt-dash" />;
 
 export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCategory, look, onShare, onTear, back = "/home" }: ReceiptTicketProps) {
   const [editing, setEditing] = useState(false);
@@ -146,7 +151,7 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
     sheet.current?.close();
     if ((await onShare?.(msg, image ? card : undefined)) !== "copied") return;
     setCardCopied(true);
-    setTimeout(() => setCardCopied(false), 1500);
+    setTimeout(() => setCardCopied(false), COPIED_MS);
   }
 
   return (
@@ -172,7 +177,7 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
                 <span className="flex items-baseline gap-1.5">
                   <span className="text-5xl font-bold tracking-tight tabular-nums">
                     {/* Counts up as this line comes out of the slot (~0.8 s into the feed). */}
-                    <CountUp value={Number(r.amount)} format={moneyAt} delay={780} ms={420} />
+                    <CountUp value={Number(r.amount)} format={moneyAt} delay={AMOUNT_COUNT_DELAY_MS} ms={AMOUNT_COUNT_MS} />
                   </span>
                   <span className="font-mono text-sm font-bold text-[var(--kt-muted)]">{getCurrency()}</span>
                 </span>
@@ -197,7 +202,7 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
                   <div className="kt-cats" data-open={editing} inert={!editing}>
                     <div className="flex min-h-0 flex-wrap justify-center gap-1.5 overflow-hidden px-1 py-1" role="radiogroup" aria-label="Category">
                       {CATEGORIES.map((c, i) => (
-                        <button key={c.id} role="radio" aria-checked={cat.id === c.id} style={{ "--i": i } as React.CSSProperties}
+                        <button key={c.id} role="radio" aria-checked={cat.id === c.id} style={{ "--i": i } as CSSProperties}
                           onClick={() => (onCategory?.(c), setTimeout(() => setEditing(false), 220))}
                           className="kt-cat flex h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold">
                           <Ico name={c.icon} size={14} /> {c.label}
@@ -207,11 +212,11 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
                   </div>
                 )}
                 {/* Wraps and grows with the text (field-sizing; rows=1 fallback scrolls). Enter = done, no new lines. */}
-                <textarea value={text} rows={1} maxLength={200} aria-label="Note" placeholder="Add a note"
+                <textarea value={text} rows={1} maxLength={NOTE_MAX} aria-label="Note" placeholder="Add a note"
                   onChange={(e) => setText(e.target.value.replace(/\n/g, " "))}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
                   className="kt-note w-full max-w-72 resize-none break-words rounded-xl bg-transparent px-2 py-2.5 text-center font-mono text-sm leading-snug text-[var(--kt-ink)] outline-none placeholder:text-[var(--kt-muted)]" />
-                {text.length > 160 && <span className="font-mono text-[11px] text-[var(--kt-muted)]" aria-live="polite">{200 - text.length} left</span>}
+                {text.length > NOTE_WARN_AT && <span className="font-mono text-[11px] text-[var(--kt-muted)]" aria-live="polite">{NOTE_MAX - text.length} left</span>}
               </div>
 
               <Dash />
@@ -257,7 +262,6 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
         <p id={how} className="sr-only">Pull the receipt down to tear it off and close it, or press Enter.</p>
       </div>
 
-
       {/* Share sheet: native modal (Esc + tap outside close it, focus stays inside). */}
       <dialog ref={sheet} aria-label="Share receipt" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         className="mx-auto mb-0 mt-auto w-full max-w-md bg-transparent p-0 text-ink backdrop:bg-black/50">
@@ -283,65 +287,11 @@ export function ReceiptTicket({ hash, r, ms = 0, note = "", onNote, cat, onCateg
   );
 }
 
-/** The empty printer with a message under it: loading, not found, didn't go through. */
-function EmptySlot({ back, busy, children }: { back: string; busy?: boolean; children: React.ReactNode }) {
-  return (
-    <Screen wide back={back} title="Receipt">
-      <div className="kt-printer px-4" aria-busy={busy}>
-        <div aria-hidden className="kt-slot" />
-        <div className="kin-rise flex flex-col items-center gap-3 px-4 pt-10 text-center text-muted">{children}</div>
-      </div>
-    </Screen>
-  );
-}
-
-/** While the payment loads: the empty slot and "Printing receipt in a sec". Then render ReceiptTicket (it prints). */
-export function ReceiptTicketLoading({ back = "/home" }: { back?: string }) {
-  return (
-    <EmptySlot back={back} busy>
-      <span aria-hidden className="inline-block size-7 animate-spin rounded-full border-2 border-current border-t-transparent" />
-      <span className="font-mono text-sm" role="status">Printing receipt in a sec</span>
-    </EmptySlot>
-  );
-}
-
-/** No payment with this ID: nothing to print. */
-export function ReceiptTicketMissing({ back = "/activity" }: { back?: string }) {
-  return (
-    <EmptySlot back={back}>
-      <span className="font-mono text-sm font-bold tracking-[0.2em] text-ink">RECEIPT NOT FOUND</span>
-      <span className="text-sm">We couldn&apos;t find this receipt. Your money is safe.</span>
-    </EmptySlot>
-  );
-}
-
-/** The payment didn't go through: no receipt, money not moved; Try again reopens Pay with the same person + amount. */
-export function ReceiptTicketFailed({ r, note = "", back = "/home" }: { r: Receipt; note?: string; back?: string }) {
-  const to = r.to.startsWith("@") ? r.to.slice(1) : r.toA;
-  const again = to ? `/send?${new URLSearchParams({ to, amt: r.amount.toString(), ...(note ? { note } : {}) })}` : "/send";
-  return (
-    <EmptySlot back={back}>
-      <span className="kin-shake grid size-14 place-items-center rounded-full bg-bad/15 text-2xl font-bold text-bad" aria-hidden>!</span>
-      <span className="font-mono text-sm font-bold tracking-[0.2em] text-ink">DIDN&apos;T GO THROUGH</span>
-      <span className="text-sm">Money not moved. Nothing left your balance.</span>
-      {/* A reverted payment moved nothing, so its amount may be unknown (0): then skip the line. */}
-      {r.amount > 0n && (
-        <span className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-ink">
-          Sending <b>{formatMoney(r.amount)}</b> to <b>{r.to}</b>
-        </span>
-      )}
-      <Link href={again} className="mt-4 grid h-14 w-full place-items-center rounded-full bg-brand font-semibold text-brand-ink active:scale-[0.98]">
-        Try again
-      </Link>
-    </EmptySlot>
-  );
-}
-
 /** Share-card params for the whole receipt (app/api/card kind "receipt"). Names go without "@"; short accounts as shown. */
-export function receiptCard({ hash, r, ms = 0, note, cat, when, look }: { hash: string; r: Receipt; ms?: number; note?: string; cat?: string; when: string; look?: Look }): CardParams {
+function receiptCard({ hash, r, ms = 0, note, cat, when, look }: { hash: string; r: Receipt; ms?: number; note?: string; cat?: string; when: string; look?: Look }): CardParams {
   const name = (s: string) => (s.startsWith("@") ? s.slice(1) : s.toLowerCase());
   return {
     kind: "receipt", dir: r.out ? "out" : "in", amount: r.amount, to: name(r.to), from: name(r.from),
-    secs: ms > 0 && ms < 60_000 ? (ms / 1000).toFixed(1) : undefined, note: note || undefined, cat, when, id: hash, look,
+    secs: ms > 0 && ms < CARD_SECS_MAX_MS ? (ms / 1000).toFixed(1) : undefined, note: note || undefined, cat, when, id: hash, look,
   };
 }

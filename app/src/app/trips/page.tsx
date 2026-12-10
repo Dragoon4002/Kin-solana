@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Empty, Sheet, useLoad, useMe } from "@/components/programs/kit";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { SkeletonRows } from "@/components/social/bits";
 import { Avatars } from "@/components/trips/bits";
 import { Avatar, Button, ErrorText, Field, Ico, IconTile, Row, Screen, inputClass } from "@/components/ui";

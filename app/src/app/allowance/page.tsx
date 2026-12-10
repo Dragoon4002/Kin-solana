@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, WhoAvatar, Who, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { Amount, Band, Button, Card, Chip, ErrorText, Row, Screen } from "@/components/ui";
 import { recordPayment } from "@/lib/social/contacts";
 import { formatMoney, fromLocal } from "@/lib/chain/money";

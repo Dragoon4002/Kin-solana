@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-invoice-parts.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { cleanDays, cleanParts, cleanText, isInvoiceId, partStatus, partsTotal } from "../src/lib/social/invoiceMeta.ts";
 

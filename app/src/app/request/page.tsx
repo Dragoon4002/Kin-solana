@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { PayQr } from "@/components/core/PayQr";
 import { share } from "@/components/core/share";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { AmountInput, Bubble, useSignedIn } from "@/components/social/bits";
 import { Button, Card, Delivered, ErrorText, Field, Ico, Screen, Tabs, inputClass } from "@/components/ui";
 import { createRequest } from "@/lib/social/contacts";

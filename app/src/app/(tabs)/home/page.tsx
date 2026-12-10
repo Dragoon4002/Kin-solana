@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { RefPrompt } from "@/components/referral/RefPrompt";
 import { Keypad } from "@/components/core/Keypad";
 import { BellButton, MeButton } from "@/components/core/NavBar";
-import type { Person } from "@/components/PersonPicker";
+import type { Person } from "@/components/social/PersonPicker";
 import { Amount, Avatar, Ico, Screen } from "@/components/ui";
 import { useRequireAccount } from "@/lib/chain/account";
 import { cachedPayments, getBalance, label, payments } from "@/lib/chain/activity";

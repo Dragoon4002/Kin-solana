@@ -48,7 +48,7 @@ export const dueLabel = (t: number) => {
 
 type Fn = "approve" | "refund";
 /** What I can do next with chore `e`: a button (`fn`) or just a status. */
-export type ChoreStep = { label: string; fn?: Fn; brand?: boolean; tone?: "warn" | "good" };
+type ChoreStep = { label: string; fn?: Fn; brand?: boolean; tone?: "warn" | "good" };
 
 /** Chore state for me + the action behind its button. `done` = they've said it's done.
  * ponytail: no onchain "I did it" yet (program has no ping), so the poster can pay any time; add ping when the program has it. */

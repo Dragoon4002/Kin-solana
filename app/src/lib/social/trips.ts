@@ -1,6 +1,6 @@
 "use client";
 import type { Address } from "@solana/kit";
-import type { Person } from "@/components/PersonPicker";
+import type { Person } from "@/components/social/PersonPicker";
 import type { CategoryId } from "../ui/categories";
 import { api } from "./contacts";
 

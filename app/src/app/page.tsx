@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Onboard } from "@/components/core/Onboard";
-import { KinMark } from "@/components/KinMark";
+import { KinMark } from "@/components/ui/KinMark";
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { Landing } from "@/components/landing/Landing";
 import { Button, ErrorText, Screen } from "@/components/ui";

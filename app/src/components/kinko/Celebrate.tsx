@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { shareCard, warmCard, type CardParams } from "@/lib/ui/shareCard";
 import { play } from "@/lib/ui/sound";
-import { Ico } from "../ui";
+import { Ico } from "@/components/ui";
 import { Kinko, type Look } from "./Kinko";
 
 // Full-screen celebration: confetti + Kinko cheering + serif headline. Reserve for real wins.

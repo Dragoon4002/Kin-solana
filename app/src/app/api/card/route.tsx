@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
-import { KinMark } from "@/components/KinMark";
+import { KinMark } from "@/components/ui/KinMark";
 import { FX, formatMoney } from "@/lib/chain/money";
 import { allow, clientIp } from "@/lib/server/rate";
 import { CATS, parseCard, type Card } from "./params";

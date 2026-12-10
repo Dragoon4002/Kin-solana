@@ -9,6 +9,9 @@ import { formatMoney, fromLocal } from "@/lib/chain/money";
 import { accrued, expiryAfter, getStream, listEscrows, nowSec, same, vestedAt, ZERO, type Escrow, type Stream } from "@/lib/chain/programs";
 import { sendMessage } from "@/lib/social/live";
 import { approveEscrow, cancelStream, createEscrow, releaseEscrow, withdrawStream } from "@/lib/chain/tx";
+import { usePoll } from "@/app/usePoll";
+
+const POLL_MS = 8000;
 
 export default function AllowanceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -22,10 +25,7 @@ export default function AllowanceDetail() {
   }, me && sid ? `${sid}:${me}` : undefined);
 
   // Parent's screen notices an emergency ask without a refresh.
-  useEffect(() => {
-    const i = setInterval(() => document.visibilityState === "visible" && reload(), 8000); // live stream ticks client-side
-    return () => clearInterval(i);
-  }, [reload]);
+  usePoll(reload, POLL_MS); // live stream ticks client-side
 
   if (!sid) return <Screen title="Allowance" back="/allowance"><ErrorText>We couldn&apos;t find this allowance.</ErrorText></Screen>;
   if (!data) return <Screen title="Allowance" back="/allowance">{error ? <ErrorText>{error}</ErrorText> : <Loading />}</Screen>;

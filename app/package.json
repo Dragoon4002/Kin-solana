@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "gen:client": "node scripts/gen-client.mjs",
-    "check:actions": "node --experimental-transform-types --no-warnings --import ./scripts/ts-resolve.mjs scripts/check-actions.mts"
+    "gen:sounds": "node scripts/gen-sounds.mjs",
+    "check": "for f in scripts/check-*.mts; do node --experimental-transform-types --no-warnings --import ./scripts/ts-resolve.mjs $f || exit 1; done"
   },
   "dependencies": {
     "@solana-program/token": "^0.18.0",

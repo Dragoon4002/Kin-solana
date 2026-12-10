@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-reminders.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { canRemind, cronNudge, DAY, dueLabel, endOfDay, REMIND_GAP, validDue } from "../src/lib/social/reminders.ts";
 

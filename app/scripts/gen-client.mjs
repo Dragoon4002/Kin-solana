@@ -1,4 +1,4 @@
-// Kin program IDL (solana/target/idl/kin.json) → Kit client in src/lib/solana/generated. Re-run after `anchor build`.
+// Gen: // Kin program IDL (solana/target/idl/kin.json) → Kit client in src/lib/solana/generated. Re-run after `anchor build`.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createFromRoot } from "codama";

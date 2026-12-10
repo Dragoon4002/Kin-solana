@@ -1,4 +1,4 @@
-// Read-session token unit checks. Run: node --experimental-strip-types --no-warnings scripts/check-session.mts
+// Check: read-session token unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { createSignableMessage, generateKeyPairSigner, getBase58Decoder } from "@solana/kit";
 import { signToken, verifyToken, verifyWalletSig } from "../src/lib/server/session.ts";

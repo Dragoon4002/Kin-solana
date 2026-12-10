@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { share } from "@/components/core/share";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { Sheet, Status } from "@/components/programs/kit";
 import { Button, Chip, ErrorText, Ico } from "@/components/ui";
 import { api } from "@/lib/social/contacts";

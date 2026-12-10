@@ -1,5 +1,5 @@
 import { getEscrow } from "@/lib/chain/programs";
-import { addrOf, allowShared, bad, parseAddrs, q, route } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, addrOf, allowShared, bad, parseAddrs, q, route } from "@/lib/server/graph";
 
 /**
  * What a bill is for ("school" | "rent" | "doctor" | "other") — not onchain.
@@ -12,7 +12,7 @@ export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
     const id = addrOf(b.id);
     if (!id || typeof b.for !== "string" || !FOR.includes(b.for)) return bad();
-    if (!(await allowShared(`bills:${me}`, 60, 3_600_000))) return bad("slow down", 429);
+    if (!(await allowShared(`bills:${me}`, 60, HOUR_MS))) return slowDown();
     const e = await getEscrow(id).catch(() => null);
     // Bill terms (lib/programs kindOf): someone other than the sender (or no one) OKs it.
     if (!e || e.from !== me || e.kind !== "bill") return bad("forbidden", 403);

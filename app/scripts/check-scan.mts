@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types --no-warnings scripts/check-scan.mts
+// Check: unit assertions, run by `pnpm check`.
 import assert from "node:assert/strict";
 import { kinTarget } from "../src/lib/links/scan.ts";
 import { USDC_MINT, walletTarget, walletUri } from "../src/lib/chain/walletUri.ts";

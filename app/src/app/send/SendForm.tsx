@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { share } from "@/components/core/share";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { AmountInput } from "@/components/social/bits";
 import { Avatar, Button, Delivered, ErrorText, Ico, inputClass, Screen, Tabs } from "@/components/ui";
 import { getAccount, isUnlocked, useRequireAccount } from "@/lib/chain/account";

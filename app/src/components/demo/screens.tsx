@@ -1,7 +1,7 @@
 "use client";
 // /demo registry: every screen id → its states, each a render of the proposed pure views with fake data.
 // Side effects are no-ops here: no storage writes, no fetches against fake hashes, no chain calls.
-// Shipped/approved screens are off the index; their files (EActivity, Slip, …) stay as the port source.
+// Shipped/approved screens are off the index.
 import type { ReactNode } from "react";
 import { GIFT_STATES } from "./EGift";
 import { LINK_STATES } from "./ELink";

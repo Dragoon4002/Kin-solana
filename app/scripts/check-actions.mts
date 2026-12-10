@@ -1,4 +1,4 @@
-// Builds every pot / circle / mandate instruction (no chain, no send) and checks account wiring against the IDL:
+// Check (run by `pnpm check`): // Builds every pot / circle / mandate instruction (no chain, no send) and checks account wiring against the IDL:
 // each named account sits at the IDL's index with the right address, PDAs match the program's seeds, remaining
 // accounts are the right owners' dollar accounts in order, and the biggest transactions fit 1232 bytes.
 // Run: node --experimental-transform-types --no-warnings --import ./scripts/ts-resolve.mjs scripts/check-actions.mts

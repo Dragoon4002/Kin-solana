@@ -10,7 +10,7 @@ export type GiftMode = "name" | "link";
 /** What's on the note. amount = local-currency text as typed ("40", "12.5") or exact units (a received gift);
  *  to = Kin name without "@" ("" = you). */
 export type GiftDraft = { mode: GiftMode; to: string; amount: string | bigint; msg: string; from: string };
-export const MAX_MSG = 120;
+const MAX_MSG = 120;
 
 // Message shrinks as it grows so 120 chars still fit its 110 px row: 20 px → 14 px.
 const msgSize = (n: number) => `${Math.max(14, Math.min(20, 22 - n * 0.07))}px`;

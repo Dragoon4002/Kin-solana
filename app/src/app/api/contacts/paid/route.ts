@@ -1,4 +1,4 @@
-import { allowShared, addrOf, bad, q, route, UPSERT_ME, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, allowShared, addrOf, bad, q, route, UPSERT_ME, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
 import { saveMessage } from "@/lib/server/messages";
 import { isSig, paidValue } from "@/lib/server/paid";
 import { notify } from "@/lib/server/push";
@@ -12,7 +12,7 @@ export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
     const them = addrOf(b.to);
     if (!them || them === me || !validAmount(b.amount)) return bad();
-    if (!(await allowShared(`paid:${me}`, 60, 3_600_000))) return Response.json({ error: "slow down" }, { status: 429 });
+    if (!(await allowShared(`paid:${me}`, 60, HOUR_MS))) return slowDown();
     const [meName, themName] = await Promise.all([verifiedName(me), verifiedName(them)]);
     if (!themName) return { ok: true }; // not on Kin: never add a bare address to the phonebook
     await q(

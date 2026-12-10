@@ -1,4 +1,4 @@
-import { allowShared, bad, q, route, UPSERT_ME } from "@/lib/server/graph";
+import { HOUR_MS, slowDown, allowShared, bad, q, route, UPSERT_ME } from "@/lib/server/graph";
 
 // Register / remove a device for push. Web: browser PushSubscription. Expo: Android/iOS app token.
 // Endpoints are limited to the real push services so the server never POSTs to arbitrary URLs.
@@ -20,7 +20,7 @@ export const POST = (req: Request) =>
   route(req, { ok: true }, async (me, body) => {
     const s = parse(body);
     if (!s) return bad();
-    if (!(await allowShared(`pushsub:${me}`, 10, 3_600_000))) return bad("slow down", 429);
+    if (!(await allowShared(`pushsub:${me}`, 10, HOUR_MS))) return slowDown();
     // One device = one account: re-point the subscription if it belonged to someone else before.
     await q(
       `${UPSERT_ME}

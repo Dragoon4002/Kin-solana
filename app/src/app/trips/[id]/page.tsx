@@ -1,27 +1,25 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Address } from "@/lib/chain/chain";
 import { Empty, Loading, Pad, Sheet, Status, useLoad, useMe } from "@/components/programs/kit";
-import { PersonPicker, type Person } from "@/components/PersonPicker";
+import { PersonPicker, type Person } from "@/components/social/PersonPicker";
 import { AddExpense, type NewExpense } from "@/components/trips/AddExpense";
 import { Avatars } from "@/components/trips/bits";
-import { Avatar, Band, Button, Card, Chip, ErrorText, Ico, IconTile, inputClass, Row, Screen, Tabs } from "@/components/ui";
+import { Avatar, Button, Chip, ErrorText, Ico, IconTile, Row, Screen, Tabs } from "@/components/ui";
 import { isUnlocked, readToken } from "@/lib/chain/account";
-import { CATEGORIES } from "@/lib/ui/categories";
 import { recordPayment } from "@/lib/social/contacts";
-import { shareCard } from "@/lib/ui/shareCard";
 import { humanError } from "@/lib/chain/errors";
 import { formatMoney } from "@/lib/chain/money";
-import { canRemind, dueLabel, endOfDay } from "@/lib/social/reminders";
+import { canRemind } from "@/lib/social/reminders";
 import { balances, settleUp, shares, type Transfer } from "@/lib/social/split";
 import { addExpense, addTripMember, getTrip, pendingSettlements, remindTrip, removeExpense, setSettleBy, settleTrip, syncSettlements, type TripExpense } from "@/lib/social/trips";
 import { sendDollars } from "@/lib/chain/tx";
+import { usePoll } from "@/app/usePoll";
+import { AllSettled, catOf, ExpenseDetail, SettleByForm, SettledList, shortDate } from "./parts";
 
 type Tab = "expenses" | "balances" | "settle";
-const isoDay = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-const shortDate = (ms: number) => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-const catOf = (id: string) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[CATEGORIES.length - 1];
+const POLL_MS = 10_000;
 
 export default function TripPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,14 +38,10 @@ export default function TripPage() {
   const [progress, setProgress] = useState("");
   const [paidTo, setPaidTo] = useState<string[]>([]);
   const [nudged, setNudged] = useState<string[]>([]); // debtors I just reminded
-  const [date, setDate] = useState("");
   const [now] = useState(Date.now); // render-stable "today"
 
   // Friends add costs and pay from their phones — keep this current (never prompts the wallet).
-  useEffect(() => {
-    const i = setInterval(() => document.visibilityState === "visible" && (isUnlocked() || readToken()) && reload(), 10_000);
-    return () => clearInterval(i);
-  }, [reload]);
+  usePoll(() => (isUnlocked() || readToken()) && reload(), POLL_MS);
 
   if (!data?.trip || !me)
     return (
@@ -170,7 +164,7 @@ export default function TripPage() {
         <Avatars people={members} size={32} max={7} />
         <span className="text-sm text-muted">{members.length} people</span>
         <button
-          onClick={() => (setDate(trip.settleBy ? isoDay(trip.settleBy) : ""), setSheet("date"))}
+          onClick={() => setSheet("date")}
           className="ml-auto flex h-11 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold active:scale-95"
         >
           {trip.settleBy ? (
@@ -240,18 +234,7 @@ export default function TripPage() {
       {tab === "settle" && (
         <>
           {!plan.length ? (
-            <Pad>
-              <Card className="flex flex-col items-center gap-2 text-center">
-                <IconTile name="celebrate" size={56} tone="brand" />
-                <p className="font-display text-3xl">All settled 🎉</p>
-                <p className="text-sm text-muted">{expenses.length ? "Nobody owes anybody." : "Add a cost first, then settle here."}</p>
-                {expenses.length > 0 && (
-                  <Button variant="ghost" onClick={() => void shareCard({ kind: "settled", amount: expenses.reduce((t, e) => t + BigInt(e.amount), 0n), title: trip.name }, `${trip.name} — all settled on Kin`)}>
-                    <span className="inline-flex items-center gap-2"><Ico name="share" /> Share card</span>
-                  </Button>
-                )}
-              </Card>
-            </Pad>
+            <AllSettled name={trip.name} expenses={expenses} />
           ) : (
             <>
               {mine.length > 0 && (
@@ -298,83 +281,20 @@ export default function TripPage() {
               </ul>
             </>
           )}
-          {settlements.length > 0 && (
-            <section className="mt-2 flex flex-col">
-              <Band>Settled</Band>
-              <ul className="flex flex-col">
-                {settlements.map((s) => (
-                  <li key={s.hash}>
-                    <Row
-                      href={`/details?tx=${s.hash}`}
-                      icon={<Avatar name={members.find((m) => m.address === s.from)?.name} />}
-                      title={`${nameOf(s.from)} paid ${nameOf(s.to)}`}
-                      sub={new Date(s.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
-                      trail={
-                        <span className="flex items-center gap-2 font-semibold tabular">
-                          {formatMoney(BigInt(s.amount))} <Ico name="check" className="text-good" />
-                        </span>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <SettledList settlements={settlements} members={members} nameOf={nameOf} />
         </>
       )}
 
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} label={sheet === "add" ? "Add expense" : sheet === "date" ? "Settle by" : sheet === "member" ? "Add someone to the trip" : "Expense details"}>
         {sheet === "add" && <AddExpense members={members} me={me} onAdd={onAdd} />}
-        {sheet === "date" && (
-          <>
-            <h2 className="text-lg font-bold">Settle by</h2>
-            <p className="text-sm text-muted">Everyone gets a nudge if money is still owed after this day.</p>
-            <input type="date" className={inputClass} min={isoDay(now)} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Settle by date" />
-            {date && <p className="text-sm text-muted">{dueLabel(endOfDay(date))}</p>}
-            <Button onClick={() => onSettleBy(endOfDay(date))} disabled={!date}>
-              Save date
-            </Button>
-            {trip.settleBy && (
-              <Button variant="ghost" onClick={() => onSettleBy(null)}>
-                Remove date
-              </Button>
-            )}
-          </>
-        )}
+        {sheet === "date" && <SettleByForm settleBy={trip.settleBy} onSave={onSettleBy} />}
         {sheet === "member" && (
           <>
             <h2 className="text-lg font-bold">Add someone to the trip</h2>
             <PersonPicker label="Who's joining?" onPick={onMember} exclude={new Set(members.map((m) => m.name))} />
           </>
         )}
-        {open && (
-          <>
-            <div className="flex items-center gap-3">
-              <IconTile name={catOf(open.category).icon} />
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-lg font-bold">{open.note || catOf(open.category).label}</h2>
-                <p className="text-sm text-muted">
-                  {nameOf(open.payer)} paid · {new Date(open.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
-                </p>
-              </div>
-              <span className="font-display text-3xl tabular">{formatMoney(BigInt(open.amount))}</span>
-            </div>
-            <ul className="flex flex-col gap-2">
-              {[...shares(BigInt(open.amount), open.participants)].map(([a, v]) => (
-                <li key={a} className="flex min-h-11 items-center gap-3">
-                  <Avatar name={members.find((m) => m.address === a)?.name} size={32} />
-                  <span className="flex-1 font-medium">{nameOf(a)}</span>
-                  <span className="tabular text-muted">{formatMoney(v)}</span>
-                </li>
-              ))}
-            </ul>
-            {open.by === me && (
-              <Button variant="ghost" onClick={() => onRemove(open)}>
-                Remove expense
-              </Button>
-            )}
-          </>
-        )}
+        {open && <ExpenseDetail expense={open} members={members} me={me} nameOf={nameOf} onRemove={onRemove} />}
       </Sheet>
     </Screen>
   );
