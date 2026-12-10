@@ -1,7 +1,7 @@
 "use client";
 import type { Address } from "@solana/kit";
 import type { Person } from "@/components/PersonPicker";
-import type { CategoryId } from "./categories";
+import type { CategoryId } from "../ui/categories";
 import { api } from "./contacts";
 
 // Client API for /api/trips. Money = base-unit strings on the wire, bigint in the UI.

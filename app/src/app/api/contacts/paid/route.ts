@@ -2,7 +2,7 @@ import { allowShared, addrOf, bad, q, route, UPSERT_ME, UPSERT_THEM, validAmount
 import { saveMessage } from "@/lib/server/messages";
 import { isSig, paidValue } from "@/lib/server/paid";
 import { notify } from "@/lib/server/push";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/lib/chain/money";
 
 // The amount here only feeds my own recents/"frequent". The "paid you ✓" card in the other person's chat is only
 // written for a delivered payment (signature checked, amount read from its balance changes) — never from client input (audit).

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { KinMark } from "@/components/KinMark";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Amount, Button, Chip, ErrorText, Ico, IconTile } from "@/components/ui";
-import type { IconName } from "@/lib/icons";
+import type { IconName } from "@/lib/ui/icons";
 import { Facts, Journey } from "./Journey";
 
 // Latest Android build (EAS). ponytail: update on each new APK. iPhone = the web app on the Home Screen (no iOS build yet).

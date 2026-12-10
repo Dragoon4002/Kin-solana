@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { PersonPicker } from "@/components/PersonPicker";
 import { SkeletonRows, useSignedIn } from "@/components/social/bits";
 import { Avatar, Button, Card, Chip, ErrorText, IconTile, Screen, Tabs } from "@/components/ui";
-import { unlock, useAccount } from "@/lib/account";
-import { humanError } from "@/lib/errors";
-import { ago, listThreads, onLive, preview, type Thread } from "@/lib/live";
+import { unlock, useAccount } from "@/lib/chain/account";
+import { humanError } from "@/lib/chain/errors";
+import { ago, listThreads, onLive, preview, type Thread } from "@/lib/social/live";
 
 /** Chats + a Requests folder for people you haven't talked to yet. */
 export default function MessagesPage() {

@@ -3,15 +3,15 @@
 // Ready gifts get GiftReveal instead. Used by app/gift/open and /demo/e-gift.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import { Kinko } from "@/components/kinko/Kinko";
 import { dateLabel, timeLeft, useNow } from "@/components/programs/kit";
 import { share } from "@/components/core/share";
 import { Big, Cols, Dash, Field, Label, Slip, SlotNote, SlotWait, Stamp, TicketCountdown } from "@/components/receipt/Slip";
 import { money } from "@/components/receipt/motion";
 import { Button, ErrorText, Ico, Screen } from "@/components/ui";
-import { isBound, type GiftLink } from "@/lib/giftLinks";
-import { same } from "@/lib/programs";
+import { isBound, type GiftLink } from "@/lib/links/giftLinks";
+import { same } from "@/lib/chain/programs";
 
 type Props = {
   link: { message: string } | null; info: (GiftLink & { sender: string }) | null; err: string;

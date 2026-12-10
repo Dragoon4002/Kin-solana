@@ -1,4 +1,4 @@
-import { makeBloom } from "@/lib/bloom";
+import { makeBloom } from "@/lib/social/bloom";
 import { allow, clientIp } from "@/lib/server/rate";
 import { graphEnabled, q } from "@/lib/server/graph";
 

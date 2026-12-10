@@ -3,11 +3,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Empty, Loading, MoneyInput, Pad, Status, jarKey, jarMeta, setMeta, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { Amount, Band, Button, Chip, ErrorText, Field, Ico, IconTile, Ring, Row, Screen, inputClass } from "@/components/ui";
-import type { IconName } from "@/lib/icons";
-import type { Address } from "@/lib/chain";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { isJar, listPots } from "@/lib/programs";
-import { createPot } from "@/lib/tx";
+import type { IconName } from "@/lib/ui/icons";
+import type { Address } from "@/lib/chain/chain";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { isJar, listPots } from "@/lib/chain/programs";
+import { createPot } from "@/lib/chain/tx";
 
 // Savings jars: a pot where I'm the only beneficiary. When the jar hits its goal,
 // the pot pays the goal back to me (PotPaid) — that's the "goal reached" moment.

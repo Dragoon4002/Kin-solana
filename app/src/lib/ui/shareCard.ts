@@ -1,7 +1,7 @@
 "use client";
 import type { Look } from "@/components/kinko/Kinko";
 import { share } from "@/components/core/share";
-import { getCurrency } from "./money";
+import { getCurrency } from "../chain/money";
 
 export type CardParams = {
   kind: "sent" | "received" | "goal" | "gift" | "settled" | "receipt";

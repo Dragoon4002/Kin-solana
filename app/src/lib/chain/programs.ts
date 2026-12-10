@@ -12,7 +12,7 @@ import {
   parsePotClosedEvent, parsePotContributedEvent, parsePotCreatedEvent, parsePotPaidEvent,
   parseStreamCancelledEvent, parseStreamCreatedEvent, parseStreamWithdrawnEvent,
   type Circle as CircleAccount, type Escrow as EscrowAccount, type Pot as PotAccount, type Stream as StreamAccount,
-} from "./solana/generated";
+} from "../solana/generated";
 
 // Readers for programmable money (allowance, held money, pots, circles). Isomorphic (browser + API routes).
 // Listing = getProgramAccounts filtered by account type + my address at a fixed byte offset.

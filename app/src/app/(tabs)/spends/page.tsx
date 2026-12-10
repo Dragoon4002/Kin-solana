@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Amount, Band, Ico, IconTile, Screen } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { loadActivity, type Item } from "@/lib/activity";
-import { categoryOf, type Category } from "@/lib/categories";
-import { formatMoney } from "@/lib/money";
+import { useRequireAccount } from "@/lib/chain/account";
+import { loadActivity, type Item } from "@/lib/chain/activity";
+import { categoryOf, type Category } from "@/lib/ui/categories";
+import { formatMoney } from "@/lib/chain/money";
 
 const W = 320;
 const H = 120;

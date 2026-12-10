@@ -1,5 +1,5 @@
 import { q } from "@/lib/server/graph";
-import { TEST_HANDLE } from "@/lib/testUsers";
+import { TEST_HANDLE } from "@/lib/social/testUsers";
 import { allow, clientIp } from "@/lib/server/rate";
 
 // Public: how many people have a Kin account (a Person with an @name). The CDN caches it for a day,

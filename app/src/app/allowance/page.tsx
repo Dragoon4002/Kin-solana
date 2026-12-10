@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, WhoAvatar, Who, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Amount, Band, Button, Card, Chip, ErrorText, Row, Screen } from "@/components/ui";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { listStreams, nowSec, same } from "@/lib/programs";
-import { createStream } from "@/lib/tx";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { listStreams, nowSec, same } from "@/lib/chain/programs";
+import { createStream } from "@/lib/chain/tx";
 
 const DAY = 86_400;
 const LENGTHS = [

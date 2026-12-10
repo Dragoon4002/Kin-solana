@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { Band, Button, Card, Ico, IconTile, Row, Screen, Tabs } from "@/components/ui";
-import { lock, signOut, useRequireAccount } from "@/lib/account";
-import { FX, getCurrency } from "@/lib/money";
-import { setPrivate, usePrivate } from "@/lib/privacy";
-import { setSoundOn, useSoundOn } from "@/lib/sound";
-import { disablePush, enablePush, iosNeedsInstall, pushState, type PushState } from "@/lib/push";
-import { getTheme, setTheme, type Theme } from "@/lib/theme";
+import { lock, signOut, useRequireAccount } from "@/lib/chain/account";
+import { FX, getCurrency } from "@/lib/chain/money";
+import { setPrivate, usePrivate } from "@/lib/ui/privacy";
+import { setSoundOn, useSoundOn } from "@/lib/ui/sound";
+import { disablePush, enablePush, iosNeedsInstall, pushState, type PushState } from "@/lib/social/push";
+import { getTheme, setTheme, type Theme } from "@/lib/ui/theme";
 
 // Tiny local stores so currency/theme changes re-render without React state copies.
 const listeners = new Set<() => void>();

@@ -7,12 +7,12 @@ import type { Mood } from "@/components/kinko/Kinko";
 import { AddressKinko } from "@/components/kinko/PersonKinko";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Amount, Band, Button, Chip, Countdown, ErrorText, Ico, Row, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { circleLinkUrl } from "@/lib/circleLinks";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney } from "@/lib/money";
-import { canSettle, circleHistory, circlePhase, getCircle, same, type Circle, type CircleMember, type CirclePhase, type KinEvent } from "@/lib/programs";
-import { leaveCircle, payCircle, settleCircle } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { circleLinkUrl } from "@/lib/links/circleLinks";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney } from "@/lib/chain/money";
+import { canSettle, circleHistory, circlePhase, getCircle, same, type Circle, type CircleMember, type CirclePhase, type KinEvent } from "@/lib/chain/programs";
+import { leaveCircle, payCircle, settleCircle } from "@/lib/chain/tx";
 
 export default function CircleDetail() {
   const { id: raw } = useParams<{ id: string }>();

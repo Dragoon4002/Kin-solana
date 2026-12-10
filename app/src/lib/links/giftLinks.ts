@@ -1,8 +1,8 @@
 "use client";
 import type { Address } from "@solana/kit";
 import { collectLink, newLinkKey, parseLink } from "./claimLink";
-import { getEscrow, listEscrows, ZERO } from "./programs";
-import { createEscrow } from "./tx";
+import { getEscrow, listEscrows, ZERO } from "../chain/programs";
+import { createEscrow } from "../chain/tx";
 
 // Gift links: dated claim links. Money is held behind a one-time key in the URL fragment (never sent to a server)
 // and can be collected from `unlockAt`. Sender can take it back 60 days after the opening date if never collected.

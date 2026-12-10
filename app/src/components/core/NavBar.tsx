@@ -3,8 +3,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar, Ico } from "@/components/ui";
-import type { IconName } from "@/lib/icons";
-import { useUnread } from "@/lib/live";
+import type { IconName } from "@/lib/ui/icons";
+import { useUnread } from "@/lib/social/live";
 
 const ICONS: Record<string, IconName> = { Money: "money", Explore: "explore", Home: "home", People: "people", Activity: "activity" };
 

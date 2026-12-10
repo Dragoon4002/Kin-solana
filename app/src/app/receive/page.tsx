@@ -4,12 +4,12 @@ import { useRef, useState } from "react";
 import { PayQr, qrImage } from "@/components/core/PayQr";
 import { share } from "@/components/core/share";
 import { Button, Card, Field, Screen, inputClass } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { useCurrencySymbol } from "@/lib/useCurrencySymbol";
-import { payLink } from "@/lib/payLink";
-import { shortAddr } from "@/lib/names";
-import { walletUri } from "@/lib/walletUri";
+import { useRequireAccount } from "@/lib/chain/account";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
+import { payLink } from "@/lib/links/payLink";
+import { shortAddr } from "@/lib/chain/names";
+import { walletUri } from "@/lib/chain/walletUri";
 
 const SCAN_LINE = "Scan with Kin or any money app";
 

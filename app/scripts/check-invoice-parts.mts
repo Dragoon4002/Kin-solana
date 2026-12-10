@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types --no-warnings scripts/check-invoice-parts.mts
 import assert from "node:assert/strict";
-import { cleanDays, cleanParts, cleanText, isInvoiceId, partStatus, partsTotal } from "../src/lib/invoiceMeta.ts";
+import { cleanDays, cleanParts, cleanText, isInvoiceId, partStatus, partsTotal } from "../src/lib/social/invoiceMeta.ts";
 
 const now = 1_800_000_000_000;
 const DAY = 86_400_000;

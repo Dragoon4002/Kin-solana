@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/programs/kit";
 import { Avatar, Button, inputClass } from "@/components/ui";
-import type { Address } from "@/lib/chain";
-import { addContact, listContacts, listInvites } from "@/lib/contacts";
-import { resolveName } from "@/lib/names";
+import type { Address } from "@/lib/chain/chain";
+import { addContact, listContacts, listInvites } from "@/lib/social/contacts";
+import { resolveName } from "@/lib/chain/names";
 
 const SKIP = "kin.refprompt.skip";
 

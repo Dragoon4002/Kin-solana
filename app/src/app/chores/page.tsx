@@ -5,10 +5,10 @@ import { dueLabel, keepChoreMeta, saveChoreMeta, useChore, useChoreMeta, type Ch
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Amount, Band, Button, Chip, Delivered, ErrorText, Field, IconTile, Row, Screen, inputClass } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { CHORE_MARK, expiryAfter, listEscrows, nowSec, same, type Escrow } from "@/lib/programs";
-import { createEscrow } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { CHORE_MARK, expiryAfter, listEscrows, nowSec, same, type Escrow } from "@/lib/chain/programs";
+import { createEscrow } from "@/lib/chain/tx";
 
 // Family chores. Parent holds the reward (to = kid, approver = parent, unlockAt = CHORE_MARK, 30-day exit).
 // Parent checks the chore and pays (approve + release). Titles aren't onchain: the poster saves them

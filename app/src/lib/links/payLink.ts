@@ -1,4 +1,4 @@
-import { FX, getCurrency, toDollars } from "./money";
+import { FX, getCurrency, toDollars } from "../chain/money";
 
 /**
  * "Pay me" link — also what My QR and request links encode.

@@ -6,14 +6,14 @@
 import { ArrowUpRight, ChevronsDown, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import type { Look } from "@/components/kinko/Kinko";
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { Ico, Screen } from "@/components/ui";
-import { CATEGORIES, type Category } from "@/lib/categories";
-import { shortAddr } from "@/lib/names";
-import { formatMoney, getCurrency } from "@/lib/money";
-import { warmCard, type CardParams } from "@/lib/shareCard";
+import { CATEGORIES, type Category } from "@/lib/ui/categories";
+import { shortAddr } from "@/lib/chain/names";
+import { formatMoney, getCurrency } from "@/lib/chain/money";
+import { warmCard, type CardParams } from "@/lib/ui/shareCard";
 import { CountUp, money as moneyAt, Ticks } from "./motion";
 import { READY_MS, useTearOff } from "./useTearOff";
 

@@ -2,8 +2,8 @@
 import { useSyncExternalStore } from "react";
 import type { Address } from "@solana/kit";
 import { api } from "./contacts";
-import { formatMoney } from "./money";
-import { play } from "./sound";
+import { formatMoney } from "../chain/money";
+import { play } from "../ui/sound";
 
 // Messages + notification center, client side. Realtime over Pusher (`private-user-<address>`),
 // falling back to polling when NEXT_PUBLIC_PUSHER_* isn't set or the socket is down.

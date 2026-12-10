@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { dateLabel, useNow } from "@/components/programs/kit";
 import { share } from "@/components/core/share";
 import { Avatar, Button, Countdown, ErrorText, Ico, Screen, Tabs, inputClass } from "@/components/ui";
-import { humanError } from "@/lib/errors";
+import { humanError } from "@/lib/chain/errors";
 import { Bow, Note, Ribbon, noteMoney, reducedMotion, type GiftDraft, type GiftMode } from "./GiftNote";
 
 const MODES = [["name", "To a Kin name"], ["link", "As a gift link"]] as const;

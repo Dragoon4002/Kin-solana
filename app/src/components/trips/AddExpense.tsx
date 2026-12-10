@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import type { Person } from "@/components/PersonPicker";
 import { MoneyInput } from "@/components/programs/kit";
 import { Button, Field, Ico, inputClass } from "@/components/ui";
-import { CATEGORIES, type CategoryId } from "@/lib/categories";
-import { formatMoney, fromLocal } from "@/lib/money";
+import { CATEGORIES, type CategoryId } from "@/lib/ui/categories";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
 import { MemberChips } from "./bits";
 
 export type NewExpense = { payer: Address; amount: bigint; participants: Address[]; note: string; category: CategoryId };

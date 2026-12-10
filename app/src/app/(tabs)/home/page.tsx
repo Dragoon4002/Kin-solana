@@ -6,11 +6,11 @@ import { Keypad } from "@/components/core/Keypad";
 import { BellButton, MeButton } from "@/components/core/NavBar";
 import type { Person } from "@/components/PersonPicker";
 import { Amount, Avatar, Ico, Screen } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { cachedPayments, getBalance, label, payments } from "@/lib/activity";
-import { recentPeople } from "@/lib/contacts";
-import { formatMoney } from "@/lib/money";
-import { useCurrencySymbol } from "@/lib/useCurrencySymbol";
+import { useRequireAccount } from "@/lib/chain/account";
+import { cachedPayments, getBalance, label, payments } from "@/lib/chain/activity";
+import { recentPeople } from "@/lib/social/contacts";
+import { formatMoney } from "@/lib/chain/money";
+import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
 
 export default function Home() {
   const { profile, canRead } = useRequireAccount();

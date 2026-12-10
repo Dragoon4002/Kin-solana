@@ -9,7 +9,7 @@ import { Barcode, CopyId, paymentId } from "./ReceiptTicket";
 import { CountUp, Ticks } from "./motion";
 import { READY_MS, useTearOff } from "./useTearOff";
 import { Ico } from "@/components/ui";
-import type { IconName } from "@/lib/icons";
+import type { IconName } from "@/lib/ui/icons";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

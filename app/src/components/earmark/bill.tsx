@@ -2,12 +2,12 @@
 import type { ReactNode } from "react";
 import { Status, Who, useAction, useNow } from "@/components/programs/kit";
 import { Button, Chip, ErrorText } from "@/components/ui";
-import type { Address } from "@/lib/chain";
-import { api, recordPayment } from "@/lib/contacts";
-import type { IconName } from "@/lib/icons";
-import { formatMoney } from "@/lib/money";
-import { canRelease, same, ZERO, type Escrow } from "@/lib/programs";
-import { approveEscrow, refundEscrow, releaseEscrow } from "@/lib/tx";
+import type { Address } from "@/lib/chain/chain";
+import { api, recordPayment } from "@/lib/social/contacts";
+import type { IconName } from "@/lib/ui/icons";
+import { formatMoney } from "@/lib/chain/money";
+import { canRelease, same, ZERO, type Escrow } from "@/lib/chain/programs";
+import { approveEscrow, refundEscrow, releaseEscrow } from "@/lib/chain/tx";
 
 // Shared by /earmark and /earmark/[id]: what a bill is for, its state, and the one next step for me.
 

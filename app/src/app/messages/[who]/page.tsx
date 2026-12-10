@@ -2,16 +2,16 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { toAddress, type Address } from "@/lib/chain";
+import { toAddress, type Address } from "@/lib/chain/chain";
 import { Bubble, useSignedIn } from "@/components/social/bits";
 import { Avatar, Button, Card, Chip, ErrorText, Ico } from "@/components/ui";
-import { unlock, useAccount } from "@/lib/account";
-import { recordPayment, settleRequest } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { isLive, listMessages, listThreads, markThreadRead, onLive, sendMessage, setThread, type ChatMessage, type Thread } from "@/lib/live";
-import { formatMoney } from "@/lib/money";
-import { nameOf, resolveName } from "@/lib/names";
-import { sendDollars } from "@/lib/tx";
+import { unlock, useAccount } from "@/lib/chain/account";
+import { recordPayment, settleRequest } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { isLive, listMessages, listThreads, markThreadRead, onLive, sendMessage, setThread, type ChatMessage, type Thread } from "@/lib/social/live";
+import { formatMoney } from "@/lib/chain/money";
+import { nameOf, resolveName } from "@/lib/chain/names";
+import { sendDollars } from "@/lib/chain/tx";
 
 type Shown = ChatMessage & { pending?: boolean; failed?: boolean };
 

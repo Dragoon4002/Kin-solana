@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar, Button, Card, Chip, ErrorText, Ico, IconTile, Screen } from "@/components/ui";
-import { unlock, useAccount } from "@/lib/account";
+import { unlock, useAccount } from "@/lib/chain/account";
 import { Bubble, SkeletonRows, useSignedIn } from "@/components/social/bits";
-import { listRequests, recordPayment, remindRequest, settleRequest, type MoneyRequest } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
-import { canRemind, dueLabel } from "@/lib/reminders";
-import { sendDollars } from "@/lib/tx";
+import { listRequests, recordPayment, remindRequest, settleRequest, type MoneyRequest } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
+import { canRemind, dueLabel } from "@/lib/social/reminders";
+import { sendDollars } from "@/lib/chain/tx";
 
 type Lists = { incoming: MoneyRequest[]; outgoing: MoneyRequest[] };
 

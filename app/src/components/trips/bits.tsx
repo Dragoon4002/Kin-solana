@@ -1,5 +1,5 @@
 "use client";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import type { Person } from "@/components/PersonPicker";
 import { Avatar } from "@/components/ui";
 

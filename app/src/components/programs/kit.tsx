@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Address } from "@/lib/chain";
-import { isUnlocked, useRequireAccount } from "@/lib/account";
-import { humanError } from "@/lib/errors";
-import { play } from "@/lib/sound";
-import { FX, getCurrency } from "@/lib/money";
-import { useCurrencySymbol } from "@/lib/useCurrencySymbol";
-import { nameOf } from "@/lib/names";
-import { nowSec, same } from "@/lib/programs";
-import { ICON, type IconName } from "@/lib/icons";
+import type { Address } from "@/lib/chain/chain";
+import { isUnlocked, useRequireAccount } from "@/lib/chain/account";
+import { humanError } from "@/lib/chain/errors";
+import { play } from "@/lib/ui/sound";
+import { FX, getCurrency } from "@/lib/chain/money";
+import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
+import { nameOf } from "@/lib/chain/names";
+import { nowSec, same } from "@/lib/chain/programs";
+import { ICON, type IconName } from "@/lib/ui/icons";
 import { Avatar, Field, IconTile, inputClass } from "../ui";
 
 // Shared bits for programmable-money screens (allowance, pot, circle, bills, invoices, gifts).

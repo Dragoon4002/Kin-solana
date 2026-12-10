@@ -5,12 +5,12 @@ import { Loading, MoneyInput, Pad, PotFor, Sheet, Status, Who, WhoAvatar, useAct
 import { share } from "@/components/core/share";
 import { Celebrate } from "@/components/kinko/Celebrate";
 import { Amount, Band, Button, Chip, ErrorText, Ico, Ring, Row, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { potLinkUrl } from "@/lib/potLinks";
-import { getPot, potAdds, potPayouts, same, txEvents } from "@/lib/programs";
-import { closePot as closePotTx, contributePot } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { potLinkUrl } from "@/lib/links/potLinks";
+import { getPot, potAdds, potPayouts, same, txEvents } from "@/lib/chain/programs";
+import { closePot as closePotTx, contributePot } from "@/lib/chain/tx";
 
 export default function PotDetail() {
   const { id: raw } = useParams<{ id: string }>();

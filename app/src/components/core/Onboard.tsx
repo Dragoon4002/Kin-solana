@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui";
-import { connect, setName, useAccount } from "@/lib/account";
-import { loadBloom } from "@/lib/bloom";
-import { registerMe } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { HANDLE_RE, nameOf, resolveName } from "@/lib/names";
-import { claimName } from "@/lib/tx";
+import { connect, setName, useAccount } from "@/lib/chain/account";
+import { loadBloom } from "@/lib/social/bloom";
+import { registerMe } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { HANDLE_RE, nameOf, resolveName } from "@/lib/chain/names";
+import { claimName } from "@/lib/chain/tx";
 
 type Step = "name" | "handle";
 type Check = "idle" | "checking" | "free" | "taken";

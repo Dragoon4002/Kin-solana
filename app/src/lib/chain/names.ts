@@ -1,6 +1,6 @@
 import type { Address } from "@solana/kit";
 import { rpc } from "./chain";
-import { fetchMaybeNameRecord, fetchMaybeOwnerRecord, findNamePda, findOwnerRecordPda } from "./solana/generated";
+import { fetchMaybeNameRecord, fetchMaybeOwnerRecord, findNamePda, findOwnerRecordPda } from "../solana/generated";
 
 // @names live in the Kin program: PDA ["name", handle] → owner, PDA ["owner", owner] → handle. Isomorphic.
 

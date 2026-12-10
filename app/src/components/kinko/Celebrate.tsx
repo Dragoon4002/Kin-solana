@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { shareCard, warmCard, type CardParams } from "@/lib/shareCard";
-import { play } from "@/lib/sound";
+import { shareCard, warmCard, type CardParams } from "@/lib/ui/shareCard";
+import { play } from "@/lib/ui/sound";
 import { Ico } from "../ui";
 import { Kinko, type Look } from "./Kinko";
 

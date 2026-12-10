@@ -3,10 +3,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type QrScannerType from "qr-scanner";
 import { Button, ErrorText, Ico, Screen } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { kinTarget } from "@/lib/scan";
-import { play } from "@/lib/sound";
-import { walletTarget } from "@/lib/walletUri";
+import { useRequireAccount } from "@/lib/chain/account";
+import { kinTarget } from "@/lib/links/scan";
+import { play } from "@/lib/ui/sound";
+import { walletTarget } from "@/lib/chain/walletUri";
 
 /** Scan & pay: camera QR scanner → opens the pre-filled Pay (or claim/invoice) screen. */
 export default function ScanPage() {

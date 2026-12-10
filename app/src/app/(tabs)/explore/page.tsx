@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { MeButton } from "@/components/core/NavBar";
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { IconTile, Screen } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { listRequests } from "@/lib/contacts";
-import type { IconName } from "@/lib/icons";
+import { useRequireAccount } from "@/lib/chain/account";
+import { listRequests } from "@/lib/social/contacts";
+import type { IconName } from "@/lib/ui/icons";
 
 type Tile = { title: string; sub: string; icon: IconName };
 // Every tile, by link. "Pay a bill" is the one brand tile.

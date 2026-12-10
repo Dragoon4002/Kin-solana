@@ -1,6 +1,6 @@
 import { isAddress } from "@solana/kit";
-import { cleanText } from "@/lib/invoiceMeta";
-import { getEscrow } from "@/lib/programs";
+import { cleanText } from "@/lib/social/invoiceMeta";
+import { getEscrow } from "@/lib/chain/programs";
 import { addrOf, allowShared, bad, q, route } from "@/lib/server/graph";
 
 // (:GiftNote {id, from, to, body, at}) — the message on a Kin-name gift. The held-money record has no message

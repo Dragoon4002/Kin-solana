@@ -1,8 +1,8 @@
 "use client";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import { useName } from "@/components/programs/kit";
-import { useAccount } from "@/lib/account";
-import { useAvatarLook } from "@/lib/kinko";
+import { useAccount } from "@/lib/chain/account";
+import { useAvatarLook } from "@/lib/ui/kinko";
 import { Kinko, type Mood } from "./Kinko";
 
 type Props = { size?: number; mood?: Mood; avatar?: boolean; viewBox?: string };

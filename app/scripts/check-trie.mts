@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types scripts/check-trie.mts
 import assert from "node:assert/strict";
-import { Trie } from "../src/lib/trie.ts";
+import { Trie } from "../src/lib/social/trie.ts";
 
 const t = new Trie(["sounak", "sound", "soumya", "sam", "abhirup", "so"]);
 assert.deepEqual(t.suggest("sou"), ["sound", "soumya", "sounak"]);

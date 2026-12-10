@@ -5,12 +5,12 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { Onboard } from "@/components/core/Onboard";
 import { PotFor, WhoAvatar } from "@/components/programs/kit";
 import { Button, Card, ErrorText, IconTile, Screen } from "@/components/ui";
-import { useAccount } from "@/lib/account";
-import { registerMe } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
-import { parsePotLink } from "@/lib/potLinks";
-import { getPot, type Pot } from "@/lib/programs";
+import { useAccount } from "@/lib/chain/account";
+import { registerMe } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
+import { parsePotLink } from "@/lib/links/potLinks";
+import { getPot, type Pot } from "@/lib/chain/programs";
 
 // The link is just the pot's id in the URL fragment (#id): anyone can chip in, nothing to join.
 const onHash = (cb: () => void) => (addEventListener("hashchange", cb), () => removeEventListener("hashchange", cb));

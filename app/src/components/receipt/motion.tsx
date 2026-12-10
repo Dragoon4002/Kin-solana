@@ -2,7 +2,7 @@
 // Small motion pieces shared by the receipt and Delivered. Keyframes in globals.css (`kin-*`), behind
 // prefers-reduced-motion: no-preference. Reduced motion = final state on first paint.
 import { useEffect, useState, type ReactNode } from "react";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/lib/chain/money";
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -3,12 +3,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MeButton } from "@/components/core/NavBar";
 import { Amount, Ico, IconTile, Screen } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { getBalance } from "@/lib/activity";
-import type { Address } from "@/lib/chain";
-import { formatMoney, getCurrency } from "@/lib/money";
-import { usePrivate } from "@/lib/privacy";
-import { isJar, listPots } from "@/lib/programs";
+import { useRequireAccount } from "@/lib/chain/account";
+import { getBalance } from "@/lib/chain/activity";
+import type { Address } from "@/lib/chain/chain";
+import { formatMoney, getCurrency } from "@/lib/chain/money";
+import { usePrivate } from "@/lib/ui/privacy";
+import { isJar, listPots } from "@/lib/chain/programs";
 
 /** "₹120 saved · 2 jars", or null when there are no open jars. */
 async function jarLine(me: Address): Promise<string | null> {

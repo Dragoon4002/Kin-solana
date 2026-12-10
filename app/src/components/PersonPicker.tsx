@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useAccount } from "@/lib/account";
-import { toAddress, type Address } from "@/lib/chain";
-import { loadNameTrie, recentPeople } from "@/lib/contacts";
-import { resolveName } from "@/lib/names";
-import type { Trie } from "@/lib/trie";
+import { useAccount } from "@/lib/chain/account";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { loadNameTrie, recentPeople } from "@/lib/social/contacts";
+import { resolveName } from "@/lib/chain/names";
+import type { Trie } from "@/lib/social/trie";
 import { Avatar, Ico, inputClass } from "./ui";
 
 export type Person = { address: Address; name: string };

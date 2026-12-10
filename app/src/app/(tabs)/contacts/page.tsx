@@ -5,10 +5,10 @@ import { MessagesButton } from "@/components/core/NavBar";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { PersonRow, Section, SkeletonRows, useSignedIn } from "@/components/social/bits";
 import { Button, Card, ErrorText, Field, Ico, IconTile, Screen, inputClass } from "@/components/ui";
-import { unlock, useAccount } from "@/lib/account";
-import { addContact, cachedContacts, listContacts, type Phonebook } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
+import { unlock, useAccount } from "@/lib/chain/account";
+import { addContact, cachedContacts, listContacts, type Phonebook } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
 
 const sendTo = (p: Person) => `/send?to=${encodeURIComponent(p.name)}`;
 

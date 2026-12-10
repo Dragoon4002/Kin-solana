@@ -6,11 +6,11 @@ import { KinMark } from "@/components/KinMark";
 import { MyKinko } from "@/components/kinko/PersonKinko";
 import { Landing } from "@/components/landing/Landing";
 import { Button, ErrorText, Screen } from "@/components/ui";
-import { setName, unlock, useAccount } from "@/lib/account";
-import { registerMe } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { captureRef, savedLook } from "@/lib/kinko";
-import { nameOf } from "@/lib/names";
+import { setName, unlock, useAccount } from "@/lib/chain/account";
+import { registerMe } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { captureRef, savedLook } from "@/lib/ui/kinko";
+import { nameOf } from "@/lib/chain/names";
 
 // Where to go after signup/unlock: same-origin `?next=/path` (e.g. an invoice link), else home.
 const nextPath = () => {

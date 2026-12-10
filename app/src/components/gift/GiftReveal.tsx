@@ -6,8 +6,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button, ErrorText, Screen } from "@/components/ui";
 import { Stamp } from "@/components/receipt/Slip";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
 import { BITS, Bow, Note, Ribbon, reducedMotion } from "./GiftNote";
 
 export type RevealStep = "drop" | "wait" | "burst" | "unfold" | "card";

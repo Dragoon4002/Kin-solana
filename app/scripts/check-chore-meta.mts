@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types --no-warnings scripts/check-chore-meta.mts
 import assert from "node:assert/strict";
-import { cleanDue, cleanTitle } from "../src/lib/choreMeta.ts";
+import { cleanDue, cleanTitle } from "../src/lib/social/choreMeta.ts";
 
 // cleanTitle
 assert.equal(cleanTitle("  Dishes "), "Dishes");

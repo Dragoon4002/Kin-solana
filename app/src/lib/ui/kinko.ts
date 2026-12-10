@@ -2,10 +2,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Address } from "@solana/kit";
 import { DEFAULT_LOOK, type Look } from "@/components/kinko/Kinko";
-import { isUnlocked as sessionOpen, useAccount } from "./account";
-import { listInvites, publishLook, publishedLook, subscribeDirectory } from "./contacts";
-import { HANDLE_RE } from "./names";
-import { listCircles, listEscrows, listPots, listStreams, same } from "./programs";
+import { isUnlocked as sessionOpen, useAccount } from "../chain/account";
+import { listInvites, publishLook, publishedLook, subscribeDirectory } from "../social/contacts";
+import { HANDLE_RE } from "../chain/names";
+import { listCircles, listEscrows, listPots, listStreams, same } from "../chain/programs";
 
 // Kinko closet + Kin Score. Unlocks come from real onchain history (lib/programs readers),
 // plus invites (localStorage). Look is per-account in localStorage `kin.kinko.<address>`.

@@ -1,8 +1,8 @@
 "use client";
 import { Avatar, Ico, Row } from "@/components/ui";
-import type { Item } from "@/lib/activity";
-import { categoryOf, hasCategory } from "@/lib/categories";
-import { formatMoney } from "@/lib/money";
+import type { Item } from "@/lib/chain/activity";
+import { categoryOf, hasCategory } from "@/lib/ui/categories";
+import { formatMoney } from "@/lib/chain/money";
 
 /** Full-bleed payment row (use inside <Screen wide>). Taps through to the receipt. */
 export function ActivityRow({ item }: { item: Item }) {

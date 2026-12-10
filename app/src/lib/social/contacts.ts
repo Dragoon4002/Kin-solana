@@ -3,8 +3,8 @@ import type { Address } from "@solana/kit";
 import type { Person } from "@/components/PersonPicker";
 import { DEFAULT_LOOK, type Look } from "@/components/kinko/Kinko";
 import { Trie } from "./trie";
-import { dropReadToken, getAccount, readToken, ensureReadSession } from "./account";
-import { HANDLE_RE } from "./names";
+import { dropReadToken, getAccount, readToken, ensureReadSession } from "../chain/account";
+import { HANDLE_RE } from "../chain/names";
 
 // Client API for the phonebook graph (/api/contacts, /api/requests).
 // Auth: read-session Bearer token when we have one (no wallet prompt); else a wallet signature (ed25519, base58)

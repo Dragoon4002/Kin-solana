@@ -1,7 +1,7 @@
 import type { Address } from "@solana/kit";
 import { rpc } from "./chain";
 import { nowSec, scanAny } from "./programs";
-import { fetchMandate, getMandateDecoder, MANDATE_DISCRIMINATOR, type Mandate as MandateAccount } from "./solana/generated";
+import { fetchMandate, getMandateDecoder, MANDATE_DISCRIMINATOR, type Mandate as MandateAccount } from "../solana/generated";
 
 // AutoPay: payer pre-funds N payments; payment k is due at start + k*period. Finished/cancelled ones close and disappear.
 

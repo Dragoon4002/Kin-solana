@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { Kinko, type Look } from "@/components/kinko/Kinko";
 import { Button, Ico, Ring, Screen, Tabs } from "@/components/ui";
-import { useRequireAccount } from "@/lib/account";
-import { ITEMS, LEVELS, useKinko, type Item, type ItemKind } from "@/lib/kinko";
+import { useRequireAccount } from "@/lib/chain/account";
+import { ITEMS, LEVELS, useKinko, type Item, type ItemKind } from "@/lib/ui/kinko";
 
 const TABS = [["skin", "Skins"], ["expression", "Expressions"], ["accessory", "Accessories"]] as const;
 

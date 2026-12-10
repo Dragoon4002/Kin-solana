@@ -3,12 +3,12 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Loading, Pad, Sheet, Status, Who, WhoAvatar, dateLabel, timeLeft, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
 import { Band, Button, Chip, ErrorText, Row, Screen } from "@/components/ui";
-import { toAddress } from "@/lib/chain";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney } from "@/lib/money";
-import { same } from "@/lib/programs";
-import { dueCount, getMandate, isDone, nextDue, unitOf, type Mandate } from "@/lib/mandates";
-import { cancelMandate, collectMandate } from "@/lib/tx";
+import { toAddress } from "@/lib/chain/chain";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney } from "@/lib/chain/money";
+import { same } from "@/lib/chain/programs";
+import { dueCount, getMandate, isDone, nextDue, unitOf, type Mandate } from "@/lib/chain/mandates";
+import { cancelMandate, collectMandate } from "@/lib/chain/tx";
 
 export default function AutoPayDetail() {
   const { id } = useParams<{ id: string }>();

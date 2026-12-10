@@ -4,8 +4,8 @@ import { Kinko } from "@/components/kinko/Kinko";
 import { MyKinko, PersonKinko } from "@/components/kinko/PersonKinko";
 import { Sheet } from "@/components/programs/kit";
 import { Button, Ico } from "@/components/ui";
-import type { Invites } from "@/lib/contacts";
-import { COLLECTABLES } from "@/lib/referralPerks";
+import type { Invites } from "@/lib/social/contacts";
+import { COLLECTABLES } from "@/lib/ui/referralPerks";
 
 type C = (typeof COLLECTABLES)[number];
 

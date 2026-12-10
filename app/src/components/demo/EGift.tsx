@@ -4,14 +4,14 @@
 // drag away) for a ready gift, GiftLinkSlip (printed slip + stamp) for every other state of app/gift/open.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import { GiftLinkSlip } from "@/components/gift/GiftLinkSlip";
 import { GiftReveal, type RevealStep } from "@/components/gift/GiftReveal";
 import { GiftWrap, type WrapPhase } from "@/components/gift/GiftWrap";
 import type { GiftMode } from "@/components/gift/GiftNote";
 import { Button, Card, Screen } from "@/components/ui";
-import type { GiftLink } from "@/lib/giftLinks";
-import { humanError } from "@/lib/errors";
+import type { GiftLink } from "@/lib/links/giftLinks";
+import { humanError } from "@/lib/chain/errors";
 import * as F from "./fixtures";
 import type { DemoState } from "./screens";
 

@@ -3,12 +3,12 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Onboard } from "@/components/core/Onboard";
 import { Amount, Avatar, Button, Card, Delivered, ErrorText, Screen } from "@/components/ui";
-import { getAccount, useAccount } from "@/lib/account";
-import { addContact, registerMe } from "@/lib/contacts";
-import { collectLink, parseLink, readLink, type LinkInfo } from "@/lib/claimLink";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
-import { nameOf } from "@/lib/names";
+import { getAccount, useAccount } from "@/lib/chain/account";
+import { addContact, registerMe } from "@/lib/social/contacts";
+import { collectLink, parseLink, readLink, type LinkInfo } from "@/lib/links/claimLink";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
+import { nameOf } from "@/lib/chain/names";
 
 // The link key lives in the URL fragment (#id.key), which browsers never send to a server.
 const onHash = (cb: () => void) => (addEventListener("hashchange", cb), () => removeEventListener("hashchange", cb));

@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types --no-warnings scripts/check-split.mts
 import assert from "node:assert/strict";
-import { balances, settleUp, shares } from "../src/lib/split.ts";
+import { balances, settleUp, shares } from "../src/lib/social/split.ts";
 
 const $ = (d: number) => BigInt(Math.round(d * 1e6));
 // shares: remainder goes to first participants, total preserved

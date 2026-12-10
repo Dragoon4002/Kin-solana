@@ -6,7 +6,7 @@ import {
   getCircleSettleInstructionAsync, getMandateCancelInstructionAsync, getMandateCollectInstructionAsync, getMandateCreateInstructionAsync,
   getPotCloseInstructionAsync, getPotContributeInstructionAsync, getPotCreateInstructionAsync,
   type Circle as CircleAccount, type Mandate as MandateAccount, type Pot as PotAccount,
-} from "./solana/generated";
+} from "../solana/generated";
 
 // Pure instruction builders for pot / circle / mandate (no wallet, no reads) — tx.ts adds reads, missing
 // dollar accounts and sending; scripts/check-actions.mts checks the account wiring without a chain.

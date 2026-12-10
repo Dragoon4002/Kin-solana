@@ -1,7 +1,7 @@
 "use client";
 import { type ReactNode } from "react";
-import { useRequireAccount } from "@/lib/account";
-import { useCurrencySymbol } from "@/lib/useCurrencySymbol";
+import { useRequireAccount } from "@/lib/chain/account";
+import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
 import { Avatar, Band, Row } from "../ui";
 
 /** Unlocked-only screens: bounce to welcome when there is no saved account. */

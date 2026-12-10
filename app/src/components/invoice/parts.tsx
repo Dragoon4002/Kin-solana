@@ -4,10 +4,10 @@ import { share } from "@/components/core/share";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Sheet, Status } from "@/components/programs/kit";
 import { Button, Chip, ErrorText, Ico } from "@/components/ui";
-import { api } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { partStatus, type Invoice, type Part } from "@/lib/invoiceMeta";
-import { dueLabel } from "@/lib/reminders";
+import { api } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { partStatus, type Invoice, type Part } from "@/lib/social/invoiceMeta";
+import { dueLabel } from "@/lib/social/reminders";
 
 // Shared by /invoice, /invoice/new and /invoice/[id]: part status, "Mark done", and sending the pay link.
 

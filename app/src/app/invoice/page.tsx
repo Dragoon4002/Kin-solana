@@ -1,14 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Address } from "@/lib/chain";
+import type { Address } from "@/lib/chain/chain";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, WhoAvatar, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
 import { Band, Button, Card, Chip, ErrorText, Field, IconTile, Row, Screen, inputClass } from "@/components/ui";
-import { api } from "@/lib/contacts";
-import { MAX_PARTS, partsTotal, type Invoice } from "@/lib/invoiceMeta";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { listEscrows, same, type Escrow } from "@/lib/programs";
-import { endOfDay } from "@/lib/reminders";
+import { api } from "@/lib/social/contacts";
+import { MAX_PARTS, partsTotal, type Invoice } from "@/lib/social/invoiceMeta";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { listEscrows, same, type Escrow } from "@/lib/chain/programs";
+import { endOfDay } from "@/lib/social/reminders";
 
 // Freelancer invoices: compose a pay link; the client holds each part safely until they OK the work
 // (or it pays itself after N quiet days).

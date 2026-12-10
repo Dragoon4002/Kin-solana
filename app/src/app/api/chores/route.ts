@@ -1,5 +1,5 @@
-import { cleanDue, cleanTitle } from "@/lib/choreMeta";
-import { getEscrow } from "@/lib/programs";
+import { cleanDue, cleanTitle } from "@/lib/social/choreMeta";
+import { getEscrow } from "@/lib/chain/programs";
 import { addrOf, allowShared, bad, parseAddrs, q, route } from "@/lib/server/graph";
 
 /**

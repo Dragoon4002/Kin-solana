@@ -1,6 +1,6 @@
 import { address, createSolanaRpc, isAddress, type Address } from "@solana/kit";
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
-import { KIN_PROGRAM_ADDRESS } from "./solana/generated";
+import { KIN_PROGRAM_ADDRESS } from "../solana/generated";
 
 // Solana devnet only. Isomorphic (browser + API routes): reads only; the wallet-backed client lives in account.ts.
 export type { Address };

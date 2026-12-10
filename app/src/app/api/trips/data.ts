@@ -1,7 +1,7 @@
 import "server-only";
 import type { Address } from "@solana/kit";
 import { q } from "@/lib/server/graph";
-import { balances, settleUp } from "@/lib/split";
+import { balances, settleUp } from "@/lib/social/split";
 
 // (p:Person)-[:IN]->(t:Trip {id, name, createdAt, by, settleBy?, nudgedAt?})
 // (:Reminder {trip, from, to, at}) — last time `to` (owed) nudged `from` (owes); 12h gap

@@ -1,4 +1,4 @@
-import type { IconName } from "@/lib/icons";
+import type { IconName } from "./icons";
 
 // Spend categories + per-payment labels (category, note) kept on this device only.
 // ponytail: localStorage per payment; move to /api/contacts graph if labels must sync across devices.

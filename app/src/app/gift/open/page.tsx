@@ -6,12 +6,12 @@ import { GiftLinkSlip } from "@/components/gift/GiftLinkSlip";
 import { GiftReveal } from "@/components/gift/GiftReveal";
 import { useNow } from "@/components/programs/kit";
 import { Screen } from "@/components/ui";
-import { getAccount, useAccount } from "@/lib/account";
-import { addContact, registerMe } from "@/lib/contacts";
-import { openGift, parseGiftLink, readGiftLink, type GiftLink } from "@/lib/giftLinks";
-import { humanError } from "@/lib/errors";
-import { nameOf } from "@/lib/names";
-import { same } from "@/lib/programs";
+import { getAccount, useAccount } from "@/lib/chain/account";
+import { addContact, registerMe } from "@/lib/social/contacts";
+import { openGift, parseGiftLink, readGiftLink, type GiftLink } from "@/lib/links/giftLinks";
+import { humanError } from "@/lib/chain/errors";
+import { nameOf } from "@/lib/chain/names";
+import { same } from "@/lib/chain/programs";
 
 // A gift link (approved /demo E1, Oct 13). Ready to open → GiftReveal: the box drops in, tap it → collect
 // behind the pop → the note unfolds → drag it away. Anything else (not open yet, gone, the sender's own

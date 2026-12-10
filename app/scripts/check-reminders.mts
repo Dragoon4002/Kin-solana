@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types --no-warnings scripts/check-reminders.mts
 import assert from "node:assert/strict";
-import { canRemind, cronNudge, DAY, dueLabel, endOfDay, REMIND_GAP, validDue } from "../src/lib/reminders.ts";
+import { canRemind, cronNudge, DAY, dueLabel, endOfDay, REMIND_GAP, validDue } from "../src/lib/social/reminders.ts";
 
 const now = new Date(2026, 9, 2, 10, 0).getTime(); // 2 Oct, 10:00 local
 const H = 3_600_000;

@@ -3,8 +3,8 @@
 // (GiftWrap), the arrival (GiftReveal) and /demo. Motion: kd-gift / kd-open in globals.css.
 import type { CSSProperties } from "react";
 import { Ico } from "@/components/ui";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { useCurrencySymbol } from "@/lib/useCurrencySymbol";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { useCurrencySymbol } from "@/lib/ui/useCurrencySymbol";
 
 export type GiftMode = "name" | "link";
 /** What's on the note. amount = local-currency text as typed ("40", "12.5") or exact units (a received gift);

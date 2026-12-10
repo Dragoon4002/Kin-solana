@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { Address } from "@solana/kit";
 import { isSig, paidOnchain } from "@/lib/server/paid";
-import { CATEGORIES } from "@/lib/categories";
-import { formatMoney } from "@/lib/money";
-import { REMIND_GAP, validDue } from "@/lib/reminders";
+import { CATEGORIES } from "@/lib/ui/categories";
+import { formatMoney } from "@/lib/chain/money";
+import { REMIND_GAP, validDue } from "@/lib/social/reminders";
 import { addrOf, allowShared, bad, q, route, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
 import { blocked } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";
-import { shares } from "@/lib/split";
+import { shares } from "@/lib/social/split";
 import { loadTrip, MAX_MEMBERS, planOf } from "../data";
 
 const usd = (units: bigint) => formatMoney(units, "USD");

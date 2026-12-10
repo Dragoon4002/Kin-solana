@@ -5,10 +5,10 @@ import { Loading, Pad, Status, Who, WhoAvatar, dateLabel, useLoad, useMe } from 
 import { dueLabel, useChore, useChoreMeta, type ChoreMeta } from "@/components/programs/chores";
 import { AddressKinko } from "@/components/kinko/PersonKinko";
 import { Amount, Band, Button, Chip, ErrorText, IconTile, Row, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import type { IconName } from "@/lib/icons";
-import { formatMoney } from "@/lib/money";
-import { listEscrows, same, type Escrow } from "@/lib/programs";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import type { IconName } from "@/lib/ui/icons";
+import { formatMoney } from "@/lib/chain/money";
+import { listEscrows, same, type Escrow } from "@/lib/chain/programs";
 
 export default function ChoreDetail() {
   const { id } = useParams<{ id: string }>();

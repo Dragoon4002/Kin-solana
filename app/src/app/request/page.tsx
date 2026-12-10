@@ -7,12 +7,12 @@ import { share } from "@/components/core/share";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { AmountInput, Bubble, useSignedIn } from "@/components/social/bits";
 import { Button, Card, Delivered, ErrorText, Field, Ico, Screen, Tabs, inputClass } from "@/components/ui";
-import { createRequest } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { payLink } from "@/lib/payLink";
-import { walletUri } from "@/lib/walletUri";
-import { dueLabel, endOfDay } from "@/lib/reminders";
+import { createRequest } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { payLink } from "@/lib/links/payLink";
+import { walletUri } from "@/lib/chain/walletUri";
+import { dueLabel, endOfDay } from "@/lib/social/reminders";
 
 const MODES = [["person", "From a person"], ["link", "As a link"]] as const;
 const DUE = [["none", "Anytime"], ["3", "In 3 days"], ["7", "In a week"], ["pick", "Pick a date"]] as const;

@@ -4,15 +4,15 @@ import { Empty, Loading, Pad, Status, Who, dateLabel, timeLeft, useAction, useLo
 import { GiftReveal } from "@/components/gift/GiftReveal";
 import { GiftWrap } from "@/components/gift/GiftWrap";
 import { Band, Button, Card, Chip, ErrorText, Ico, IconTile, Screen } from "@/components/ui";
-import { useAccount } from "@/lib/account";
-import type { Address } from "@/lib/chain";
-import { api, loadNameTrie, recordPayment } from "@/lib/contacts";
-import { createGiftLink, listGiftLinks, type GiftLink } from "@/lib/giftLinks";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { nameOf, resolveName } from "@/lib/names";
-import { canRelease, listEscrows, same, ZERO, type Escrow } from "@/lib/programs";
-import type { Trie } from "@/lib/trie";
-import { approveEscrow, createEscrow, refundEscrow, releaseEscrow } from "@/lib/tx";
+import { useAccount } from "@/lib/chain/account";
+import type { Address } from "@/lib/chain/chain";
+import { api, loadNameTrie, recordPayment } from "@/lib/social/contacts";
+import { createGiftLink, listGiftLinks, type GiftLink } from "@/lib/links/giftLinks";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { nameOf, resolveName } from "@/lib/chain/names";
+import { canRelease, listEscrows, same, ZERO, type Escrow } from "@/lib/chain/programs";
+import type { Trie } from "@/lib/social/trie";
+import { approveEscrow, createEscrow, refundEscrow, releaseEscrow } from "@/lib/chain/tx";
 
 // "$500 when you graduate": money that opens on a date. Send = GiftWrap, open = GiftReveal (components/gift).
 // "Someone to OK it" hidden for now (user, Oct 13); guardian gifts made before still show and can be OK'd here.

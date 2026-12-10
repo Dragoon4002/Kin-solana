@@ -3,12 +3,12 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Loading, MoneyInput, Pad, Sheet, Status, Who, WhoAvatar, dateLabel, localParts, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { Band, Button, Card, Chip, ErrorText, Ico, Row, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { accrued, expiryAfter, getStream, listEscrows, nowSec, same, vestedAt, ZERO, type Escrow, type Stream } from "@/lib/programs";
-import { sendMessage } from "@/lib/live";
-import { approveEscrow, cancelStream, createEscrow, releaseEscrow, withdrawStream } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { accrued, expiryAfter, getStream, listEscrows, nowSec, same, vestedAt, ZERO, type Escrow, type Stream } from "@/lib/chain/programs";
+import { sendMessage } from "@/lib/social/live";
+import { approveEscrow, cancelStream, createEscrow, releaseEscrow, withdrawStream } from "@/lib/chain/tx";
 
 export default function AllowanceDetail() {
   const { id } = useParams<{ id: string }>();

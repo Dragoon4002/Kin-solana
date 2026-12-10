@@ -10,8 +10,8 @@ import {
   setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, type Address, type Blockhash, type Instruction,
 } from "@solana/kit";
 import { getCreateAssociatedTokenIdempotentInstructionAsync } from "@solana-program/token";
-import { PROGRAM_ID, usdcAccount, USDC_MINT, ZERO } from "../src/lib/chain.ts";
-import * as ixs from "../src/lib/ixs.ts";
+import { PROGRAM_ID, usdcAccount, USDC_MINT, ZERO } from "../src/lib/chain/chain.ts";
+import * as ixs from "../src/lib/chain/ixs.ts";
 import type { Circle, Mandate, Pot } from "../src/lib/solana/generated/index.ts";
 
 const idl = JSON.parse(readFileSync(new URL("../../solana/target/idl/kin.json", import.meta.url), "utf8"));

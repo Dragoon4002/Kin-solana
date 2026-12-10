@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, PotFor, Status, Who, WhoAvatar, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Band, Button, ErrorText, IconTile, Ring, Row, Screen } from "@/components/ui";
-import type { Address } from "@/lib/chain";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { isJar, listPots, same } from "@/lib/programs";
-import { createPot } from "@/lib/tx";
+import type { Address } from "@/lib/chain/chain";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { isJar, listPots, same } from "@/lib/chain/programs";
+import { createPot } from "@/lib/chain/tx";
 
 const MAX_FOR = 5;
 

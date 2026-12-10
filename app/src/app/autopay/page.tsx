@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, WhoAvatar, dateLabel, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Amount, Band, Button, Card, Chip, ErrorText, Field, Row, Screen, inputClass } from "@/components/ui";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { same } from "@/lib/programs";
-import { DAY, EVERY, dueCount, isDone, listMandates, nextDue, unitOf } from "@/lib/mandates";
-import { createMandate } from "@/lib/tx";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { same } from "@/lib/chain/programs";
+import { DAY, EVERY, dueCount, isDone, listMandates, nextDue, unitOf } from "@/lib/chain/mandates";
+import { createMandate } from "@/lib/chain/tx";
 
 const MAX_TIMES = 120;
 

@@ -3,12 +3,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Avatar, Button, Card, Ico, Row, Screen } from "@/components/ui";
-import { useAccount, useRequireAccount } from "@/lib/account";
-import { ago } from "@/lib/activity";
-import { listInvites, type Invites } from "@/lib/contacts";
-import { noteInvite, useKinko } from "@/lib/kinko";
+import { useAccount, useRequireAccount } from "@/lib/chain/account";
+import { ago } from "@/lib/chain/activity";
+import { listInvites, type Invites } from "@/lib/social/contacts";
+import { noteInvite, useKinko } from "@/lib/ui/kinko";
 import { Collectables } from "@/components/referral/Collectables";
-import { COLLECTABLES, inviteLink } from "@/lib/referralPerks";
+import { COLLECTABLES, inviteLink } from "@/lib/ui/referralPerks";
 
 /** /invite?u=<handle> is the shareable link; /invite alone is my own page. */
 export default function InvitePage() {

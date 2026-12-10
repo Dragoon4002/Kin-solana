@@ -1,8 +1,8 @@
 "use client";
 import { createKeyPairSignerFromPrivateKeyBytes, getBase58Decoder, getBase58Encoder, type Address, type KeyPairSigner } from "@solana/kit";
-import { rpc, toAddress } from "./chain";
-import { fetchMaybeEscrow } from "./solana/generated";
-import { claimEscrow, createEscrow } from "./tx";
+import { rpc, toAddress } from "../chain/chain";
+import { fetchMaybeEscrow } from "../solana/generated";
+import { claimEscrow, createEscrow } from "../chain/tx";
 
 // Claim links: money held by the program, collectable by whoever holds the one-time key in the URL fragment
 // (fragment never reaches a server). The key only collects this one link and holds no money. Sender can take

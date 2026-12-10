@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { ICON, type IconName } from "@/lib/icons";
+import { ICON, type IconName } from "@/lib/ui/icons";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Check, CountTitle } from "@/components/receipt/motion";
-import { useAvatarLook } from "@/lib/kinko";
-import { usePrivate } from "@/lib/privacy";
-import { play, type Sound } from "@/lib/sound";
+import { useAvatarLook } from "@/lib/ui/kinko";
+import { usePrivate } from "@/lib/ui/privacy";
+import { play, type Sound } from "@/lib/ui/sound";
 
 // Kin UI kit. Colors ONLY via token classes (see globals.css). Mobile-first, 44px+ targets.
 

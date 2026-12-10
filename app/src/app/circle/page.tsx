@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { Band, Button, Card, Chip, ErrorText, Row, Screen } from "@/components/ui";
 import { Kinko } from "@/components/kinko/Kinko";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { circlePhase, listCircles } from "@/lib/programs";
-import { createCircle } from "@/lib/tx";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { circlePhase, listCircles } from "@/lib/chain/programs";
+import { createCircle } from "@/lib/chain/tx";
 
 const MAX = 12;
 

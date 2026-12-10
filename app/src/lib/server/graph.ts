@@ -1,8 +1,8 @@
 import "server-only";
 import neo4j, { type Driver } from "neo4j-driver";
 import { isAddress, type Address } from "@solana/kit";
-import { toAddress } from "../chain";
-import { nameOf } from "../names";
+import { toAddress } from "../chain/chain";
+import { nameOf } from "../chain/names";
 import { verifyToken, verifyWalletSig } from "./session";
 
 // Phonebook graph (docs/ARCHITECTURE.md → Graph model). Optional: with no NEO4J_* env,

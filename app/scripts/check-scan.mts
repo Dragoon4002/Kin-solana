@@ -1,7 +1,7 @@
 // Run: node --experimental-strip-types --no-warnings scripts/check-scan.mts
 import assert from "node:assert/strict";
-import { kinTarget } from "../src/lib/scan.ts";
-import { USDC_MINT, walletTarget, walletUri } from "../src/lib/walletUri.ts";
+import { kinTarget } from "../src/lib/links/scan.ts";
+import { USDC_MINT, walletTarget, walletUri } from "../src/lib/chain/walletUri.ts";
 
 const O = "https://kin-money.vercel.app";
 assert.equal(kinTarget(`${O}/send?to=sounak&amt=5000000&note=tea`, O), "/send?to=sounak&amt=5000000&note=tea");

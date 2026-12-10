@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { isAddress } from "@solana/kit";
-import { getEscrow } from "@/lib/programs";
-import { cleanDays, cleanParts, cleanText, isInvoiceId, partsTotal, type Invoice, type Part } from "@/lib/invoiceMeta";
-import { formatMoney } from "@/lib/money";
+import { getEscrow } from "@/lib/chain/programs";
+import { cleanDays, cleanParts, cleanText, isInvoiceId, partsTotal, type Invoice, type Part } from "@/lib/social/invoiceMeta";
+import { formatMoney } from "@/lib/chain/money";
 import { addrOf, allowShared, bad, graphEnabled, q, route, UPSERT_ME, UPSERT_THEM, verifiedName } from "@/lib/server/graph";
 import { blocked, saveMessage } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";

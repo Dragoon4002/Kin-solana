@@ -5,13 +5,13 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { Onboard } from "@/components/core/Onboard";
 import { Kinko } from "@/components/kinko/Kinko";
 import { Amount, Button, Card, Chip, ErrorText, Screen } from "@/components/ui";
-import { useAccount } from "@/lib/account";
-import { parseCircleLink } from "@/lib/circleLinks";
-import { registerMe } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
-import { circlePhase, getCircle, same, type Circle } from "@/lib/programs";
-import { joinCircle } from "@/lib/tx";
+import { useAccount } from "@/lib/chain/account";
+import { parseCircleLink } from "@/lib/links/circleLinks";
+import { registerMe } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
+import { circlePhase, getCircle, same, type Circle } from "@/lib/chain/programs";
+import { joinCircle } from "@/lib/chain/tx";
 
 // The link is just the circle's id in the URL fragment (#id); anyone may take the next open spot.
 const onHash = (cb: () => void) => (addEventListener("hashchange", cb), () => removeEventListener("hashchange", cb));

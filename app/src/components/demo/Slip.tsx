@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { share } from "@/components/core/share";
 import { ReceiptTicket, type Receipt } from "@/components/receipt/ReceiptTicket";
-import type { Category } from "@/lib/categories";
-import { shareCard } from "@/lib/shareCard";
+import type { Category } from "@/lib/ui/categories";
+import { shareCard } from "@/lib/ui/shareCard";
 import * as F from "./fixtures";
 
 export * from "@/components/receipt/Slip";

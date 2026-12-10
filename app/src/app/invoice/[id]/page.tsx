@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { MarkDone, PartChip } from "@/components/invoice/parts";
 import { Loading, Status, Who, WhoAvatar, dateLabel, timeLeft, useAction, useLoad, useMe, useNow } from "@/components/programs/kit";
 import { Amount, Button, Card, Chip, ErrorText, Ico, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { api, recordPayment } from "@/lib/contacts";
-import type { Invoice as Meta } from "@/lib/invoiceMeta";
-import { formatMoney } from "@/lib/money";
-import { canRelease, getEscrow, same, ZERO, type Escrow } from "@/lib/programs";
-import { approveEscrow, releaseEscrow } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { api, recordPayment } from "@/lib/social/contacts";
+import type { Invoice as Meta } from "@/lib/social/invoiceMeta";
+import { formatMoney } from "@/lib/chain/money";
+import { canRelease, getEscrow, same, ZERO, type Escrow } from "@/lib/chain/programs";
+import { approveEscrow, releaseEscrow } from "@/lib/chain/tx";
 
 // /invoice/<id>-<id>-<id> — one held payment per part. Names/dues/"done" from /api/invoices (older links: ?t=Logo).
 

@@ -5,8 +5,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Amount, Avatar, Button, Card, Delivered, ErrorText, Screen } from "@/components/ui";
-import type { LinkInfo } from "@/lib/claimLink";
-import { formatMoney } from "@/lib/money";
+import type { LinkInfo } from "@/lib/links/claimLink";
+import { formatMoney } from "@/lib/chain/money";
 
 export type ClaimPhase = "view" | "signup" | "collecting" | "done";
 

@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { currencySymbol } from "./money";
+import { currencySymbol } from "../chain/money";
 
 const noStore = () => () => {};
 

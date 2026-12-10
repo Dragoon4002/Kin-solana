@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import { isSignature, type Signature } from "@solana/kit";
 import { share } from "@/components/core/share";
 import { ReceiptTicket, ReceiptTicketFailed, ReceiptTicketLoading, ReceiptTicketMissing, type Receipt } from "@/components/receipt/ReceiptTicket";
-import { useRequireAccount } from "@/lib/account";
-import { categoryOf, setCategory, setNote, noteOf } from "@/lib/categories";
-import { explorerTx, rpc, USDC_MINT, type Address } from "@/lib/chain";
-import { savedLook } from "@/lib/kinko";
-import { shareCard } from "@/lib/shareCard";
-import { describe } from "@/lib/counterparty";
-import { nameOf, shortAddr } from "@/lib/names";
-import { eventsFromLogs } from "@/lib/programs";
-import { play } from "@/lib/sound";
+import { useRequireAccount } from "@/lib/chain/account";
+import { categoryOf, setCategory, setNote, noteOf } from "@/lib/ui/categories";
+import { explorerTx, rpc, USDC_MINT, type Address } from "@/lib/chain/chain";
+import { savedLook } from "@/lib/ui/kinko";
+import { shareCard } from "@/lib/ui/shareCard";
+import { describe } from "@/lib/chain/counterparty";
+import { nameOf, shortAddr } from "@/lib/chain/names";
+import { eventsFromLogs } from "@/lib/chain/programs";
+import { play } from "@/lib/ui/sound";
 
 // Not on Kin (no @name) → short address; the full one is copyable below.
 const label = (n: string, a?: Address) => (n ? `@${n}` : a ? shortAddr(a) : "someone");

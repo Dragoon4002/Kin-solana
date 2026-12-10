@@ -1,4 +1,4 @@
-import { resolveName, HANDLE_RE } from "@/lib/names";
+import { resolveName, HANDLE_RE } from "@/lib/chain/names";
 import { q, route, UPSERT_ME, verifiedName } from "@/lib/server/graph";
 import { notify } from "@/lib/server/push";
 

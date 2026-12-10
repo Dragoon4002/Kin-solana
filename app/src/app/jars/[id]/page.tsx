@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Loading, MoneyInput, Pad, Sheet, Status, jarMeta, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { Celebrate } from "@/components/kinko/Celebrate";
 import { Amount, Band, Button, Chip, ErrorText, IconTile, Ring, Row, Screen } from "@/components/ui";
-import { toAddress } from "@/lib/chain";
-import { savedLook } from "@/lib/kinko";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { getPot, isJar, potAdds, same, txEvents } from "@/lib/programs";
-import { closePot, contributePot } from "@/lib/tx";
+import { toAddress } from "@/lib/chain/chain";
+import { savedLook } from "@/lib/ui/kinko";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { getPot, isJar, potAdds, same, txEvents } from "@/lib/chain/programs";
+import { closePot, contributePot } from "@/lib/chain/tx";
 
 export default function JarDetail() {
   const { id: raw } = useParams<{ id: string }>();

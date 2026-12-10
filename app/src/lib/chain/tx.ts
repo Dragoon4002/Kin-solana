@@ -11,7 +11,7 @@ import {
   getClaimNameInstructionAsync, getEscrowApproveInstruction, getEscrowClaimInstructionAsync, getEscrowCreateInstructionAsync,
   getEscrowRefundInstructionAsync, getEscrowReleaseInstructionAsync,
   getStreamCancelInstructionAsync, getStreamCreateInstructionAsync, getStreamWithdrawInstructionAsync,
-} from "./solana/generated";
+} from "../solana/generated";
 
 // Every write: build instructions → simulate (the plugin estimates compute by simulation, so a failing
 // payment throws here, before the wallet is asked) → wallet confirms + pays its own fee → send → confirmed.

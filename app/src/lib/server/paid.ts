@@ -1,6 +1,6 @@
 import "server-only";
 import type { Address, Signature } from "@solana/kit";
-import { rpc, USDC_MINT } from "../chain";
+import { rpc, USDC_MINT } from "../chain/chain";
 
 /**
  * Dollars `from` paid `to` in payment `sig` (min of `to`'s gain and `from`'s loss; `from` must have signed),

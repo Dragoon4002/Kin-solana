@@ -6,9 +6,9 @@ import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { SkeletonRows } from "@/components/social/bits";
 import { Avatars } from "@/components/trips/bits";
 import { Avatar, Button, ErrorText, Field, Ico, IconTile, Row, Screen, inputClass } from "@/components/ui";
-import { humanError } from "@/lib/errors";
-import { formatMoney } from "@/lib/money";
-import { createTrip, listTrips } from "@/lib/trips";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney } from "@/lib/chain/money";
+import { createTrip, listTrips } from "@/lib/social/trips";
 
 /** Group trips: who paid what, settled in one tap. */
 export default function TripsPage() {

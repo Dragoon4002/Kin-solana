@@ -1,9 +1,9 @@
 "use client";
 import { useEffect } from "react";
-import type { Address } from "@/lib/chain";
-import { api, recordPayment } from "@/lib/contacts";
-import { same, type Escrow } from "@/lib/programs";
-import { approveEscrow, refundEscrow, releaseEscrow } from "@/lib/tx";
+import type { Address } from "@/lib/chain/chain";
+import { api, recordPayment } from "@/lib/social/contacts";
+import { same, type Escrow } from "@/lib/chain/programs";
+import { approveEscrow, refundEscrow, releaseEscrow } from "@/lib/chain/tx";
 import { getMeta, setMeta, useAction, useLoad, useNow } from "./kit";
 
 // Shared by /chores and /chores/[id]: chore labels and the one next step for me.

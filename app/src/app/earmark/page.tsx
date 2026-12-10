@@ -4,11 +4,11 @@ import { BILL_FOR, BillState, loadBillFor, saveBillFor, type BillFor } from "@/c
 import { Choice, Empty, Loading, MoneyInput, Pad, Status, Who, WhoAvatar, useAction, useLoad, useMe } from "@/components/programs/kit";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { Band, Button, Delivered, ErrorText, Row, Screen } from "@/components/ui";
-import type { Address } from "@/lib/chain";
-import { recordPayment } from "@/lib/contacts";
-import { formatMoney, fromLocal } from "@/lib/money";
-import { expiryAfter, HOLD_DAYS, listEscrows, nowSec, same, type Escrow } from "@/lib/programs";
-import { createEscrow } from "@/lib/tx";
+import type { Address } from "@/lib/chain/chain";
+import { recordPayment } from "@/lib/social/contacts";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
+import { expiryAfter, HOLD_DAYS, listEscrows, nowSec, same, type Escrow } from "@/lib/chain/programs";
+import { createEscrow } from "@/lib/chain/tx";
 
 // "Pay a bill": money that can only go to one payee (school, landlord, hospital),
 // optionally held until a family member OKs it.

@@ -3,9 +3,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SkeletonRows, useSignedIn } from "@/components/social/bits";
 import { Button, Card, ErrorText, IconTile, Screen } from "@/components/ui";
-import { unlock, useAccount } from "@/lib/account";
-import { humanError } from "@/lib/errors";
-import { ago, listInbox, markInboxRead, onLive, type Notice } from "@/lib/live";
+import { unlock, useAccount } from "@/lib/chain/account";
+import { humanError } from "@/lib/chain/errors";
+import { ago, listInbox, markInboxRead, onLive, type Notice } from "@/lib/social/live";
 
 /** Notification center: everything Kin told you, newest first. */
 export default function InboxPage() {

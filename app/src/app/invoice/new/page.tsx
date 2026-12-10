@@ -4,15 +4,15 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { fetchInvoice, MarkDone, PartChip, SendSheet } from "@/components/invoice/parts";
 import { Loading, Status, Who, WhoAvatar, useAction, useLoad } from "@/components/programs/kit";
-import { useAccount } from "@/lib/account";
+import { useAccount } from "@/lib/chain/account";
 import { Amount, Button, Card, ErrorText, Ico, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { api, recordPayment } from "@/lib/contacts";
-import { partsTotal, type Invoice, type Part } from "@/lib/invoiceMeta";
-import { formatMoney } from "@/lib/money";
-import { resolveName } from "@/lib/names";
-import { expiryAfter, nowSec, same, ZERO } from "@/lib/programs";
-import { createEscrow } from "@/lib/tx";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { api, recordPayment } from "@/lib/social/contacts";
+import { partsTotal, type Invoice, type Part } from "@/lib/social/invoiceMeta";
+import { formatMoney } from "@/lib/chain/money";
+import { resolveName } from "@/lib/chain/names";
+import { expiryAfter, nowSec, same, ZERO } from "@/lib/chain/programs";
+import { createEscrow } from "@/lib/chain/tx";
 
 // Pay link: /invoice/new?i=<invoice id> (parts saved server-side, see /api/invoices).
 // Older links still work: /invoice/new?to=<handle>&m=<units,units>&d=<days>&t=<title>

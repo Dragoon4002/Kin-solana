@@ -1,7 +1,7 @@
 "use client";
 import type { Ref } from "react";
 import { MyKinko } from "@/components/kinko/PersonKinko";
-import { QR_BG, QR_INK, QUIET, qrArt } from "@/lib/qrArt";
+import { QR_BG, QR_INK, QUIET, qrArt } from "@/lib/ui/qrArt";
 
 /** Kin's one payment QR: round dots, rounded eyes, my Kinko in the middle. Always dark-on-light so every camera reads it. */
 export function PayQr({ text, label, svgRef }: { text: string; label: string; svgRef?: Ref<SVGSVGElement> }) {

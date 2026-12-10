@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { BILL_FOR, BillActions, BillState, loadBillFor } from "@/components/earmark/bill";
 import { Loading, Pad, Who, WhoAvatar, dateLabel, useLoad, useMe } from "@/components/programs/kit";
 import { Amount, Band, Card, ErrorText, Ico, IconTile, Row, Screen } from "@/components/ui";
-import { toAddress, type Address } from "@/lib/chain";
-import { formatMoney } from "@/lib/money";
-import { getEscrow, same, ZERO } from "@/lib/programs";
+import { toAddress, type Address } from "@/lib/chain/chain";
+import { formatMoney } from "@/lib/chain/money";
+import { getEscrow, same, ZERO } from "@/lib/chain/programs";
 
 // One bill: what it's for, who pays whom, where it's at, and my next step.
 

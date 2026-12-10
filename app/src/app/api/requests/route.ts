@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Address } from "@solana/kit";
 import { isSig, paidOnchain } from "@/lib/server/paid";
-import { formatMoney } from "@/lib/money";
-import { REMIND_GAP, validDue } from "@/lib/reminders";
+import { formatMoney } from "@/lib/chain/money";
+import { REMIND_GAP, validDue } from "@/lib/social/reminders";
 import { addrOf, allowShared, bad, q, route, UPSERT_ME, UPSERT_THEM, validAmount, verifiedName } from "@/lib/server/graph";
 import { blocked, saveMessage } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";

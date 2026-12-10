@@ -1,10 +1,10 @@
 // Fake data for /demo screens. Amounts in dollar base units (6 decimals). Nothing here exists onchain.
 import { getBase58Decoder, type Address } from "@solana/kit";
-import type { Item } from "@/lib/activity";
-import type { GiftLink } from "@/lib/giftLinks";
-import type { LinkInfo } from "@/lib/claimLink";
-import { explorerTx, ZERO } from "@/lib/chain";
-import { CATEGORIES } from "@/lib/categories";
+import type { Item } from "@/lib/chain/activity";
+import type { GiftLink } from "@/lib/links/giftLinks";
+import type { LinkInfo } from "@/lib/links/claimLink";
+import { explorerTx, ZERO } from "@/lib/chain/chain";
+import { CATEGORIES } from "@/lib/ui/categories";
 import type { Receipt } from "@/components/receipt/ReceiptTicket";
 
 const b58 = (n: number, len: number) => getBase58Decoder().decode(new Uint8Array(len).fill(n));

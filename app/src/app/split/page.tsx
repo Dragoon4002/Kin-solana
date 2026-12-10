@@ -4,9 +4,9 @@ import { useState } from "react";
 import { PersonPicker, type Person } from "@/components/PersonPicker";
 import { AmountInput, useSignedIn } from "@/components/social/bits";
 import { Avatar, Button, Card, Delivered, ErrorText, Field, Ico, Screen, Tabs, inputClass } from "@/components/ui";
-import { createRequest } from "@/lib/contacts";
-import { humanError } from "@/lib/errors";
-import { formatMoney, fromLocal } from "@/lib/money";
+import { createRequest } from "@/lib/social/contacts";
+import { humanError } from "@/lib/chain/errors";
+import { formatMoney, fromLocal } from "@/lib/chain/money";
 
 /** #26 Split a bill evenly or by custom amounts; sends a request to each person. */
 export default function SplitPage() {
