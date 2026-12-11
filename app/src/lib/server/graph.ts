@@ -74,7 +74,7 @@ export async function verifiedName(a: Address): Promise<string | null> {
 }
 
 const MAX_SKEW_S = 300; // allowed clock skew for signed requests
-const TOKEN_POSTS = new Set(["/api/pusher/auth", "/api/inbox", "/api/contacts/me"]);
+const TOKEN_POSTS = new Set(["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts"]); // alerts: caller's own rate alerts only
 
 /** Caller address from `x-kin-*` headers (wallet signature over `Kin contacts <address> <ts>`, ±300s), or null. */
 async function authed(req: Request): Promise<Address | null> {

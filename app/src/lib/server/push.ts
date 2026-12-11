@@ -39,6 +39,22 @@ export function pusherAuth(me: Address, socketId: string, channel: string) {
   return p && channel === `private-user-${me.toLowerCase()}` ? p.authorizeChannel(socketId, channel) : null;
 }
 
+/** Expo push to app tokens; resolves to the tokens Expo says are gone. Never throws. */
+export async function sendExpo(tokens: string[], msg: Msg): Promise<string[]> {
+  if (!tokens.length) return [];
+  try {
+    const r = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(tokens.map((to) => ({ to, title: msg.title, body: msg.body, data: { url: msg.url }, sound: "default", priority: "high" }))),
+    });
+    const j = (await r.json()) as { data?: { details?: { error?: string } }[] };
+    return tokens.filter((_, i) => j.data?.[i]?.details?.error === "DeviceNotRegistered");
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Send `msg` to every device of `to`, and (unless `inbox: false`) keep it in their notification center
  * (:Person)-[:INBOX]->(:Notification {id, title, body, url, at, read}) + realtime `notification` event.
@@ -69,15 +85,7 @@ export async function notify(to: Address | string, msg: Msg, { inbox = true } = 
           if (e.statusCode === 404 || e.statusCode === 410) dead.push(s.id);
         }),
       ),
-      expo.length &&
-        fetch("https://exp.host/--/api/v2/push/send", {
-          method: "POST",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify(expo.map((s) => ({ to: s.json, title: msg.title, body: msg.body, data: { url: msg.url }, sound: "default", priority: "high" }))),
-        })
-          .then((r) => r.json() as Promise<{ data?: { details?: { error?: string } }[] }>)
-          .then((j) => j.data?.forEach((t, i) => t.details?.error === "DeviceNotRegistered" && dead.push(expo[i].id)))
-          .catch(() => {}),
+      sendExpo(expo.map((s) => s.json), msg).then((gone) => dead.push(...gone)),
     ]);
     if (dead.length) await q("MATCH (s:PushSub) WHERE s.id IN $dead DETACH DELETE s", { dead });
   } catch {
