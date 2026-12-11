@@ -82,7 +82,11 @@ impl Env {
     }
     /// First signer pays. Err = joined logs.
     pub fn send(&mut self, ix: Instruction, signers: &[&Keypair]) -> Result<(), String> {
-        let msg = Message::new_with_blockhash(&[ix], Some(&signers[0].pubkey()), &self.svm.latest_blockhash());
+        self.send_all(&[ix], signers)
+    }
+    /// Several instructions in ONE transaction (all succeed or none), like the app's one-prompt actions.
+    pub fn send_all(&mut self, ixs: &[Instruction], signers: &[&Keypair]) -> Result<(), String> {
+        let msg = Message::new_with_blockhash(ixs, Some(&signers[0].pubkey()), &self.svm.latest_blockhash());
         let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), signers).unwrap();
         let r = self.svm.send_transaction(tx);
         self.svm.expire_blockhash();

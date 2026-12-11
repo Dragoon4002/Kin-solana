@@ -334,3 +334,34 @@ fn escrow_reject_blocked_after_approval_and_self_approver() {
     expect_err(create(&mut e, &b).map(|_| ()), "Not allowed");
 }
 
+
+/// Chore payout as the app sends it (mobile tx.approveAndRelease): approve + release in ONE transaction, one prompt.
+#[test]
+fn chore_approve_and_release_in_one_tx() {
+    let mut e = setup();
+    let (alice, bob) = (e.alice.insecure_clone(), e.bob.insecure_clone());
+    let bob_ata = ata(&bob.pubkey(), &e.mint);
+    let mut a = args(40);
+    a.to = bob.pubkey();
+    a.approver = alice.pubkey(); // parent OKs it
+    a.unlock_at = 1; // CHORE_MARK
+    a.expires_at = T0 + 30 * 86_400;
+    let (esc, vault) = create(&mut e, &a).unwrap();
+    let approve = |who: &Pubkey| {
+        Instruction::new_with_bytes(
+            kin::id(),
+            &kin::instruction::EscrowApprove {}.data(),
+            kin::accounts::EscrowApprove { approver: *who, escrow: esc }.to_account_metas(None),
+        )
+    };
+    let rel = release_ix(&e, esc, vault, bob_ata);
+    // release alone is refused until approved
+    expect_err(e.send(rel.clone(), &[&alice]), "Waiting for approval");
+    // the kid can't approve-and-release their own chore, and nothing moves
+    expect_err(e.send_all(&[approve(&bob.pubkey()), rel.clone()], &[&bob]), "Not allowed");
+    assert_eq!(e.bal(&vault), 10 * ONE);
+    // parent: one transaction pays the kid and closes the chore
+    e.send_all(&[approve(&alice.pubkey()), rel], &[&alice]).unwrap();
+    assert_eq!(e.bal(&bob_ata), 10 * ONE);
+    assert!(!e.exists(&esc) && !e.exists(&vault), "closed");
+}
