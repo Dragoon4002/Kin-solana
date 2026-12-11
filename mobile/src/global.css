@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+ * Kin design tokens (mirror of app/src/app/globals.css). ALL colors live here — components use token
+ * classes only (bg-surface, text-ink, bg-brand…). Follows system light/dark (Uniwind adaptive themes).
+ */
+@layer theme {
+  :root {
+    /* Zen (web globals.css): two looks, mirror images of each other.
+       light mode = black page, light sheets/cards;  dark mode = light page, black sheets/cards.
+       `sheet-*` = the big rounded panels (Screen's sheet, Home). <OnSheet> (components/ui.tsx) re-points
+       bg/surface/surface-2/ink/muted/line/brand* to the sheet-* values inside a sheet, so token classes just work there. */
+    @variant light {
+      --color-bg: #1f1f1f;
+      --color-surface: #2a2a2a;
+      --color-surface-2: #343434;
+      --color-line: #3b3b3b;
+      --color-ink: #f5f5f7;
+      --color-muted: #a0a0a8;
+      --color-sheet: #f0f0f0;
+      --color-sheet-card: #eaeaea;
+      --color-sheet-surface: #ffffff;
+      --color-sheet-line: #dcdce0;
+      --color-sheet-ink: #18181b;
+      --color-sheet-muted: #5f5f68;
+      --color-brand: #ffffff;
+      --color-brand-ink: #18181b;
+      --color-brand-soft: #ffffff24; /* brand 14% */
+      --color-sheet-brand: #18181b;
+      --color-sheet-brand-ink: #ffffff;
+      --color-sheet-brand-soft: #18181b1a; /* sheet-brand 10% */
+      --color-gb-page: #ffffff;
+      --color-good: #1f9d6b;
+      --color-bad: #d64545;
+      --color-warn: #c9851a;
+      --color-good-soft: #1f9d6b26; /* tints: Uniwind can't apply /NN opacity to themed vars */
+      --color-bad-soft: #d6454526;
+      --color-warn-soft: #c9851a26;
+    }
+    @variant dark {
+      --color-bg: #f0f0f0;
+      --color-surface: #ffffff;
+      --color-surface-2: #e6e6e6;
+      --color-line: #dcdce0;
+      --color-ink: #18181b;
+      --color-muted: #5f5f68;
+      --color-sheet: #1f1f1f;
+      --color-sheet-card: #343434;
+      --color-sheet-surface: #2a2a2a;
+      --color-sheet-line: #3b3b3b;
+      --color-sheet-ink: #f5f5f7;
+      --color-sheet-muted: #a0a0a8;
+      --color-brand: #18181b;
+          --color-brand-soft: #18181b24;
+      --color-sheet-brand: #ffffff;
+      --color-sheet-brand-ink: #18181b;
+      --color-sheet-brand-soft: #ffffff1a;
+      --color-gb-page: #000000;
+      --color-good: #3cc28a;
+      --color-bad: #f06a6a;
+      --color-warn: #f0b445;
+      --color-good-soft: #3cc28a26;
+      --color-bad-soft: #f06a6a26;
+      --color-warn-soft: #f0b44526;
+    }
+  }
+}
+
+@theme {
+  --color-fun-1: #22b573;
+  --color-fun-2: #f2b830;
+  --color-fun-3: #6c4ee0;
+  --color-fun-4: #ec5a7c;
+  --color-fun-5: #3b8cf0;
+  --color-fun-ink: #ffffff;
+  --color-kinko: #9d8cf6;
+  --color-kinko-shade: #7e6be6;
+  --color-kinko-ink: #1b1530;
+  --color-kinko-cheek: #ff9bb3;
+
+  /* receipt paper (web .kt-printer): off-white in both themes */
+  --color-paper: #f5f0e6;
+  --color-paper-ink: #24201b;
+  --color-paper-muted: #756c61;
+  --color-paper-line: #b9ae9f;
+  --color-paper-good: #1f9d6b;
+
+  --font-mono: 'monospace';
+
+  /* loaded in src/app/_layout.tsx via @expo-google-fonts */
+  --font-sans: 'PlusJakartaSans_400Regular';
+  --font-sans-medium: 'PlusJakartaSans_500Medium';
+  --font-sans-semibold: 'PlusJakartaSans_600SemiBold';
+  --font-sans-bold: 'PlusJakartaSans_700Bold';
+  --font-display: 'PlusJakartaSans_400Regular'; /* zen: display = Jakarta (was Instrument Serif) */
+}
