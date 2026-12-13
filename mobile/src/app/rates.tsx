@@ -1,14 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
-import { Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
+import { Image, Pressable, RefreshControl, ScrollView, Share, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
-import { Amount, Band, Button, Chip, CoinGeckoNote, Empty, ErrorText, Ico, IconTile, inputClass, Row, Screen, Tabs } from '../components/ui'
+import { Amount, Band, Button, Chip, CoinGeckoNote, Empty, ErrorText, Ico, IconTile, inputClass, Row, Screen, Sheet, Tabs } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
 import { price } from '../lib/market'
 import { COINS, useMarkets } from '../lib/practice'
 import { getPushToken } from '../lib/push'
 import { api } from '../lib/social/contacts'
+import { cardLink } from '../lib/links/cardLink'
 
 // Token price alerts: pick a coin, above/below a dollar price → one-shot push (/api/cg/alerts, checked by /api/cg/alerts/check).
 // Prices: CoinGecko /coins/markets via our proxy (same query as Practice). Styled like web Me/Receive (Bands, full-bleed Rows, pill Tabs).
@@ -24,6 +25,7 @@ export default function Rates() {
   const markets = useMarkets(IDS)
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: () => api<{ alerts: Alert[] }>('/api/cg/alerts'), enabled: !!profile })
   const [coin, setCoin] = useState(IDS[0])
+  const [picking, setPicking] = useState(false)
   const [dir, setDir] = useState<'above' | 'below'>('above')
   const [level, setLevel] = useState('')
   const [busy, setBusy] = useState(false)
@@ -88,7 +90,21 @@ export default function Rates() {
         <View>
           <Band>Tell me when</Band>
           <View className="gap-3 px-5 pt-4">
-            <Tabs value={coin} options={IDS.map((id) => [id, coins.find((x) => x.id === id)?.symbol.toUpperCase() ?? id] as const)} onChange={setCoin} />
+            {/* Dropdown: tap → sheet with every coin and its live price */}
+            <Pressable
+              onPress={() => setPicking(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`Token: ${name}. Change`}
+              className="h-14 flex-row items-center gap-3 rounded-2xl border border-line bg-surface px-4 active:opacity-70"
+            >
+              {c?.image ? <Image source={{ uri: c.image }} className="size-7 rounded-full" /> : null}
+              <Text numberOfLines={1} className="flex-1 font-sans-semibold text-base text-ink">
+                {name} <Text className="font-sans text-sm text-muted">{c?.symbol.toUpperCase()}</Text>
+              </Text>
+              <View style={{ transform: [{ rotate: '90deg' }] }}>
+                <Ico name="chevron" size={16} />
+              </View>
+            </Pressable>
             <Tabs value={dir} options={DIRS} onChange={setDir} />
             <View className="justify-center">
               <TextInput
@@ -114,6 +130,8 @@ export default function Rates() {
           {alerts.data?.alerts.length ? (
             alerts.data.alerts.map((a) => {
               const m = coins.find((x) => x.id === a.coin)
+              const hit = `${m?.name ?? a.coin} is ${a.above != null ? `above ${price(a.above)}` : `below ${price(a.below ?? 0)}`}`
+              const share = () => void Share.share({ message: `${hit} 📈 ${cardLink({ kind: 'alert', title: hit, pay: profile?.name })}` }).catch(() => {})
               return (
                 <Row
                   key={a.id}
@@ -121,9 +139,16 @@ export default function Rates() {
                   title={`${m?.name ?? a.coin} ${a.above != null ? `above ${price(a.above)}` : `below ${price(a.below ?? 0)}`}`}
                   sub={a.firedAt ? 'Sent' : 'Watching'}
                   trail={
-                    <Pressable accessibilityRole="button" accessibilityLabel="Remove alert" onPress={() => remove(a.id)} className="-mr-2 size-12 items-center justify-center rounded-full active:bg-surface-2">
-                      <Ico name="remove" className="text-muted" />
-                    </Pressable>
+                    <View className="-mr-2 flex-row">
+                      {a.firedAt ? (
+                        <Pressable accessibilityRole="button" accessibilityLabel="Share alert" onPress={share} className="size-12 items-center justify-center rounded-full active:bg-surface-2">
+                          <Ico name="share" className="text-muted" />
+                        </Pressable>
+                      ) : null}
+                      <Pressable accessibilityRole="button" accessibilityLabel="Remove alert" onPress={() => remove(a.id)} className="size-12 items-center justify-center rounded-full active:bg-surface-2">
+                        <Ico name="remove" className="text-muted" />
+                      </Pressable>
+                    </View>
                   }
                 />
               )
@@ -137,6 +162,30 @@ export default function Rates() {
           <CoinGeckoNote />
         </View>
       </ScrollView>
+
+      <Sheet open={picking} onClose={() => setPicking(false)} title="Pick a token">
+        <ScrollView style={{ maxHeight: 420 }}>
+          {IDS.map((id) => {
+            const m = coins.find((x) => x.id === id)
+            return (
+              <Pressable
+                key={id}
+                onPress={() => (setCoin(id), setPicking(false))}
+                accessibilityRole="button"
+                accessibilityState={{ selected: id === coin }}
+                className={`min-h-14 flex-row items-center gap-3 rounded-2xl px-3 ${id === coin ? 'bg-surface-2' : 'active:bg-surface-2'}`}
+              >
+                {m?.image ? <Image source={{ uri: m.image }} className="size-8 rounded-full" /> : <View className="size-8 rounded-full bg-surface-2" />}
+                <View className="min-w-0 flex-1">
+                  <Text numberOfLines={1} className="font-sans-semibold text-base text-ink">{m?.name ?? id}</Text>
+                  <Text className="font-sans text-xs text-muted">{m?.symbol.toUpperCase() ?? ''}</Text>
+                </View>
+                <Text className="font-sans text-sm text-ink">{m ? price(m.current_price) : ''}</Text>
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+      </Sheet>
     </Screen>
   )
 }
