@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { router, useIsFocused, type Href } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ActivityFeed } from '../../components/activity/ActivityFeed'
 import { ActivityRow } from '../../components/core/ActivityRow'
 import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
 import { MeButton } from '../../components/core/HeaderButtons'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
+import { PeopleBook } from '../../components/people/PeopleBook'
 import { Amount, Avatar, CoinGeckoNote, Ico, OnSheet, Row, type IconName } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
 import { getBalance, label, payments } from '../../lib/chain/activity'
@@ -52,7 +54,8 @@ export default function Home() {
   const symbol = useCurrencySymbol()
   useRates() // live CoinGecko FX for formatMoney
   const [seg, setSeg] = useState<Seg>('activity')
-  const x = useExpand(useCallback(() => router.push(seg === 'activity' ? '/activity' : '/contacts'), [seg]))
+  const [adding, setAdding] = useState(false) // People: add-person form inside the open drawer
+  const x = useExpand()
 
   // Live balance (6 s poll); react-query keeps the last good value on later misses.
   const balance = useQuery({
@@ -106,8 +109,11 @@ export default function Home() {
     // LOCKED (docs/UI-LOCKS.md #1): card and slot are equal flex: 1 + minHeight: 0 items; only the sheet's height animates.
     <View className="flex-1 gap-4 bg-bg" onLayout={x.onBox}>
       {/* top of Home is the light card (light mode) → dark status icons; root layout's `inverted` suits headed screens */}
-      {focused ? <StatusBar style="dark" /> : null}
-      <OnSheet className="flex-1 overflow-hidden" style={{ minHeight: 0, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, ...SHADOW }}>
+      {focused ? <StatusBar style={x.open ? 'light' : 'dark'} /> : null}
+      <OnSheet
+        className="flex-1 overflow-hidden"
+        style={{ minHeight: 0, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, ...SHADOW }}
+      >
         {/* ponytail: card content scrolls inside the fixed card on short phones (web just clips) */}
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -238,18 +244,30 @@ export default function Home() {
         <Animated.View
           // Plain style: className isn't applied to Animated.View.
           style={[
-            { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10, overflow: 'hidden', borderTopLeftRadius: 36, borderTopRightRadius: 36 },
-            { height: x.height, paddingTop: x.p.interpolate({ inputRange: [0, 1], outputRange: [0, insets.top] }) },
+            {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 10,
+              overflow: 'hidden',
+              borderTopLeftRadius: 36,
+              borderTopRightRadius: 36,
+            },
+            {
+              height: x.height,
+              paddingTop: x.p.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(0, insets.top - x.gap)], extrapolate: 'clamp' }),
+            },
             SHADOW,
           ]}
         >
           <OnSheet className="flex-1">
-            {/* pull up (or tap the handle) to open the full page */}
+            {/* drag the header up/down (or tap the handle) to open/close; full Activity and People live inside */}
             <View {...x.grab}>
               <Pressable
-                onPress={() => x.to(1)}
+                onPress={() => x.to(x.open ? 0 : 1)}
                 accessibilityRole="button"
-                accessibilityLabel="Expand"
+                accessibilityLabel={x.open ? 'Collapse' : 'Expand'}
                 className="h-9 items-center justify-center"
               >
                 <View className="h-1 w-10 rounded-full bg-line" />
@@ -270,49 +288,73 @@ export default function Home() {
                     </Pressable>
                   ))}
                 </View>
-                <Pressable
-                  onPress={() => x.to(1)}
-                  accessibilityRole="button"
-                  className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
-                >
-                  <Text className="font-sans-semibold text-sm text-ink">
-                    {seg === 'activity' ? 'View all' : 'Manage'}
-                  </Text>
-                  <View style={{ transform: [{ rotate: '-90deg' }] }}>
-                    <Ico name="chevron" size={14} />
-                  </View>
-                </Pressable>
+                {!x.open ? (
+                  <Pressable
+                    onPress={() => x.to(1)}
+                    accessibilityRole="button"
+                    className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
+                  >
+                    <Text className="font-sans-semibold text-sm text-ink">
+                      {seg === 'activity' ? 'View all' : 'Manage'}
+                    </Text>
+                    <View style={{ transform: [{ rotate: '-90deg' }] }}>
+                      <Ico name="chevron" size={14} />
+                    </View>
+                  </Pressable>
+                ) : seg === 'activity' ? (
+                  <Pressable
+                    onPress={() => router.push('/requests')}
+                    accessibilityRole="link"
+                    className="h-8 justify-center rounded-full bg-surface-2 px-3 active:scale-95"
+                  >
+                    <Text className="font-sans-semibold text-sm text-ink">Requests</Text>
+                  </Pressable>
+                ) : !adding ? (
+                  <Pressable
+                    onPress={() => setAdding(true)}
+                    accessibilityRole="button"
+                    className="h-8 justify-center rounded-full bg-brand-soft px-3 active:scale-95"
+                  >
+                    <Text className="font-sans-semibold text-sm text-brand">+ Add</Text>
+                  </Pressable>
+                ) : null}
               </View>
             </View>
-            <ScrollView className="mt-2 flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
-              {seg === 'activity' ? (
-                recent.data?.length ? (
-                  recent.data.map((i) => <ActivityRow key={`${i.hash}${i.logIndex}`} item={i} />)
+            {x.open ? (
+              <View className="mt-2 flex-1" style={{ paddingBottom: insets.bottom }}>
+                {seg === 'activity' ? <ActivityFeed /> : <PeopleBook adding={adding} setAdding={setAdding} />}
+              </View>
+            ) : (
+              <ScrollView className="mt-2 flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
+                {seg === 'activity' ? (
+                  recent.data?.length ? (
+                    recent.data.map((i) => <ActivityRow key={`${i.hash}${i.logIndex}`} item={i} />)
+                  ) : (
+                    <Muted>{me && recent.isPending ? 'Loading…' : 'No payments yet'}</Muted>
+                  )
+                ) : !canRead ? (
+                  <Muted>Unlock Kin to see your people.</Muted>
+                ) : !book.data ? (
+                  <View className="gap-3 px-5 py-3">
+                    {[0, 1, 2].map((k) => (
+                      <View key={k} className="h-12 rounded-2xl bg-surface-2" />
+                    ))}
+                  </View>
+                ) : people.length ? (
+                  people.map((p) => (
+                    <Row
+                      key={p.address}
+                      icon={<Avatar name={p.name} size={44} />}
+                      title={p.label}
+                      sub={p.sub}
+                      href={`/send?to=${encodeURIComponent(p.name)}`}
+                    />
+                  ))
                 ) : (
-                  <Muted>{me && recent.isPending ? 'Loading…' : 'No payments yet'}</Muted>
-                )
-              ) : !canRead ? (
-                <Muted>Unlock Kin to see your people.</Muted>
-              ) : !book.data ? (
-                <View className="gap-3 px-5 py-3">
-                  {[0, 1, 2].map((k) => (
-                    <View key={k} className="h-12 rounded-2xl bg-surface-2" />
-                  ))}
-                </View>
-              ) : people.length ? (
-                people.map((p) => (
-                  <Row
-                    key={p.address}
-                    icon={<Avatar name={p.name} size={44} />}
-                    title={p.label}
-                    sub={p.sub}
-                    href={`/send?to=${encodeURIComponent(p.name)}`}
-                  />
-                ))
-              ) : (
-                <Muted>No one here yet. Add people in Manage.</Muted>
-              )}
-            </ScrollView>
+                  <Muted>No one here yet. Add people in Manage.</Muted>
+                )}
+              </ScrollView>
+            )}
           </OnSheet>
         </Animated.View>
       </View>
