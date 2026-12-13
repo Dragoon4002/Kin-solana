@@ -6,7 +6,7 @@ import { Alert, Pressable, Share, Text, View } from 'react-native'
 import { byNext, daysUntil, nextBirthday } from '../components/birthdays/next'
 import { PersonPicker, type Person } from '../components/people/PersonPicker'
 import { Bar, EmptyState, ListScreen, Loading, MoneyInput, Pad, dateLabel, setJarMeta, useAction, useMe } from '../components/programs/kit'
-import { Avatar, Button, Card, Chip, CoinGeckoNote, ErrorText, Field, Screen, Sheet } from '../components/ui'
+import { Avatar, Button, Card, Chip, ErrorText, Field, Screen, Sheet } from '../components/ui'
 import { unlock, useAccount } from '../lib/chain/account'
 import type { Address } from '../lib/chain/chain'
 import { humanError } from '../lib/chain/errors'
@@ -66,9 +66,6 @@ export default function Birthdays() {
           {q.data.map((b) => <BirthdayCard key={b.address} b={b} me={me} sent={gifts.data} onChange={reload} />)}
         </Pad>
       ) : null}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }

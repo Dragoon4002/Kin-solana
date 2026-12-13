@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import { Bar, Done, Loading, MoneyInput, Pad, WhoAvatar, dateLabel, localParts, useAction, useMe, useWho } from '../../components/programs/kit'
-import { Band, Button, Card, Chip, CoinGeckoNote, Delivered, ErrorText, Ico, Row, Screen, Sheet } from '../../components/ui'
+import { Band, Button, Card, Chip, Delivered, ErrorText, Ico, Row, Screen, Sheet } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
@@ -59,7 +59,6 @@ export default function AllowanceDetail() {
       </View>
       <Pad className="gap-4">
         <Emergency s={s} me={me} reserve={reserve} asked={asked} isPayer={isPayer} onDone={reload} />
-        <CoinGeckoNote />
       </Pad>
     </Screen>
   )

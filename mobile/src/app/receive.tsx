@@ -6,7 +6,7 @@ import { Pressable, Share, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { PayQr } from '../components/core/PayQr'
 import { whatsApp } from '../components/receive/PayCode'
-import { Button, Card, CoinGeckoNote, inputClass, Screen } from '../components/ui'
+import { Button, Card, inputClass, Screen } from '../components/ui'
 import { connect, useAccount } from '../lib/chain/account'
 import { formatMoney, fromLocal } from '../lib/chain/money'
 import { shortAddr } from '../lib/chain/names'
@@ -102,7 +102,6 @@ export default function Receive() {
           <Text pointerEvents="none" className="absolute left-4 font-sans-semibold text-base text-muted">{symbol}</Text>
         </View>
       </View>
-      <CoinGeckoNote />
     </Screen>
   )
 }

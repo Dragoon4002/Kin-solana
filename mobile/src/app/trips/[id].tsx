@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { ListScreen, Loading, Pad } from '../../components/programs/kit'
 import { PersonPicker, type Person } from '../../components/people/PersonPicker'
-import { Avatar, Band, Button, Chip, CoinGeckoNote, ErrorText, Field, Ico, IconTile, Row, Screen, Sheet, Tabs } from '../../components/ui'
+import { Avatar, Band, Button, Chip, ErrorText, Field, Ico, IconTile, Row, Screen, Sheet, Tabs } from '../../components/ui'
 import { isUnlocked, useAccount } from '../../lib/chain/account'
 import type { Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
@@ -178,7 +178,6 @@ export default function TripScreen() {
               />
             )
           })}
-          {trip.expenses.some((e) => e.origCurrency) ? <Pad><CoinGeckoNote /></Pad> : null}
         </View>
       ) : null}
 
@@ -294,7 +293,6 @@ function ExpenseDetail({ e, me, members, nameOf, onRemove }: { e: TripExpense; m
           <Text className="font-sans text-sm text-muted">
             Entered as {fmt(e.origAmount, e.origCurrency)} at {fmt(String(e.rate), e.origCurrency)} per $1 = {formatMoney(BigInt(e.amount), 'USD')} USDC
           </Text>
-          <CoinGeckoNote />
         </View>
       ) : null}
       {[...shares(BigInt(e.amount), e.participants)].map(([a, v]) => (
@@ -365,7 +363,6 @@ function AddExpense({ members, me, nameOf, onAdd, onClose }: {
             {units > 0n ? ` · ${formatMoney(units, 'USD')} USDC` : ''}
             {units > 0n && currency !== getCurrency() ? ` · ${formatMoney(units)}` : ''}
           </Text>
-          <CoinGeckoNote />
         </View>
       ) : null}
 

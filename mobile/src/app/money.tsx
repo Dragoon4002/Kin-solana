@@ -3,7 +3,7 @@ import { useIsFocused } from 'expo-router'
 import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { EmptyState, ListScreen, Pad, WhoAvatar, jarMeta, useMe, useNow, useWho } from '../components/programs/kit'
-import { Amount, Band, CoinGeckoNote, IconTile, Money, Row, type IconName } from '../components/ui'
+import { Amount, Band, IconTile, Money, Row, type IconName } from '../components/ui'
 import { getBalance } from '../lib/chain/activity'
 import type { Address } from '../lib/chain/chain'
 import { listMandates, unitOf, type Mandate } from '../lib/chain/mandates'
@@ -109,9 +109,6 @@ export default function MoneyOverview() {
         {mandates.data?.map((m) => <MandateRow key={m.id} m={m} me={me} t={t} />)}
       </Section>
 
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }

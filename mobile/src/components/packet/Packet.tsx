@@ -3,8 +3,8 @@ import { Pressable, Text, View } from 'react-native'
 import type { Address } from '../../lib/chain/chain'
 import { formatMoney } from '../../lib/chain/money'
 import { THEMES, type PacketClaim, type ThemeKey } from '../../lib/links/packetLinks'
-import { Band, CoinGeckoNote, Row } from '../ui'
-import { Pad, WhoAvatar, useWho } from '../programs/kit'
+import { Band, Row } from '../ui'
+import { WhoAvatar, useWho } from '../programs/kit'
 
 // Red packet bits shared by /packet (create, my packets) and /packet/open (claim).
 
@@ -61,9 +61,6 @@ export function ClaimList({ claims, shares, random, me }: { claims: PacketClaim[
     <View>
       <Band>{shares ? `Opened ${claims.length} of ${shares}` : `Opened by ${claims.length}`}</Band>
       {claims.map((c) => <ClaimRow key={c.claimer} c={c} me={me} luckiest={c === top} />)}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </View>
   )
 }

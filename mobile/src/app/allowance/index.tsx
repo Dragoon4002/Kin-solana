@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, WhoAvatar, useAction, useMe, useNow, useWho } from '../../components/programs/kit'
-import { Amount, Band, Button, Card, Chip, CoinGeckoNote, ErrorText, Field, Row, Screen } from '../../components/ui'
+import { Amount, Band, Button, Card, Chip, ErrorText, Field, Row, Screen } from '../../components/ui'
 import type { Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
@@ -46,9 +46,6 @@ export default function Allowances() {
           </View>
         ) : null,
       )}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }
@@ -119,7 +116,6 @@ function NewAllowance({ onCancel }: { onCancel: () => void }) {
         </Card>
       ) : null}
       <ErrorText>{err || error}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

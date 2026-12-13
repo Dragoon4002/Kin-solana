@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
-import { Button, Chip, CoinGeckoNote, ErrorText, Ico, inputClass, Screen } from '../components/ui'
+import { Button, Chip, ErrorText, Ico, inputClass, Screen } from '../components/ui'
 import { unlock } from '../lib/chain/account'
 import { price, quote, swap, swapError, toBase, TOKENS, usd, type Quote, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
@@ -123,7 +123,6 @@ export default function Swap() {
         </Pressable>
       ) : null}
       <Text className="font-sans text-xs text-muted">Routed by Jupiter. Prices refresh every minute.</Text>
-      <CoinGeckoNote />
     </Screen>
   )
 }

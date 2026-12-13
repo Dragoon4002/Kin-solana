@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Text } from 'react-native'
 import { ClaimList, EnvText, Envelope } from '../../components/packet/Packet'
 import { Loading, useAction, useMe, useNow } from '../../components/programs/kit'
-import { Button, CoinGeckoNote, Delivered, ErrorText, Screen } from '../../components/ui'
+import { Button, Delivered, ErrorText, Screen } from '../../components/ui'
 import { formatMoney } from '../../lib/chain/money'
 import { same } from '../../lib/chain/programs'
 import { claimPacket, packetClaims, parsePacketLink, readPacket } from '../../lib/links/packetLinks'
@@ -54,7 +54,6 @@ export default function OpenPacket() {
     return (
       <Screen footer={home}>
         <Delivered title={formatMoney(mine)} subtitle={got !== null ? 'Your share is in your balance.' : 'You already opened this one. Your share is in your balance.'}>
-          <CoinGeckoNote />
         </Delivered>
         {list}
       </Screen>

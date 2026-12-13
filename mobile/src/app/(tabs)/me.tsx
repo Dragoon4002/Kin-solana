@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { MyKinko } from '../../components/kinko/PersonKinko'
-import { Band, Button, Card, CoinGeckoNote, Ico, IconTile, Row, Screen } from '../../components/ui'
+import { Band, Button, Card, Ico, IconTile, Row, Screen } from '../../components/ui'
 import { signOut, useAccount } from '../../lib/chain/account'
 import { FX, getCurrency } from '../../lib/chain/money'
 import { useRates } from '../../lib/rates'
@@ -84,9 +84,6 @@ export default function Me() {
           trail={c === currency ? <Ico name="check" size={22} className="text-brand" /> : null}
         />
       ))}
-      <View className="px-5 pb-3">
-        <CoinGeckoNote />
-      </View>
 
       <Band>More</Band>
       <Row href="/money" icon={<IconTile name="money" size={44} />} title="Your money" sub="Everything in one place" trail={<Chev />} />

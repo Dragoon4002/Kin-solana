@@ -8,7 +8,7 @@ import { ActivityIndicator, Pressable, ScrollView, Share, Text, View } from 'rea
 import { useCSSVariable } from 'uniwind'
 import { Keypad } from '../components/core/Keypad'
 import { PersonPicker, type Person } from '../components/people/PersonPicker'
-import { Avatar, Button, CoinGeckoNote, Delivered, ErrorText, Field, Ico, Screen, Tabs } from '../components/ui'
+import { Avatar, Button, Delivered, ErrorText, Field, Ico, Screen, Tabs } from '../components/ui'
 import { isUnlocked, unlock, useAccount } from '../lib/chain/account'
 import { getBalance } from '../lib/chain/activity'
 import { toAddress } from '../lib/chain/chain'
@@ -190,7 +190,6 @@ export default function Send() {
         </Text>
         {currency !== 'USD' && units > 0n ? <Text className="font-sans text-sm text-muted">≈ {formatMoney(units, 'USD')}</Text> : null}
         {tooLow ? <Text className="font-sans text-sm text-bad">Not enough in your balance ({formatMoney(balance.data!, currency)}).</Text> : null}
-        <CoinGeckoNote />
       </View>
 
       <Keypad value={amount} onChange={setAmount} />

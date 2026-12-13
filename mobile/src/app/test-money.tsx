@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { Kinko } from '../components/kinko/Kinko'
 import { CopyButton } from '../components/me/CopyButton'
-import { Band, Button, CoinGeckoNote, IconTile, Money, Row, Screen, type IconName } from '../components/ui'
+import { Band, Button, IconTile, Money, Row, Screen, type IconName } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
 import { getBalance } from '../lib/chain/activity'
 import { rpc } from '../lib/chain/chain'
@@ -84,9 +84,6 @@ export default function TestMoney() {
       <Band>Now</Band>
       <Row title="Test dollars" sub="USDC" trail={bal.data ? <Money units={bal.data.usdc} /> : '…'} />
       <Row title="Network fee money" sub="SOL" trail={<Text className="font-sans-semibold text-lg text-ink">{bal.data ? (Number(bal.data.sol) / 1e9).toFixed(3) : '…'}</Text>} />
-      <View className="px-5">
-        <CoinGeckoNote />
-      </View>
 
       <Band>Your account</Band>
       <Row title={<Text className="font-mono text-base text-ink">{shortAddr(address)}</Text>} sub="Paste this on the faucet pages" trail={<CopyButton text={address} />} />

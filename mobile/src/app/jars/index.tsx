@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { EmptyState, JAR_ICONS, ListScreen, Loading, MoneyInput, Pad, jarMeta, setJarMeta, useAction, useMe } from '../../components/programs/kit'
-import { Amount, Band, Button, Chip, CoinGeckoNote, ErrorText, Field, Ico, IconTile, Ring, Row, Screen, type IconName } from '../../components/ui'
+import { Amount, Band, Button, Chip, ErrorText, Field, Ico, IconTile, Ring, Row, Screen, type IconName } from '../../components/ui'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
 import { isJar, listPots } from '../../lib/chain/programs'
@@ -55,9 +55,6 @@ export default function Jars() {
           })}
         </View>
       ) : null}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }
@@ -109,7 +106,6 @@ function NewJar({ onCancel }: { onCancel: () => void }) {
       <Field label="What are you saving for?" placeholder="New bike" maxLength={30} value={name} onChangeText={setName} />
       <MoneyInput label="Goal" value={goal} onChange={setGoal} hint="When the jar is full, the money lands in your balance." />
       <ErrorText>{error}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

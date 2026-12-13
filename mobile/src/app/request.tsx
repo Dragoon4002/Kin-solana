@@ -5,7 +5,7 @@ import { Pressable, Share, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { PayQr } from '../components/core/PayQr'
 import { whatsApp } from '../components/receive/PayCode'
-import { Avatar, Button, Card, CoinGeckoNote, Delivered, ErrorText, Field, Ico, Screen, Tabs } from '../components/ui'
+import { Avatar, Button, Card, Delivered, ErrorText, Field, Ico, Screen, Tabs } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
 import { humanError } from '../lib/chain/errors'
 import { formatMoney, fromLocal } from '../lib/chain/money'
@@ -191,7 +191,6 @@ export default function Request() {
       )}
 
       <ErrorText>{err}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

@@ -6,7 +6,7 @@ import { Pressable, Share, Text, View, useWindowDimensions } from 'react-native'
 import { Kinko, type Mood } from '../../components/kinko/Kinko'
 import { AddressKinko } from '../../components/kinko/PersonKinko'
 import { Loading, Pad, useAction, useMe, useNow, useWho } from '../../components/programs/kit'
-import { Amount, Band, Button, Card, Chip, CoinGeckoNote, Countdown, ErrorText, Ico, Row, Screen, Sheet } from '../../components/ui'
+import { Amount, Band, Button, Card, Chip, Countdown, ErrorText, Ico, Row, Screen, Sheet } from '../../components/ui'
 import { connect } from '../../lib/chain/account'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
@@ -162,9 +162,6 @@ export default function CircleDetail() {
           {history.map((e, i) => <Story key={i} e={e} me={me} />)}
         </View>
       ) : null}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
 
       <InviteSheet c={c} open={inviting} onClose={() => setInviting(false)} />
     </Screen>
@@ -207,7 +204,6 @@ function Invite({ c, busy, error, connected, onJoin }: { c: Circle; busy: boolea
           {!full ? <Chip tone="brand">{`Your turn: ${c.joined + 1} of ${c.seats}`}</Chip> : null}
         </View>
         {full ? <Text className="font-sans text-base text-muted">This circle is full. Ask for a new one.</Text> : null}
-        <CoinGeckoNote />
       </View>
     </Screen>
   )

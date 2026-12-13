@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Done, Loading, WhoAvatar, dateLabel, useAction, useMe, useNow, useWho } from '../../components/programs/kit'
-import { Band, Button, Chip, CoinGeckoNote, Countdown, Delivered, ErrorText, Row, Screen, Sheet } from '../../components/ui'
+import { Band, Button, Chip, Countdown, Delivered, ErrorText, Row, Screen, Sheet } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { dueCount, getMandate, isDone, nextDue, unitOf, type Mandate } from '../../lib/chain/mandates'
@@ -58,9 +58,6 @@ export default function AutopayDetail() {
         {!done ? <Row title="Next payment" trail={dateLabel(nextDue(m))} /> : null}
         {!done ? <Row title="Last payment" trail={dateLabel(m.start + m.periods * m.period)} /> : null}
         <Row title="Still held for this" trail={<Text className="font-display text-2xl text-ink">{formatMoney(m.amount * BigInt(m.periods - m.paid))}</Text>} />
-      </View>
-      <View className="px-5">
-        <CoinGeckoNote />
       </View>
     </Screen>
   )

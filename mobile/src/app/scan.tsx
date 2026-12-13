@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 import { Kinko } from '../components/kinko/Kinko'
-import { Button, CoinGeckoNote, Delivered, ErrorText, Field, Ico, Money, Screen } from '../components/ui'
+import { Button, Delivered, ErrorText, Field, Ico, Money, Screen } from '../components/ui'
 import { WEB_URL } from '../lib/chain/chain'
 import { humanError } from '../lib/chain/errors'
 import { walletTarget } from '../lib/chain/walletUri'
@@ -140,7 +140,6 @@ function Collect({ claim, loadErr }: { claim: Claim; loadErr: string }) {
         {info && !info.settled ? <Money units={info.amount} size="xl" /> : null}
       </View>
       <ErrorText>{err || loadErr}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

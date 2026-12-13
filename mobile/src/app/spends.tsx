@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Line, Path, Svg } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
-import { Amount, Band, CoinGeckoNote, Ico, IconTile, Screen } from '../components/ui'
+import { Amount, Band, Ico, IconTile, Screen } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
 import { loadActivity } from '../lib/chain/activity'
 import { formatMoney } from '../lib/chain/money'
@@ -120,9 +120,6 @@ export default function Spends() {
         ))}
       </View>
 
-      <View className="items-center">
-        <CoinGeckoNote />
-      </View>
     </Screen>
   )
 }

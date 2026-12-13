@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Share, Text, View } from 'react-native'
 import { ClaimList, EnvText, Envelope, ThemePicker, rememberTheme, themeOf } from '../../components/packet/Packet'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, dateLabel, useAction, useMe, useNow } from '../../components/programs/kit'
-import { Button, Card, CoinGeckoNote, ErrorText, Field, Screen } from '../../components/ui'
+import { Button, Card, ErrorText, Field, Screen } from '../../components/ui'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
 import { createPacket, listMyPackets, MAX_SHARES, MIN_SHARE, packetClaims, randomSplit, reclaimPacket, THEMES, type Packet, type ThemeKey } from '../../lib/links/packetLinks'
@@ -99,7 +99,6 @@ function NewPacket({ onClose, onMade }: { onClose: () => void; onMade: (m: Made)
       <Text className="font-sans text-sm text-muted">
         {mode === 'random' ? 'Shares are random amounts, set now. Whoever opens next gets the next one.' : 'Everyone gets the same. Any cent left over goes to the last one.'}
       </Text>
-      <CoinGeckoNote />
       <ErrorText>{check || error}</ErrorText>
       <Button kind="ghost" onPress={onClose}>Cancel</Button>
     </Screen>

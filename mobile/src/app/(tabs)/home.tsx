@@ -10,7 +10,7 @@ import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
 import { MeButton } from '../../components/core/HeaderButtons'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
 import { PeopleBook } from '../../components/people/PeopleBook'
-import { Amount, Avatar, CoinGeckoNote, Ico, OnSheet, Row, type IconName } from '../../components/ui'
+import { Amount, Avatar, Ico, OnSheet, Row, type IconName } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
 import { getBalance, label, payments } from '../../lib/chain/activity'
 import { formatMoney, getCurrency } from '../../lib/chain/money'
@@ -184,7 +184,6 @@ export default function Home() {
             {getCurrency() !== 'USD' ? (
               <Text className="font-sans text-xs text-muted">Today: 1 dollar = {formatMoney(1_000_000n)}</Text>
             ) : null}
-            <CoinGeckoNote />
           </View>
           <View className="mt-auto gap-2" style={{ paddingTop: 8 }}>
             <View className="flex-row gap-2">

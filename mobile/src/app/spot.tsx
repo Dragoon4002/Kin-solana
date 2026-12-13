@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { ListScreen, Loading, Pad } from '../components/programs/kit'
 import { Spark } from '../components/trade/Chart'
-import { Band, CoinGeckoNote, ErrorText, GeckoTerminalNote, Row } from '../components/ui'
+import { Band, ErrorText, GeckoTerminalNote, Row } from '../components/ui'
 import { cgData, pct, price, TOKENS, type PoolList, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
 import { useRates } from '../lib/rates'
@@ -77,7 +77,6 @@ export default function Spot() {
       ) : null}
       <Pad className="gap-1">
         <GeckoTerminalNote />
-        <CoinGeckoNote />
       </Pad>
     </ListScreen>
   )

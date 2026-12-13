@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, SectionList, 
 import { useCSSVariable } from 'uniwind'
 import { Moment } from './Moment'
 import { ActivityRow } from '../core/ActivityRow'
-import { Band, Chip, CoinGeckoNote, ErrorText, IconTile, Row, Tabs } from '../ui'
+import { Band, Chip, ErrorText, IconTile, Row, Tabs } from '../ui'
 import { useAccount } from '../../lib/chain/account'
 import { ago, cachedPayments, loadActivity, type Item } from '../../lib/chain/activity'
 import type { Address } from '../../lib/chain/chain'
@@ -173,7 +173,6 @@ export function ActivityFeed() {
           </Text>
         )
       }
-      ListFooterComponent={<View className="px-5 pt-4"><CoinGeckoNote /></View>}
     />
   )
 }

@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
-import { Share, View } from 'react-native'
+import { Share } from 'react-native'
 import { ReceiptTicket, type Receipt } from '../../components/receipt/ReceiptTicket'
-import { Button, CoinGeckoNote, Screen } from '../../components/ui'
+import { Button, Screen } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
 import { explorerTx, toAddress, WEB_URL } from '../../lib/chain/chain'
 import { formatMoney } from '../../lib/chain/money'
@@ -49,9 +49,6 @@ export default function ReceiptPage() {
         onCategory={(c) => (setCategory(sig, c.id), setCat(c))}
         onShare={share}
       />
-      <View className="px-6">
-        <CoinGeckoNote />
-      </View>
     </Screen>
   )
 }

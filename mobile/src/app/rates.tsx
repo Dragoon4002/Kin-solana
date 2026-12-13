@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
-import { Amount, Band, Button, Chip, CoinGeckoNote, Empty, ErrorText, Ico, IconTile, inputClass, Row, Screen, Tabs } from '../components/ui'
+import { Amount, Band, Button, Chip, Empty, ErrorText, Ico, IconTile, inputClass, Row, Screen, Tabs } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
 import { currencySymbol, getCurrency } from '../lib/chain/money'
 import { getPushToken } from '../lib/push'
@@ -139,9 +139,6 @@ export default function Rates() {
           )}
         </View>
 
-        <View className="px-5">
-          <CoinGeckoNote />
-        </View>
       </ScrollView>
     </Screen>
   )

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { ListScreen, Loading, Pad } from '../components/programs/kit'
-import { Band, Button, CoinGeckoNote, ErrorText, inputClass, Row, Tabs } from '../components/ui'
+import { Band, Button, ErrorText, inputClass, Row, Tabs } from '../components/ui'
 import { cgData, compact, pct, price, usd } from '../lib/market'
 import { useRates } from '../lib/rates'
 
@@ -119,9 +119,6 @@ export default function Perps() {
         </Pad>
       ) : null}
 
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }

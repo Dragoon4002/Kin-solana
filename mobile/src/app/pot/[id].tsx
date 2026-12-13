@@ -8,7 +8,7 @@ import { Celebrate } from '../../components/kinko/Celebrate'
 import { PotFor } from '../../components/pot/PotFor'
 import { rememberPot } from '../../components/pot/seen'
 import { Loading, MoneyInput, Pad, WhoAvatar, useAction, useMe, useWho } from '../../components/programs/kit'
-import { Amount, Band, Button, Chip, CoinGeckoNote, ErrorText, Row, Ring, Screen, Sheet } from '../../components/ui'
+import { Amount, Band, Button, Chip, ErrorText, Row, Ring, Screen, Sheet } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
 import { getPot, isJar, potAdds, potPayouts, same, txEvents } from '../../lib/chain/programs'
@@ -134,9 +134,6 @@ export default function PotDetail() {
           </Pad>
         )}
       </View>
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
 
       <Sheet open={sheet === 'chip'} onClose={() => !busy && setSheet('')}>
         <Text className="font-display text-3xl text-ink">Chip in</Text>

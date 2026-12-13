@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Celebrate } from '../../components/kinko/Celebrate'
 import { Loading, MoneyInput, Pad, jarMeta, useAction, useMe } from '../../components/programs/kit'
-import { Amount, Band, Button, Chip, CoinGeckoNote, ErrorText, IconTile, Ring, Row, Screen, Sheet } from '../../components/ui'
+import { Amount, Band, Button, Chip, ErrorText, IconTile, Ring, Row, Screen, Sheet } from '../../components/ui'
 import { toAddress } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
@@ -99,9 +99,6 @@ export default function JarDetail() {
           </Pad>
         )}
       </View>
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
 
       <Sheet open={sheet === 'add'} onClose={() => !busy && setSheet('')}>
         <Text className="font-display text-3xl text-ink">Add money</Text>

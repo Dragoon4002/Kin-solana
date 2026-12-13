@@ -6,7 +6,7 @@ import { FX } from './chain/money'
 // GET {API_URL}/api/cg/rates → { rates: { INR: 85.1, PHP: 58.2, … }, at: <unix ms> }  (app/src/app/api/cg/rates).
 // The API key never ships in the app. Fresh rates are written into FX so formatMoney/fromLocal use them;
 // until the first fetch, the last saved rates (or the static table in money.ts) are used.
-// Every screen that shows a rate/converted amount must render <CoinGeckoNote/> (components/ui.tsx).
+// Attribution (<CoinGeckoNote/>, components/ui.tsx) only where explicitly asked for: Practice and Trade.
 
 export type Rates = { rates: Record<string, number>; at: number }
 const KEY = 'kin.rates'

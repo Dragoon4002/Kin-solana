@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, WhoAvatar, dateLabel, useAction, useMe, useWho } from '../../components/programs/kit'
 import { PersonPicker, type Person } from '../../components/people/PersonPicker'
-import { Amount, Band, Button, Card, Chip, CoinGeckoNote, ErrorText, Field, Row, Screen } from '../../components/ui'
+import { Amount, Band, Button, Card, Chip, ErrorText, Field, Row, Screen } from '../../components/ui'
 import type { Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { DAY, EVERY, dueCount, isDone, listMandates, nextDue, unitOf, type Mandate } from '../../lib/chain/mandates'
@@ -42,9 +42,6 @@ export default function Autopay() {
           </View>
         ) : null,
       )}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }
@@ -118,7 +115,6 @@ function NewAutopay({ onCancel }: { onCancel: () => void }) {
         </Card>
       ) : null}
       <ErrorText>{self ? "That's you. Pick someone else." : error}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

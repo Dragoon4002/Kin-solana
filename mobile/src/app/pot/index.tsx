@@ -6,7 +6,7 @@ import { PotFor } from '../../components/pot/PotFor'
 import { forgetPot, seenPots, splitBps } from '../../components/pot/seen'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, WhoAvatar, useAction, useMe, useWho } from '../../components/programs/kit'
 import { PersonPicker, type Person } from '../../components/people/PersonPicker'
-import { Band, Button, CoinGeckoNote, ErrorText, Field, IconTile, Ring, Row, Screen } from '../../components/ui'
+import { Band, Button, ErrorText, Field, IconTile, Ring, Row, Screen } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
@@ -74,9 +74,6 @@ export default function Pots() {
           })}
         </View>
       ) : null}
-      <Pad>
-        <CoinGeckoNote />
-      </Pad>
     </ListScreen>
   )
 }
@@ -156,7 +153,6 @@ function NewPot({ me, onCancel }: { me?: Address; onCancel: () => void }) {
       {onlyMe ? <ErrorText>Saving for yourself? Start a savings jar instead.</ErrorText> : null}
       <Text className="font-sans text-sm text-muted">Once it&apos;s ready, share a link — anyone in the family can chip in.</Text>
       <ErrorText>{error}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }

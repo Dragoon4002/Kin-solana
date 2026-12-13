@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Share, Text, View } from 'react-native'
 import { SlotNote, SlotWait } from '../../components/receipt/Slip'
 import { ReceiptTicket, type Receipt } from '../../components/receipt/ReceiptTicket'
-import { Button, CoinGeckoNote, Screen } from '../../components/ui'
+import { Button, Screen } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
 import { explorerTx, rpc, USDC_MINT, WEB_URL, type Address } from '../../lib/chain/chain'
 import { describe } from '../../lib/chain/counterparty'
@@ -113,9 +113,6 @@ export default function Details() {
     <Screen wide back="/activity" title="Receipt">
       <ReceiptTicket hash={hash} r={r} note={noteOf(hash)} onNote={(n) => setNote(hash, n)}
         cat={r.out ? cat : null} onCategory={(c) => (setCategory(hash, c.id), setCat(c))} onShare={share} />
-      <View className="px-6">
-        <CoinGeckoNote />
-      </View>
     </Screen>
   )
 }

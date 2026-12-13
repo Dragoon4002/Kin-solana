@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
-import { Avatar, Button, Card, Chip, CoinGeckoNote, ErrorText, IconTile, Label, Screen } from '../components/ui'
+import { Avatar, Button, Card, Chip, ErrorText, IconTile, Label, Screen } from '../components/ui'
 import { unlock, useAccount } from '../lib/chain/account'
 import { ago } from '../lib/chain/activity'
 import { humanError } from '../lib/chain/errors'
@@ -161,7 +161,6 @@ export default function Requests() {
           </View>
         ) : null}
 
-        <CoinGeckoNote />
       </ScrollView>
     </Screen>
   )

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Kinko } from '../../components/kinko/Kinko'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, useAction, useMe, useWho } from '../../components/programs/kit'
-import { Band, Button, Card, Chip, CoinGeckoNote, ErrorText, Field, Row, Screen } from '../../components/ui'
+import { Band, Button, Card, Chip, ErrorText, Field, Row, Screen } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
@@ -47,7 +47,6 @@ export default function Circles() {
       <Pad className="gap-3">
         <Field label="Got an invite link?" placeholder="Paste it here" autoCapitalize="none" autoCorrect={false} value={link} onChangeText={setLink} />
         {invited ? <Button title="Open invite" kind="soft" onPress={() => router.push(`/circle/${invited}`)} /> : null}
-        <CoinGeckoNote />
       </Pad>
     </ListScreen>
   )
@@ -114,7 +113,6 @@ function NewCircle({ onCancel }: { onCancel: () => void }) {
         </Card>
       ) : null}
       <ErrorText>{error}</ErrorText>
-      <CoinGeckoNote />
     </Screen>
   )
 }
