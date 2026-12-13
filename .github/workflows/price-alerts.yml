@@ -1,0 +1,17 @@
+# Fires Kin price alerts: Render has no cron on the free plan, so GitHub calls the checker.
+# ponytail: every 30 min keeps a private repo inside the 2,000 free Action minutes (each run bills 1 min).
+name: price-alerts
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call alert checker (free Render may take ~50 s to wake)
+        run: |
+          curl -sS --fail-with-body --max-time 120 --retry 2 --retry-delay 10 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://kin-api-vhn4.onrender.com/api/cg/alerts/check
