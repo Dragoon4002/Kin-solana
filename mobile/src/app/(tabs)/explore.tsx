@@ -6,6 +6,7 @@ type Tile = { title: string; sub: string; icon: IconName }
 // Web Explore tiles, only those with a mobile screen. Web-only (bills, split, invoices, KinScore, invite) are
 // left out until mobile has them. Requests → Messages, Messages → People, Rate alerts → Notifications, Your money → balance (/tokens); trading → Home's Trade card.
 const TILES: Record<string, Tile> = {
+  '/insights': { title: 'Money in & out', sub: 'Income, spending, budget', icon: 'spends' },
   '/jars': { title: 'Savings jars', sub: 'Save for a goal', icon: 'jars' },
   '/allowance': { title: 'Live allowance', sub: 'Grows every second', icon: 'allowance' },
   '/circle': { title: 'Circles', sub: 'Save together, take turns', icon: 'circle' },
@@ -19,7 +20,7 @@ const TILES: Record<string, Tile> = {
 }
 
 // Each row: one href = wide card, two = half cards side by side.
-const SECTIONS: string[][][] = [[['/jars', '/allowance']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']]]
+const SECTIONS: string[][][] = [[['/insights'], ['/jars', '/allowance']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']]]
 
 export default function Explore() {
   function card(href: string, wide: boolean) {
