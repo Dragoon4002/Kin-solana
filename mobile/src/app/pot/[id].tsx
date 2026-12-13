@@ -13,6 +13,7 @@ import { toAddress, type Address } from '../../lib/chain/chain'
 import { formatMoney, fromLocal } from '../../lib/chain/money'
 import { getPot, isJar, potAdds, potPayouts, same, txEvents } from '../../lib/chain/programs'
 import { closePot as closePotTx, contributePot } from '../../lib/chain/tx'
+import { cardLink } from '../../lib/links/cardLink'
 import { potLinkUrl } from '../../lib/links/potLinks'
 import { recordPayment } from '../../lib/social/contacts'
 import { useRates } from '../../lib/rates'
@@ -61,7 +62,7 @@ export default function PotDetail() {
   const pct = Number(pot.balance) / Number(pot.target)
   const left = pot.target - pot.balance
   const take = iGet && split === 1
-  const message = `${INVITE} ${potLinkUrl(pot.id)}`
+  const message = `${INVITE} ${cardLink({ kind: 'win', title: 'Chip in to our family pot', sub: `${formatMoney(left)} to go`, pot: pot.id })}`
   // Who put in this round, biggest first.
   const thisRound = new Map<Address, bigint>()
   for (const a of adds) if (a.round === pot.round) thisRound.set(a.from, (thisRound.get(a.from) ?? 0n) + a.amount)
@@ -164,6 +165,7 @@ export default function PotDetail() {
         amount={formatMoney(party)}
         subtitle="It's on its way to them. Everyone chipped in."
         shareText="Our family pot just filled up on Kin 🎉"
+        card={{ kind: 'goal', amount: party, title: 'Family pot', pot: pot.id }}
         onClose={() => setParty(0n)}
       />
     </Screen>

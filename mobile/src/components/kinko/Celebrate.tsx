@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { G, Path, Rect, Svg } from 'react-native-svg'
 import { Ico } from '../Ico'
 import { Kinko, type Look } from './Kinko'
+import { useAccount } from '../../lib/chain/account'
+import { cardLink, type CardLink } from '../../lib/links/cardLink'
 
 // Full-screen celebration (web components/kinko/Celebrate.tsx): confetti + Kinko cheering + serif headline.
-// Reserve for real wins. Share = native share sheet with text (web's picture card is skipped).
+// Reserve for real wins. Share = native share sheet: text + a /c link (card picture in previews, Blink on X).
 
 const INK = '#1b1530' // --color-kinko-ink
 const COLORS = ['#f2b830', '#ec5a7c', '#3b8cf0', '#6c4ee0', '#ffffff']
@@ -69,8 +71,9 @@ function Pop({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   return <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }}>{children}</Animated.View>
 }
 
-export function Celebrate({ open, title, amount, subtitle, onClose, shareText, started, ended, look, intro }: {
+export function Celebrate({ open, title, amount, subtitle, onClose, shareText, started, ended, look, intro, card }: {
   open: boolean; title: string; amount?: string; subtitle?: string; onClose: () => void; shareText?: string
+  /** Card for the share link; default = a `win` card of title + subtitle. */ card?: CardLink
   started?: string; ended?: string; look?: Look
   /** "gift" = a wrapped box wiggles first, then the confetti. */ intro?: 'gift'
 }) {
@@ -85,7 +88,9 @@ export function Celebrate({ open, title, amount, subtitle, onClose, shareText, s
     return () => clearTimeout(t)
   }, [open, wrapped])
 
+  const me = useAccount().profile?.name
   const text = shareText ?? [title, amount].filter(Boolean).join(' ')
+  const link = cardLink({ kind: 'win', title, sub: subtitle?.slice(0, 60), look, pay: me, ...card })
 
   return (
     <Modal visible={open} animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -122,7 +127,7 @@ export function Celebrate({ open, title, amount, subtitle, onClose, shareText, s
                 ) : null}
               </View>
 
-              <Pressable onPress={() => Share.share({ message: text }).catch(() => {})} accessibilityRole="button" className="h-14 items-center justify-center rounded-full active:opacity-90" style={{ backgroundColor: INK }}>
+              <Pressable onPress={() => Share.share({ message: `${text} ${link}` }).catch(() => {})} accessibilityRole="button" className="h-14 items-center justify-center rounded-full active:opacity-90" style={{ backgroundColor: INK }}>
                 <Text className="font-sans-semibold text-base text-fun-ink">Share to friends</Text>
               </Pressable>
             </View>

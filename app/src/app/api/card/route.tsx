@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { KinMark } from "@/components/ui/KinMark";
 import { FX, formatMoney } from "@/lib/chain/money";
 import { allow, clientIp } from "@/lib/server/rate";
-import { CATS, parseCard, type Card } from "./params";
+import { CATS, parseCard, words, type Card } from "./params";
 
 // Share card: 1080×1350 PNG. Public, no account data — only the amount/@names/title the user chose to share.
 // next/og can't read CSS vars or color-mix, so the dark palette + Kinko skins are hardcoded hex
@@ -69,16 +69,6 @@ function Kinko({ skin, accessories, size }: { skin: string; accessories: string[
   );
 }
 
-function words(c: Card): { head: string; sub?: string; check?: boolean } {
-  switch (c.kind) {
-    case "sent": return { head: c.secs ? `Sent home in ${c.secs}s` : "Sent with Kin", sub: c.to && `to @${c.to}` };
-    case "received": return { head: c.from ? `Money from @${c.from}` : "Money for you" };
-    case "goal": return { head: "Goal reached 🎉", sub: c.title };
-    case "gift": return { head: c.from ? `A gift from @${c.from}` : "A gift for you" };
-    case "settled": return { head: "Trip settled", sub: c.title, check: true }; // ✓ drawn: no font has the glyph
-    case "receipt": return { head: "" }; // drawn by Receipt below
-  }
-}
 
 // ponytail: fonts fetched from Google once per server instance; falls back to the built-in font if offline.
 async function gfont(family: string, weight: number): Promise<ArrayBuffer | null> {

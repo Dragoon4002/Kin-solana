@@ -1,6 +1,6 @@
 // Share-card query validation. Pure (no imports) so scripts/check-card.mts can run it under plain node.
 
-export const KINDS = ["sent", "received", "goal", "gift", "settled", "receipt"] as const;
+export const KINDS = ["sent", "received", "goal", "gift", "settled", "receipt", "win", "alert"] as const;
 export type Kind = (typeof KINDS)[number];
 export const SKINS = ["classic", "mint", "sunset", "night", "gold"] as const;
 /** Mirror of lib/categories ids → labels (kept here: this file has no imports). */
@@ -17,6 +17,8 @@ export type Card = {
   from?: string;
   secs?: string;
   title?: string;
+  /** Win only: a second line under the title. */
+  sub?: string;
   cur: string;
   /** Receipt only: the whole printed ticket. */
   out?: boolean;
@@ -88,5 +90,20 @@ export function parseCard(q: URLSearchParams): Card | null {
     }
   }
 
-  return { kind, amount: raw === null ? undefined : BigInt(raw), to, from, secs, title, cur, skin, accessories, ...extras };
+  const sub = kind === "win" ? clean(q.get("sub"), 60) : undefined;
+  return { kind, amount: raw === null ? undefined : BigInt(raw), to, from, secs, title, sub, cur, skin, accessories, ...extras };
+}
+
+/** Card headline + second line (shared by the image and the Blink). */
+export function words(c: Card): { head: string; sub?: string; check?: boolean } {
+  switch (c.kind) {
+    case "sent": return { head: c.secs ? `Sent home in ${c.secs}s` : "Sent with Kin", sub: c.to && `to @${c.to}` };
+    case "received": return { head: c.from ? `Money from @${c.from}` : "Money for you" };
+    case "goal": return { head: "Goal reached 🎉", sub: c.title };
+    case "gift": return { head: c.from ? `A gift from @${c.from}` : "A gift for you" };
+    case "settled": return { head: "Trip settled", sub: c.title, check: true }; // ✓ drawn: no font has the glyph
+    case "receipt": return { head: "" }; // drawn by Receipt below
+    case "win": return { head: c.title ?? "A win on Kin", sub: c.sub };
+    case "alert": return { head: c.title ?? "Price alert", sub: "Data by CoinGecko" };
+  }
 }

@@ -119,6 +119,7 @@ export default function JarDetail() {
         amount={formatMoney(party)}
         subtitle={`Great job sticking with it. Your ${name} money is in your balance.`}
         shareText={`I just saved ${formatMoney(party)} for my ${name} on Kin 🎉`}
+        card={{ kind: 'goal', amount: party, title: name }}
         onClose={() => setParty(0n)}
       />
     </Screen>
