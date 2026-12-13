@@ -2,7 +2,7 @@
 const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
 
 // Screens a Kin QR may open. Everything else is rejected ("That's not a Kin code").
-const KIN_PATHS = ["/send", "/claim", "/invoice/new", "/chores", "/circle/join", "/pot/join", "/gift/open"];
+const KIN_PATHS = ["/send", "/claim", "/invoice/new", "/chores", "/circle/join", "/pot/join", "/gift/open", "/packet/open"];
 
 /** QR text → in-app path (only our own links, or a bare @name), else null. */
 export function kinTarget(text: string, origin: string): string | null {

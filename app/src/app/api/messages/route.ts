@@ -30,17 +30,11 @@ export function GET(req: Request) {
 
 /**
  * {to, body} → send a text (≤1000 chars, 30/min, 403 if blocked either way).
- * {action: "read", with} → mark their messages to me read.
+ * Mark-read lives in /api/messages/read (read-session token may call it).
  * {action: "block" | "unblock" | "accept", address}.
  */
 export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
-    if (b.action === "read") {
-      const them = addrOf(b.with);
-      if (!them) return bad();
-      await q(`MATCH (:Person {address: $them})-[:SENT]->(m:Message)-[:TO]->(:Person {address: $me}) WHERE NOT m.read SET m.read = true`, { me, them });
-      return { ok: true };
-    }
     if (b.action === "block" || b.action === "unblock" || b.action === "accept") {
       const them = addrOf(b.address);
       if (!them || them === me) return bad();

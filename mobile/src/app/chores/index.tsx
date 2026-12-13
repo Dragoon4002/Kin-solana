@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Pressable, Share, Text, View } from 'react-native'
-import { dueLabel, keepChoreMeta, saveChoreMeta, subscribePush, useChore, useChores, type ChoreMeta } from '../../components/programs/chores'
-import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, useAction, useMe, useWho } from '../../components/programs/kit'
+import { dueLabel, keepChoreMeta, saveChoreMeta, subscribePush, useChore, useChoreBoard, useChores, type BoardRow, type ChoreMeta } from '../../components/programs/chores'
+import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, useAction, useMe, useWho, WhoAvatar } from '../../components/programs/kit'
 import { MyKinko } from '../../components/kinko/PersonKinko'
 import { PersonPicker, type Person } from '../../components/people/PersonPicker'
 import { Amount, Band, Button, Chip, Delivered, ErrorText, Field, IconTile, Row, Screen } from '../../components/ui'
@@ -27,6 +27,7 @@ export default function Chores() {
   const me = useMe()
   const [creating, setCreating] = useState(false)
   const { chores, error, loading, refreshing, refetch, metaOf } = useChores(me)
+  const board = useChoreBoard(me)
 
   // Opened from the parent's link/QR (/chores?c=<id>&t=<title>&d=<due>): remember the title, open the chore.
   const p = useLocalSearchParams<{ c?: string; t?: string; d?: string }>()
@@ -46,7 +47,7 @@ export default function Chores() {
   const held = all.filter((e) => same(e.from, me)).reduce((a, e) => a + e.amount, 0n)
   const waiting = all.filter((e) => same(e.to, me)).reduce((a, e) => a + e.amount, 0n)
   const kid = waiting > 0n && held === 0n
-  const reload = () => void refetch()
+  const reload = () => void Promise.all([refetch(), board.refetch()])
 
   return (
     <ListScreen title="Chores" back="/explore" refreshing={refreshing} onRefresh={reload} footer={<Button title="Post a chore" onPress={() => setCreating(true)} />}>
@@ -70,7 +71,24 @@ export default function Chores() {
           {todo.map((e) => <ChoreRow key={e.id} e={e} me={me} meta={metaOf(e.id)} onDone={reload} />)}
         </View>
       ) : null}
+      {board.data?.length ? (
+        <View>
+          <Band>Family board · this week</Band>
+          {board.data.map((r) => <BoardLine key={r.kid} r={r} me={me} />)}
+        </View>
+      ) : null}
     </ListScreen>
+  )
+}
+
+function BoardLine({ r, me }: { r: BoardRow; me?: Address }) {
+  const who = useWho(r.kid, me)
+  return (
+    <Row
+      icon={<WhoAvatar a={r.kid} />}
+      title={r.streak ? `${who} · 🔥 ${r.streak} ${r.streak === 1 ? 'week' : 'weeks'}` : who}
+      sub={`${r.done} done · ${r.paid} paid · ${formatMoney(BigInt(r.earned))} earned`}
+    />
   )
 }
 

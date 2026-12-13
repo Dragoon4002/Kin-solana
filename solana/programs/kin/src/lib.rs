@@ -1,5 +1,5 @@
 //! Kin: names, conditional escrow (also gift links / invoices / earmarks), streams, pots,
-//! savings circles and mandates. This file only dispatches to the per-module handlers.
+//! savings circles, mandates and red packets. This file only dispatches to the per-module handlers.
 //! Every module is laid out: consts, state, events, helpers, then accounts + handler per ix.
 //! No admin, no upgrade-by-design (revoke upgrade authority after deploy). Classic SPL Token only.
 pub mod circle;
@@ -7,6 +7,7 @@ pub mod error;
 pub mod escrow;
 pub mod mandate;
 pub mod names;
+pub mod packet;
 pub mod pot;
 pub mod stream;
 pub mod util;
@@ -17,6 +18,7 @@ pub use circle::*;
 pub use escrow::*;
 pub use mandate::*;
 pub use names::*;
+pub use packet::*;
 pub use pot::*;
 pub use stream::*;
 
@@ -119,5 +121,26 @@ pub mod kin {
     }
     pub fn mandate_cancel(ctx: Context<MandateCancel>) -> Result<()> {
         mandate::handle_mandate_cancel(ctx)
+    }
+
+    // ---- packet ----
+    #[allow(clippy::too_many_arguments)]
+    pub fn packet_create(
+        ctx: Context<PacketCreate>,
+        id: u64,
+        total: u64,
+        shares: u8,
+        mode: PacketMode,
+        amounts: Vec<u64>,
+        claim_key: Pubkey,
+        expires_at: i64,
+    ) -> Result<()> {
+        packet::handle_packet_create(ctx, id, total, shares, mode, amounts, claim_key, expires_at)
+    }
+    pub fn packet_claim(ctx: Context<PacketClaim>) -> Result<()> {
+        packet::handle_packet_claim(ctx)
+    }
+    pub fn packet_reclaim(ctx: Context<PacketReclaim>) -> Result<()> {
+        packet::handle_packet_reclaim(ctx)
     }
 }

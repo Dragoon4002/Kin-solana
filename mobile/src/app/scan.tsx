@@ -39,7 +39,7 @@ export default function Scan() {
       readLink(link.id).then((info) => setClaim({ ...link, info }), (e) => setErr(humanError(e)))
       return
     }
-    if (!['/send', '/chores', '/circle/join', '/pot/join', '/gift/open'].some((p) => path.startsWith(p))) return setErr('Open that code in Kin on the web for now.') // ponytail: /invoice/new not on mobile yet
+    if (!['/send', '/chores', '/circle/join', '/pot/join', '/gift/open', '/packet/open'].some((p) => path.startsWith(p))) return setErr('Open that code in Kin on the web for now.') // ponytail: /invoice/new not on mobile yet
     done.current = true
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     router.replace(path as '/send')

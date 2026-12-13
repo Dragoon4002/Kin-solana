@@ -19,7 +19,7 @@ export type Notice = { id: string; title: string; body: string; url: string; at:
 export const listThreads = () => api<Thread[]>("/api/messages/threads");
 export const listMessages = (withAddr: Address) => api<ChatMessage[]>(`/api/messages?with=${withAddr}`);
 export const sendMessage = (to: Address, body: string) => api<ChatMessage>("/api/messages", "POST", { to, body });
-export const markThreadRead = (withAddr: Address) => api("/api/messages", "POST", { action: "read", with: withAddr }).then(refreshCounts, () => {});
+export const markThreadRead = (withAddr: Address) => api("/api/messages/read", "POST", { with: withAddr }).then(refreshCounts, () => {});
 export const setThread = (action: "block" | "unblock" | "accept", address: Address) => api("/api/messages", "POST", { action, address });
 export const listInbox = () => api<{ items: Notice[]; unread: number }>("/api/inbox");
 export const markInboxRead = (ids?: string[]) => api("/api/inbox", "POST", ids ? { action: "read", ids } : { action: "read", all: true }).then(refreshCounts, () => {});

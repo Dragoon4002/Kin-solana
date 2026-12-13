@@ -8,6 +8,7 @@ import { HOUR_MS, slowDown, addrOf, allowShared, bad, q, route, UPSERT_THEM, val
 import { blocked } from "@/lib/server/messages";
 import { notify } from "@/lib/server/push";
 import { shares } from "@/lib/social/split";
+import { CURRENCIES } from "@/lib/server/coingecko";
 import { loadTrip, MAX_MEMBERS, planOf } from "../data";
 
 const usd = (units: bigint) => formatMoney(units, "USD");
@@ -36,14 +37,21 @@ export async function POST(req: Request, { params }: Ctx) {
       const category = CATEGORIES.find((c) => c.id === b.category)?.id ?? "other";
       const note = typeof b.note === "string" ? b.note.trim().slice(0, 80) : "";
       if (!isMember(payer) || !participants.length || !participants.every(isMember) || !validAmount(b.amount)) return bad();
+      // Optional original entry {amount: "1250.50", currency: "INR", rate: 85.1}; old clients send none.
+      // ponytail: rate = client's live CoinGecko rate, not re-checked; members already pick `amount` freely.
+      const o = (b.orig ?? null) as { amount?: unknown; currency?: unknown; rate?: unknown } | null;
+      const validOrig = typeof o?.amount === "string" && /^\d{1,12}(\.\d{1,2})?$/.test(o.amount) &&
+        ["USD", ...CURRENCIES].includes(o.currency as string) && typeof o.rate === "number" && o.rate > 0 && o.rate < 1e6;
+      if (o && !validOrig) return bad();
+      const orig = { origAmount: o?.amount ?? null, origCurrency: o?.currency ?? null, rate: o?.rate ?? null };
       const eid = randomUUID();
       await q(
         `MATCH (t:Trip {id: $id}), (payer:Person {address: $payer})
-         CREATE (e:Expense {id: $eid, amount: $amount, note: $note, category: $category, at: timestamp(), by: $me})-[:OF]->(t)
+         CREATE (e:Expense {id: $eid, amount: $amount, note: $note, category: $category, at: timestamp(), by: $me, origAmount: $origAmount, origCurrency: $origCurrency, rate: $rate})-[:OF]->(t)
          CREATE (e)-[:PAID_BY]->(payer)
          WITH e UNWIND $participants AS a
          MATCH (p:Person {address: a}) CREATE (e)-[:SHARE]->(p)`,
-        { id, eid, payer, amount: b.amount, note, category, me, participants },
+        { id, eid, payer, amount: b.amount, note, category, me, participants, ...orig },
       );
       const what = `${nameOf(me)} added ${note || CATEGORIES.find((c) => c.id === category)!.label} ${usd(BigInt(b.amount))}`;
       await Promise.all(

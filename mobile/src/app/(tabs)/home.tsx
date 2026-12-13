@@ -14,10 +14,10 @@ import { formatMoney, getCurrency } from '../../lib/chain/money'
 import { isJar, listCircles, listPots } from '../../lib/chain/programs'
 import { useRates } from '../../lib/rates'
 import { listContacts } from '../../lib/social/contacts'
+import { listInbox } from '../../lib/social/inbox'
 import { useCurrencySymbol } from '../../lib/ui/useCurrencySymbol'
 
-// Mobile: Spends shortcut kept (pots live under Explore → Family pot); no Bell (/inbox not on mobile).
-// Mobile: no /pot route, so the Pots shortcut is Spends (Money tab is gone); no Bell (/inbox not on mobile).
+// Mobile: Spends shortcut kept (pots live under Explore → Family pot).
 const SHORTCUTS: [string, string, Href, IconName][] = [
   ['Savings', 'Goals', '/jars', 'jars'],
   ['Circles', 'Rotating', '/circle', 'circle'],
@@ -72,6 +72,8 @@ export default function Home() {
     enabled: !!me,
   })
   // People load only when the segment is opened (needs a read session, never asks the wallet to sign).
+  const inbox = useQuery({ queryKey: ['inbox', me], queryFn: listInbox, enabled: canRead, refetchInterval: 30_000 })
+  const unread = inbox.data?.unread ?? 0
   const book = useQuery({ queryKey: ['contacts', me], queryFn: listContacts, enabled: seg === 'people' && canRead })
 
   const j = jars.data ?? [],
@@ -115,6 +117,19 @@ export default function Home() {
             <Text numberOfLines={1} className="flex-1 font-sans-bold text-xl italic tracking-tight text-ink">
               Kin
             </Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={unread ? `Notifications, ${unread} new` : 'Notifications'}
+              onPress={() => router.push('/inbox')}
+              className="size-11 items-center justify-center rounded-full active:bg-surface-2"
+            >
+              <Ico name="bell" size={22} className="text-ink" />
+              {unread ? (
+                <View className="absolute right-1.5 top-1.5 min-w-4 items-center rounded-full bg-brand px-1">
+                  <Text className="font-sans-bold text-[10px] text-brand-ink">{unread > 9 ? '9+' : unread}</Text>
+                </View>
+              ) : null}
+            </Pressable>
             <MeButton />
           </View>
 

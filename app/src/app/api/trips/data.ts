@@ -5,14 +5,17 @@ import { balances, settleUp } from "@/lib/social/split";
 
 // (p:Person)-[:IN]->(t:Trip {id, name, createdAt, by, settleBy?, nudgedAt?})
 // (:Reminder {trip, from, to, at}) — last time `to` (owed) nudged `from` (owes); 12h gap
-// (e:Expense {id, amount, note, category, at, by})-[:OF]->(t), (e)-[:PAID_BY]->(:Person), (e)-[:SHARE]->(:Person)*
+// (e:Expense {id, amount, note, category, at, by, origAmount?, origCurrency?, rate?})-[:OF]->(t), (e)-[:PAID_BY]->(:Person), (e)-[:SHARE]->(:Person)*
 // (s:Settlement {hash, amount, at})-[:OF]->(t), (s)-[:FROM]->(:Person), (s)-[:TO]->(:Person)
-// Money = decimal strings of base units.
+// Money = decimal strings of base units. orig* = what was typed ("1250.50", "INR"), rate = local per dollar (CoinGecko) at entry.
 
 export const MAX_MEMBERS = 20;
 
 type Member = { address: Address; name: string };
-type Expense = { id: string; amount: string; note: string; category: string; at: number; by: Address; payer: Address; participants: Address[] };
+type Expense = {
+  id: string; amount: string; note: string; category: string; at: number; by: Address; payer: Address; participants: Address[];
+  origAmount: string | null; origCurrency: string | null; rate: number | null;
+};
 type Settlement = { hash: string; amount: string; at: number; from: Address; to: Address };
 type Reminder = { from: Address; to: Address; at: number };
 
@@ -31,7 +34,7 @@ export async function loadTrip(id: string, me: Address) {
        WITH e, payer, s ORDER BY s.address
        WITH e, payer, collect(s.address) AS participants // sorted: leftover cents land the same for everyone
        RETURN e.id AS id, e.amount AS amount, e.note AS note, e.category AS category, e.at AS at, e.by AS by,
-              payer.address AS payer, participants
+              payer.address AS payer, participants, e.origAmount AS origAmount, e.origCurrency AS origCurrency, e.rate AS rate
        ORDER BY at DESC`,
       { id },
     ),

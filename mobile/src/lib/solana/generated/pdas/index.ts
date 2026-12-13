@@ -10,5 +10,7 @@ export * from "./circle";
 export * from "./mandate";
 export * from "./name";
 export * from "./ownerRecord";
+export * from "./packet";
 export * from "./pot";
+export * from "./receipt";
 export * from "./stream";

@@ -28,7 +28,7 @@ const savedAddress = () => {
 };
 
 // Mirrors TOKEN_POSTS in app/src/lib/server/graph.ts: the only writes the read-session token may make.
-const TOKEN_POSTS = ["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts"];
+const TOKEN_POSTS = ["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts", "/api/messages/read"];
 
 let signing: Promise<Record<string, string>> | null = null; // one wallet prompt at a time, shared by concurrent requests
 

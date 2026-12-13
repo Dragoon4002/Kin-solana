@@ -41,8 +41,8 @@ export default function PotDetail() {
 
   // Opened from a link: keep it on my list even though listPots only finds pots I made or get paid from.
   useEffect(() => {
-    if (q.data && !isJar(q.data.pot)) rememberPot(q.data.pot.id)
-  }, [q.data])
+    if (q.data && !(isJar(q.data.pot) && same(q.data.pot.creator, me))) rememberPot(q.data.pot.id)
+  }, [q.data, me])
 
   const missing = (
     <Screen title="Family pot" back="/pot">
@@ -52,7 +52,8 @@ export default function PotDetail() {
   if (!id) return missing
   if (!q.data) return q.error ? missing : <Screen title="Family pot" back="/pot"><Loading /></Screen>
   const { pot, payouts, adds } = q.data
-  if (isJar(pot)) return <Redirect href={`/jars/${pot.id}`} />
+  // A jar-shaped pot opened by someone else = a group gift (birthdays): they chip in here; only the owner gets the jar screen.
+  if (isJar(pot) && same(pot.creator, me)) return <Redirect href={`/jars/${pot.id}`} />
 
   const iGet = pot.beneficiaries.some((b) => same(b, me))
   const canClose = iGet || same(pot.creator, me)

@@ -65,6 +65,10 @@ export const KIN_ERROR__ROUND_NOT_OVER = 0x1786; // 6022
 export const KIN_ERROR__IS_DEFAULTED = 0x1787; // 6023
 /** AlreadyApproved: Already approved */
 export const KIN_ERROR__ALREADY_APPROVED = 0x1788; // 6024
+/** OwnPacket: Can't open your own packet */
+export const KIN_ERROR__OWN_PACKET = 0x1789; // 6025
+/** PacketEmpty: All shares are taken */
+export const KIN_ERROR__PACKET_EMPTY = 0x178a; // 6026
 
 export type KinError =
   | typeof KIN_ERROR__ALREADY_APPROVED
@@ -86,6 +90,8 @@ export type KinError =
   | typeof KIN_ERROR__NOTHING_DUE
   | typeof KIN_ERROR__NOT_MEMBER
   | typeof KIN_ERROR__OVERFLOW
+  | typeof KIN_ERROR__OWN_PACKET
+  | typeof KIN_ERROR__PACKET_EMPTY
   | typeof KIN_ERROR__ROUND_NOT_OVER
   | typeof KIN_ERROR__UNAUTHORIZED
   | typeof KIN_ERROR__WRONG_MODE
@@ -115,6 +121,8 @@ if (process.env["NODE_ENV"] !== "production") {
     [KIN_ERROR__NOTHING_DUE]: `Nothing to withdraw`,
     [KIN_ERROR__NOT_MEMBER]: `Not a member`,
     [KIN_ERROR__OVERFLOW]: `Math overflow`,
+    [KIN_ERROR__OWN_PACKET]: `Can't open your own packet`,
+    [KIN_ERROR__PACKET_EMPTY]: `All shares are taken`,
     [KIN_ERROR__ROUND_NOT_OVER]: `Round not over`,
     [KIN_ERROR__UNAUTHORIZED]: `Not allowed`,
     [KIN_ERROR__WRONG_MODE]: `Wrong claim mode`,

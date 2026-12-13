@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { router, type Href } from 'expo-router'
+import { Alert } from 'react-native'
 import { useAccount } from '../../lib/chain/account'
 import type { Address } from '../../lib/chain/chain'
 import { listEscrows, same, type Escrow } from '../../lib/chain/programs'
@@ -63,6 +65,25 @@ export function useChores(me?: Address) {
   return { chores: chain.data, error: chain.error, loading: chain.isPending && !!me, refreshing: chain.isRefetching, refetch, metaOf }
 }
 
+/** Tell the server the chore was paid (streaks + kid's push); at 3/5/10 weeks offer a bonus. Never auto-pays. */
+async function markPaid(id: Address, kid: Address, sig: string) {
+  const r = await api<{ streak: number; milestone: boolean }>('/api/chores', 'POST', { action: 'paid', id, sig }).catch(() => null)
+  if (!r?.milestone) return
+  const note = encodeURIComponent(`🔥 ${r.streak}-week chore streak bonus`)
+  Alert.alert(`🔥 ${r.streak}-week streak!`, 'A paid chore every week. Add a streak bonus?', [
+    { text: 'Not now', style: 'cancel' },
+    { text: 'Add a bonus', onPress: () => router.push(`/send?to=${kid}&note=${note}` as Href) },
+  ])
+}
+
+export type BoardRow = { kid: Address; done: number; paid: number; streak: number; earned: number }
+
+/** Family board (every kid of every parent in my chores); same 15s poll as the list. */
+export function useChoreBoard(me?: Address) {
+  const { canRead } = useAccount()
+  return useQuery({ queryKey: ['chore-board', me], queryFn: () => api<BoardRow[]>('/api/chores?board=1'), enabled: canRead && !!me, refetchInterval: 15_000 })
+}
+
 export const dueLabel = (t: number) => {
   const d = Math.round((new Date(t * 1000).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000)
   return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : new Date(t * 1000).toLocaleDateString(undefined, { weekday: 'long' })
@@ -93,12 +114,15 @@ export function useChore(e: Escrow, me: Address | undefined, meta: ChoreMeta, on
     const ok = await action.run(async () => {
       if (fn === 'done') await api('/api/chores', 'POST', { action: 'done', id: e.id })
       else if (fn === 'refund') await refundEscrow(e.id)
-      else await (e.approved ? releaseEscrow(e.id) : approveAndRelease(e.id))
-      return true
+      else return e.approved ? releaseEscrow(e.id) : approveAndRelease(e.id)
+      return 'ok'
     })
     if (!ok) return
     if (fn === 'done') void subscribePush() // kid hears about the next chore
-    if (fn === 'pay') void recordPayment(e.to, e.amount)
+    if (fn === 'pay') {
+      void recordPayment(e.to, e.amount)
+      void markPaid(e.id, e.to, ok)
+    }
     if (fn !== 'done') onSettled?.(fn)
     onDone()
   }

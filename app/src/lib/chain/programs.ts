@@ -69,8 +69,15 @@ export type KinEvent = { [K in keyof Parsers]: { name: K; data: ReturnType<Parse
 /** Kin events emitted in a transaction's logs ("Program data: <base64>"), in order. */
 export function eventsFromLogs(logs: readonly string[]): KinEvent[] {
   const out: KinEvent[] = [];
+  const stack: string[] = []; // invoke stack: only trust "Program data" written while Kin itself is running
   for (const l of logs) {
-    if (!l.startsWith("Program data: ")) continue;
+    const m = /^Program (\w+) (invoke \[\d+\]|success|failed)/.exec(l);
+    if (m) {
+      if (m[2].startsWith("invoke")) stack.push(m[1]);
+      else stack.pop();
+      continue;
+    }
+    if (!l.startsWith("Program data: ") || stack.at(-1) !== PROGRAM_ID) continue;
     const bytes = getBase64Encoder().encode(l.slice(14));
     for (const [name, parse] of Object.entries(PARSE)) {
       try {
@@ -85,7 +92,7 @@ export function eventsFromLogs(logs: readonly string[]): KinEvent[] {
 /** Decoded Kin events in payment `sig`. */
 export async function txEvents(sig: string): Promise<KinEvent[]> {
   const tx = await rpc.getTransaction(sig as Signature, { maxSupportedTransactionVersion: 0, encoding: "json", commitment: "confirmed" }).send();
-  return eventsFromLogs(tx?.meta?.logMessages ?? []);
+  return tx?.meta && !tx.meta.err ? eventsFromLogs(tx.meta.logMessages ?? []) : [];
 }
 
 /** Kin events touching account `id` (pot, circle, AutoPay…), newest payment first. */

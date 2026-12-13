@@ -4,6 +4,7 @@ import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
+import { toMobile } from './social/inbox'
 
 // Push for the installed app: permission + Expo push token, and tap → open the screen in data.url.
 // Server sends via Expo (app/src/lib/server/push.ts sendExpo).
@@ -35,6 +36,6 @@ export function usePushRouting() {
   const res = Notifications.useLastNotificationResponse()
   useEffect(() => {
     const url = res?.notification.request.content.data?.url
-    if (typeof url === 'string' && url.startsWith('/')) router.push(url as never)
+    if (typeof url === 'string' && url.startsWith('/')) router.push(toMobile(url)) // web urls: unknown screens open Home
   }, [res])
 }

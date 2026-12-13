@@ -18,7 +18,7 @@ export async function newLinkKey(): Promise<{ b58: string; signer: KeyPairSigner
 }
 
 /** Signer from a link's key (base58, 32 bytes), or null. */
-async function linkSigner(b58: string): Promise<KeyPairSigner | null> {
+export async function linkSigner(b58: string): Promise<KeyPairSigner | null> {
   try {
     const bytes = getBase58Encoder().encode(b58);
     return bytes.length === 32 ? await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(bytes)) : null;

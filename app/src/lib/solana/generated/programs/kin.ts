@@ -41,6 +41,8 @@ import {
   getMandateCodec,
   getNameRecordCodec,
   getOwnerRecordCodec,
+  getPacketCodec,
+  getPacketReceiptCodec,
   getPotCodec,
   getStreamCodec,
   type Circle,
@@ -53,6 +55,10 @@ import {
   type NameRecordArgs,
   type OwnerRecord,
   type OwnerRecordArgs,
+  type Packet,
+  type PacketArgs,
+  type PacketReceipt,
+  type PacketReceiptArgs,
   type Pot,
   type PotArgs,
   type Stream,
@@ -74,6 +80,9 @@ import {
   getMandateCancelInstructionAsync,
   getMandateCollectInstructionAsync,
   getMandateCreateInstructionAsync,
+  getPacketClaimInstructionAsync,
+  getPacketCreateInstructionAsync,
+  getPacketReclaimInstructionAsync,
   getPotCloseInstructionAsync,
   getPotContributeInstructionAsync,
   getPotCreateInstructionAsync,
@@ -95,6 +104,9 @@ import {
   parseMandateCancelInstruction,
   parseMandateCollectInstruction,
   parseMandateCreateInstruction,
+  parsePacketClaimInstruction,
+  parsePacketCreateInstruction,
+  parsePacketReclaimInstruction,
   parsePotCloseInstruction,
   parsePotContributeInstruction,
   parsePotCreateInstruction,
@@ -116,6 +128,9 @@ import {
   type MandateCancelAsyncInput,
   type MandateCollectAsyncInput,
   type MandateCreateAsyncInput,
+  type PacketClaimAsyncInput,
+  type PacketCreateAsyncInput,
+  type PacketReclaimAsyncInput,
   type ParsedCircleCreateInstruction,
   type ParsedCircleJoinInstruction,
   type ParsedCircleLeaveInstruction,
@@ -131,6 +146,9 @@ import {
   type ParsedMandateCancelInstruction,
   type ParsedMandateCollectInstruction,
   type ParsedMandateCreateInstruction,
+  type ParsedPacketClaimInstruction,
+  type ParsedPacketCreateInstruction,
+  type ParsedPacketReclaimInstruction,
   type ParsedPotCloseInstruction,
   type ParsedPotContributeInstruction,
   type ParsedPotCreateInstruction,
@@ -149,7 +167,9 @@ import {
   findMandatePda,
   findNamePda,
   findOwnerRecordPda,
+  findPacketPda,
   findPotPda,
+  findReceiptPda,
   findStreamPda,
 } from "../pdas";
 
@@ -162,6 +182,8 @@ export enum KinAccount {
   Mandate,
   NameRecord,
   OwnerRecord,
+  Packet,
+  PacketReceipt,
   Pot,
   Stream,
 }
@@ -229,6 +251,28 @@ export function identifyKinAccount(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([60, 140, 34, 242, 208, 57, 173, 91]),
+      ),
+      0,
+    )
+  ) {
+    return KinAccount.Packet;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([136, 131, 109, 0, 76, 95, 193, 218]),
+      ),
+      0,
+    )
+  ) {
+    return KinAccount.PacketReceipt;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([238, 118, 60, 175, 178, 191, 59, 58]),
       ),
       0,
@@ -269,6 +313,9 @@ export enum KinEvent {
   MandateCollected,
   MandateCreated,
   NameClaimed,
+  PacketClaimed,
+  PacketClosed,
+  PacketCreated,
   PotClosed,
   PotContributed,
   PotCreated,
@@ -451,6 +498,39 @@ export function identifyKinEvent(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([9, 186, 244, 133, 185, 172, 112, 34]),
+      ),
+      0,
+    )
+  ) {
+    return KinEvent.PacketClaimed;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([91, 143, 124, 113, 43, 86, 187, 17]),
+      ),
+      0,
+    )
+  ) {
+    return KinEvent.PacketClosed;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([214, 121, 255, 174, 78, 152, 79, 10]),
+      ),
+      0,
+    )
+  ) {
+    return KinEvent.PacketCreated;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([17, 34, 29, 80, 14, 59, 85, 124]),
       ),
       0,
@@ -543,6 +623,9 @@ export enum KinInstruction {
   MandateCancel,
   MandateCollect,
   MandateCreate,
+  PacketClaim,
+  PacketCreate,
+  PacketReclaim,
   PotClose,
   PotContribute,
   PotCreate,
@@ -724,6 +807,39 @@ export function identifyKinInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([14, 101, 125, 179, 66, 171, 151, 107]),
+      ),
+      0,
+    )
+  ) {
+    return KinInstruction.PacketClaim;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([199, 97, 230, 184, 124, 54, 197, 135]),
+      ),
+      0,
+    )
+  ) {
+    return KinInstruction.PacketCreate;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([214, 0, 101, 137, 255, 110, 164, 8]),
+      ),
+      0,
+    )
+  ) {
+    return KinInstruction.PacketReclaim;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([45, 246, 230, 167, 163, 96, 27, 62]),
       ),
       0,
@@ -840,6 +956,15 @@ export type ParsedKinInstruction<
   | ({
       instructionType: KinInstruction.MandateCreate;
     } & ParsedMandateCreateInstruction<TProgram>)
+  | ({
+      instructionType: KinInstruction.PacketClaim;
+    } & ParsedPacketClaimInstruction<TProgram>)
+  | ({
+      instructionType: KinInstruction.PacketCreate;
+    } & ParsedPacketCreateInstruction<TProgram>)
+  | ({
+      instructionType: KinInstruction.PacketReclaim;
+    } & ParsedPacketReclaimInstruction<TProgram>)
   | ({
       instructionType: KinInstruction.PotClose;
     } & ParsedPotCloseInstruction<TProgram>)
@@ -969,6 +1094,27 @@ export function parseKinInstruction<TProgram extends string>(
         ...parseMandateCreateInstruction(instruction),
       };
     }
+    case KinInstruction.PacketClaim: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: KinInstruction.PacketClaim,
+        ...parsePacketClaimInstruction(instruction),
+      };
+    }
+    case KinInstruction.PacketCreate: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: KinInstruction.PacketCreate,
+        ...parsePacketCreateInstruction(instruction),
+      };
+    }
+    case KinInstruction.PacketReclaim: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: KinInstruction.PacketReclaim,
+        ...parsePacketReclaimInstruction(instruction),
+      };
+    }
     case KinInstruction.PotClose: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -1039,6 +1185,10 @@ export type KinPluginAccounts = {
     SelfFetchFunctions<NameRecordArgs, NameRecord>;
   ownerRecord: ReturnType<typeof getOwnerRecordCodec> &
     SelfFetchFunctions<OwnerRecordArgs, OwnerRecord>;
+  packet: ReturnType<typeof getPacketCodec> &
+    SelfFetchFunctions<PacketArgs, Packet>;
+  packetReceipt: ReturnType<typeof getPacketReceiptCodec> &
+    SelfFetchFunctions<PacketReceiptArgs, PacketReceipt>;
   pot: ReturnType<typeof getPotCodec> & SelfFetchFunctions<PotArgs, Pot>;
   stream: ReturnType<typeof getStreamCodec> &
     SelfFetchFunctions<StreamArgs, Stream>;
@@ -1120,6 +1270,21 @@ export type KinPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getMandateCreateInstructionAsync> &
     SelfPlanAndSendFunctions;
+  packetClaim: (
+    input: PacketClaimAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getPacketClaimInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  packetCreate: (
+    input: PacketCreateAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getPacketCreateInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  packetReclaim: (
+    input: PacketReclaimAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getPacketReclaimInstructionAsync> &
+    SelfPlanAndSendFunctions;
   potClose: (
     input: PotCloseAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1157,6 +1322,8 @@ export type KinPluginPdas = {
   name: typeof findNamePda;
   ownerRecord: typeof findOwnerRecordPda;
   mandate: typeof findMandatePda;
+  receipt: typeof findReceiptPda;
+  packet: typeof findPacketPda;
   pot: typeof findPotPda;
   stream: typeof findStreamPda;
 };
@@ -1182,6 +1349,8 @@ export function kinProgram(
           mandate: addSelfFetchFunctions(client, getMandateCodec()),
           nameRecord: addSelfFetchFunctions(client, getNameRecordCodec()),
           ownerRecord: addSelfFetchFunctions(client, getOwnerRecordCodec()),
+          packet: addSelfFetchFunctions(client, getPacketCodec()),
+          packetReceipt: addSelfFetchFunctions(client, getPacketReceiptCodec()),
           pot: addSelfFetchFunctions(client, getPotCodec()),
           stream: addSelfFetchFunctions(client, getStreamCodec()),
         },
@@ -1315,6 +1484,30 @@ export function kinProgram(
                 },
               ),
             ),
+          packetClaim: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getPacketClaimInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          packetCreate: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getPacketCreateInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          packetReclaim: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getPacketReclaimInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           potClose: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -1391,6 +1584,16 @@ export function kinProgram(
             }),
           mandate: (seeds, pdaConfig) =>
             findMandatePda(seeds, {
+              programAddress:
+                pdaConfig?.programAddress ?? config.programAddress,
+            }),
+          receipt: (seeds, pdaConfig) =>
+            findReceiptPda(seeds, {
+              programAddress:
+                pdaConfig?.programAddress ?? config.programAddress,
+            }),
+          packet: (seeds, pdaConfig) =>
+            findPacketPda(seeds, {
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

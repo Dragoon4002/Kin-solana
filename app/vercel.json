@@ -8,6 +8,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/birthdays/remind",
+      "schedule": "0 2 * * *"
+    },
+    {
       "path": "/api/cg/alerts/check",
       "schedule": "*/15 * * * *"
     }

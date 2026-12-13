@@ -52,4 +52,8 @@ pub enum KinError {
     IsDefaulted,
     #[msg("Already approved")]
     AlreadyApproved,
+    #[msg("Can't open your own packet")]
+    OwnPacket,
+    #[msg("All shares are taken")]
+    PacketEmpty,
 }

@@ -35,6 +35,8 @@ const KIN: Record<number, string> = {
   6022: "This round isn't over yet.",
   6023: "You missed a payment, so this round is closed to you.",
   6024: "They already accepted this, so it can't be sent back.",
+  6025: "That's your own red packet. Share it with family and friends.",
+  6026: "All the shares in this red packet are taken.",
   3012: "Not enough in your balance.", // Anchor AccountNotInitialized: payer has no dollar account yet
 };
 const NEED_SOL = "Your account needs a little more to cover the network fee. Tap Get test money, then try again.";
@@ -68,6 +70,7 @@ export function humanError(e: unknown): string {
   if (/reject|denied|cancel|declined/i.test(msg)) return "Cancelled. Nothing was sent.";
   if (/insufficient lamports|insufficient funds for (fee|rent)/i.test(msg)) return NEED_SOL;
   if (/insufficient/i.test(msg)) return NOT_ENOUGH;
+  if (/already opened/i.test(msg)) return "You already opened this red packet.";
   if (/invite used/i.test(msg)) return "This invite link was already used. Ask for a new one.";
   if (/expired|deadline/i.test(msg)) return "That took too long. Let's try again.";
   if (/name not found/i.test(msg)) return "No one on Kin with that name yet. Send a link instead?";

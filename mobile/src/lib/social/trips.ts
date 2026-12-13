@@ -5,7 +5,12 @@ import { api } from "./contacts";
 
 // Client API for /api/trips. Money = base-unit strings on the wire, bigint in the UI.
 
-export type TripExpense = { id: string; amount: string; note: string; category: string; at: number; by: Address; payer: Address; participants: Address[] };
+/** orig* = amount as typed ("1250.50", "INR") and rate = local per dollar (CoinGecko) at entry; null on older expenses. */
+export type TripExpense = {
+  id: string; amount: string; note: string; category: string; at: number; by: Address; payer: Address; participants: Address[];
+  origAmount?: string | null; origCurrency?: string | null; rate?: number | null;
+};
+export type ExpenseOrig = { amount: string; currency: string; rate: number };
 export type TripSettlement = { hash: string; amount: string; at: number; from: Address; to: Address };
 export type TripSummary = { id: string; name: string; members: Person[]; net: string };
 export type Trip = {
@@ -17,7 +22,7 @@ export const listTrips = () => api<{ trips: TripSummary[] }>("/api/trips").then(
 export const createTrip = (name: string, members: Address[]) => api<{ id: string }>("/api/trips", "POST", { name, members });
 export const getTrip = (id: string) => api<Trip | null>(`/api/trips/${id}`);
 
-export const addExpense = (id: string, e: { payer: Address; amount: bigint; participants: Address[]; note: string; category: CategoryId }) =>
+export const addExpense = (id: string, e: { payer: Address; amount: bigint; participants: Address[]; note: string; category: CategoryId; orig?: ExpenseOrig }) =>
   api<{ id: string }>(`/api/trips/${id}`, "POST", { action: "expense", ...e, amount: e.amount.toString() });
 
 export const addTripMember = (id: string, address: Address) => api<{ ok: true }>(`/api/trips/${id}`, "POST", { action: "addMember", address });

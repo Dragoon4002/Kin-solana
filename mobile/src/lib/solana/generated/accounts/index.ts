@@ -11,5 +11,7 @@ export * from "./escrow";
 export * from "./mandate";
 export * from "./nameRecord";
 export * from "./ownerRecord";
+export * from "./packet";
+export * from "./packetReceipt";
 export * from "./pot";
 export * from "./stream";

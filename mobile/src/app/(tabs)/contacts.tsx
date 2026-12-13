@@ -13,7 +13,7 @@ import { addContact, cachedContacts, listContacts, loadNameTrie, type Phonebook 
 import type { Trie } from '../../lib/social/trie'
 
 // Web app/src/app/(tabs)/contacts: your people, recents, people you may know. Tap → Send / Request.
-// Skipped vs web: Messages button + per-row chat link (/messages not on mobile).
+// Skipped vs web: per-row chat link (Message lives in the person sheet).
 type Picked = { name: string; title: string }
 
 export default function People() {
@@ -217,6 +217,7 @@ export default function People() {
         ) : null}
         <Button onPress={() => go('/send')}>Send</Button>
         <Button kind="soft" onPress={() => go('/request')}>Request</Button>
+        <Button kind="ghost" onPress={() => { const n = open?.name; setOpen(null); if (n) router.push(`/messages/${n}` as Href) }}>Message</Button>
       </Sheet>
     </Screen>
   )
