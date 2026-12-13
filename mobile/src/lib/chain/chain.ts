@@ -20,8 +20,8 @@ export const usdcAccount = async (owner: Address) =>
 /** Validated address from untrusted input, or null. */
 export const toAddress = (v: unknown): Address | null => (typeof v === "string" && isAddress(v) ? v : null);
 
-/** Web companion + backend (Vercel). Share links open here; API calls go to API_URL. */
+/** Share links open on WEB_URL; API calls go to the backend on Render (app/ deployed as kin-api). */
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || "https://getkin.space";
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || WEB_URL;
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || "https://kin-api-vhn4.onrender.com";
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=${CLUSTER}`;
