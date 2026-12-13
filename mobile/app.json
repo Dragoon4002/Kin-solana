@@ -12,7 +12,44 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "package": "space.getkin.app"
+      "package": "space.getkin.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "getkin.space",
+              "pathPrefix": "/send"
+            },
+            {
+              "scheme": "https",
+              "host": "getkin.space",
+              "pathPrefix": "/gift/open"
+            },
+            {
+              "scheme": "https",
+              "host": "getkin.space",
+              "pathPrefix": "/packet/open"
+            },
+            {
+              "scheme": "https",
+              "host": "getkin.space",
+              "pathPrefix": "/circle/join"
+            },
+            {
+              "scheme": "https",
+              "host": "getkin.space",
+              "pathPrefix": "/pot/join"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "plugins": [
       [
