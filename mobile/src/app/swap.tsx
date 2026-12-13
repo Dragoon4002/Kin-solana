@@ -109,8 +109,8 @@ export default function Swap() {
 
       <ScrollView className="flex-1" contentContainerClassName="gap-2 px-5 pb-6" keyboardShouldPersistTaps="handled">
         {/* Pay with: dark glass card */}
-        <View className="gap-3 rounded-[28px] bg-surface p-4" style={GLASS_SHADOW}>
-          <GlassRing radius={28} glass />
+        <View className="gap-3 rounded-[28px] p-4" style={GLASS_SHADOW}>
+          <GlassRing radius={28} glass solid notch="bottom" />
           <View className="flex-row items-center justify-between">
             <Text className="font-sans text-sm text-ink">Pay with</Text>
             <View className="flex-row items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1">
@@ -143,9 +143,10 @@ export default function Swap() {
           </View>
         </View>
 
-        {/* Flip: overlaps both cards */}
+        {/* Flip: sits in the cards' notches (gap-2 + -my-7 → centre NOTCH.off below/above each card edge) */}
         <View className="z-10 -my-7 items-center">
-          <Pressable onPress={() => (setFrom(to), setTo(from), clear())} accessibilityRole="button" accessibilityLabel="Flip tokens" className="size-14 items-center justify-center rounded-full border-[6px] border-bg bg-surface active:opacity-80">
+          <Pressable onPress={() => (setFrom(to), setTo(from), clear())} accessibilityRole="button" accessibilityLabel="Flip tokens" className="size-14 items-center justify-center rounded-full bg-surface active:opacity-80" style={GLASS_SHADOW}>
+            <GlassRing radius={28} glass />
             <View className="flex-row">
               <View style={{ transform: [{ rotate: '90deg' }] }}>
                 <Ico name="chevron" size={16} />
@@ -158,8 +159,8 @@ export default function Swap() {
         </View>
 
         {/* Receive: dark glass card */}
-        <View className="gap-3 rounded-[28px] bg-surface p-4" style={GLASS_SHADOW}>
-          <GlassRing radius={28} glass />
+        <View className="gap-3 rounded-[28px] p-4" style={GLASS_SHADOW}>
+          <GlassRing radius={28} glass solid notch="top" />
           <View className="flex-row items-center justify-between">
             <Text className="font-sans text-sm text-ink">Receive</Text>
             <View className="flex-row items-center gap-1 rounded-full border border-ink px-2.5 py-1">
