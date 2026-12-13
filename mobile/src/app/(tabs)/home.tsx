@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ActivityRow } from '../../components/core/ActivityRow'
+import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
 import { MeButton } from '../../components/core/HeaderButtons'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
 import { Amount, Avatar, CoinGeckoNote, Ico, OnSheet, Row, type IconName } from '../../components/ui'
@@ -105,7 +106,7 @@ export default function Home() {
     // LOCKED (docs/UI-LOCKS.md #1): card and slot are equal flex: 1 + minHeight: 0 items; only the sheet's height animates.
     <View className="flex-1 gap-4 bg-bg" onLayout={x.onBox}>
       {/* top of Home is the light card (light mode) → dark status icons; root layout's `inverted` suits headed screens */}
-      {focused ? <StatusBar style="auto" /> : null}
+      {focused ? <StatusBar style="dark" /> : null}
       <OnSheet className="flex-1 overflow-hidden" style={{ minHeight: 0, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, ...SHADOW }}>
         {/* ponytail: card content scrolls inside the fixed card on short phones (web just clips) */}
         <ScrollView
@@ -188,6 +189,7 @@ export default function Home() {
                   accessibilityRole="button"
                   className="min-w-0 flex-1 gap-2 rounded-2xl bg-surface-2 p-3 active:scale-95"
                 >
+                  <GlassRing radius={16} />
                   <View className="size-8 items-center justify-center rounded-xl bg-surface">
                     <Ico name={icon} size={17} className="text-brand" />
                   </View>
@@ -207,6 +209,7 @@ export default function Home() {
               accessibilityRole="button"
               className="h-10 flex-row items-center justify-between rounded-2xl bg-surface-2 px-4 active:scale-[0.98]"
             >
+              <GlassRing radius={16} />
               <Text className="font-sans-semibold text-sm text-ink">More</Text>
               <Ico name="chevron" size={16} />
             </Pressable>
@@ -220,8 +223,10 @@ export default function Home() {
             key={name}
             onPress={() => router.push(href)}
             accessibilityRole="button"
-            className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-line bg-surface active:scale-95"
+            className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full active:scale-95"
+            style={GLASS_SHADOW}
           >
+            <GlassRing radius={24} glass />
             <Ico name={icon} size={18} />
             <Text className="font-sans-semibold text-sm text-ink">{name}</Text>
           </Pressable>

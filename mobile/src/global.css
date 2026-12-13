@@ -3,12 +3,11 @@
 
 /*
  * Kin design tokens (mirror of app/src/app/globals.css). ALL colors live here — components use token
- * classes only (bg-surface, text-ink, bg-brand…). Follows system light/dark (Uniwind adaptive themes).
+ * classes only (bg-surface, text-ink, bg-brand…). Light only: the app is locked to the light theme (app/_layout.tsx).
  */
 @layer theme {
   :root {
-    /* Zen (web globals.css): two looks, mirror images of each other.
-       light mode = black page, light sheets/cards;  dark mode = light page, black sheets/cards.
+    /* Zen (web globals.css), light look only: black page, light sheets/cards.
        `sheet-*` = the big rounded panels (Screen's sheet, Home). <OnSheet> (components/ui.tsx) re-points
        bg/surface/surface-2/ink/muted/line/brand* to the sheet-* values inside a sheet, so token classes just work there. */
     @variant light {
@@ -37,32 +36,6 @@
       --color-good-soft: #1f9d6b26; /* tints: Uniwind can't apply /NN opacity to themed vars */
       --color-bad-soft: #d6454526;
       --color-warn-soft: #c9851a26;
-    }
-    @variant dark {
-      --color-bg: #f0f0f0;
-      --color-surface: #ffffff;
-      --color-surface-2: #e6e6e6;
-      --color-line: #dcdce0;
-      --color-ink: #18181b;
-      --color-muted: #5f5f68;
-      --color-sheet: #1f1f1f;
-      --color-sheet-card: #343434;
-      --color-sheet-surface: #2a2a2a;
-      --color-sheet-line: #3b3b3b;
-      --color-sheet-ink: #f5f5f7;
-      --color-sheet-muted: #a0a0a8;
-      --color-brand: #18181b;
-          --color-brand-soft: #18181b24;
-      --color-sheet-brand: #ffffff;
-      --color-sheet-brand-ink: #18181b;
-      --color-sheet-brand-soft: #ffffff1a;
-      --color-gb-page: #000000;
-      --color-good: #3cc28a;
-      --color-bad: #f06a6a;
-      --color-warn: #f0b445;
-      --color-good-soft: #3cc28a26;
-      --color-bad-soft: #f06a6a26;
-      --color-warn-soft: #f0b44526;
     }
   }
 }

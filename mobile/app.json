@@ -1,7 +1,7 @@
 {
   "expo": {
     "scheme": "kin",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "orientation": "default",
     "web": {
       "output": "static"

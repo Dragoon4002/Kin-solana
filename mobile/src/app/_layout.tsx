@@ -9,6 +9,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AppIdentity, createSolanaDevnet, MobileWalletProvider } from '@wallet-ui/react-native-kit'
+import { Uniwind } from 'uniwind'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -20,6 +21,7 @@ import { RPC_URL } from '../lib/chain/chain'
 const devnet = { ...createSolanaDevnet(), url: RPC_URL }
 export const identity: AppIdentity = { name: 'Kin', uri: 'https://getkin.space', icon: 'favicon.ico' }
 const queryClient = new QueryClient()
+Uniwind.setTheme('light') // light only, whatever the phone's setting
 
 function PushRouting() {
   usePushRouting()
@@ -40,8 +42,8 @@ export default function Layout() {
       <MobileWalletProvider cluster={devnet} identity={identity} cache={walletCache}>
         <WalletBridge />
         <PushRouting />
-        {/* zen: light mode = dark page → light icons (and vice versa) */}
-        <StatusBar style="inverted" />
+        {/* dark page → light icons */}
+        <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false }} />
       </MobileWalletProvider>
     </QueryClientProvider>

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Animated, Easing, Text, View } from 'react-native'
 import { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Svg } from 'react-native-svg'
-import { useCSSVariable, useUniwind } from 'uniwind'
+import { useCSSVariable } from 'uniwind'
 
 // The printed-ticket model for every money moment (web components/receipt/Slip.tsx + kt-* in globals.css): a metal
 // slot, and off-white paper that feeds out of it with a scalloped tear at the bottom. Paper colours = paper-* tokens.
@@ -13,10 +13,9 @@ const FEED_MS = 1250
 const PAPER = '#f5f0e6'
 const PAPER_LINE = '#b9ae9f'
 
-/** The metal printer slot with its dark mouth. Metal follows the theme. */
+/** The metal printer slot with its dark mouth. Light metal (app is light only). */
 export function Slot() {
-  const dark = useUniwind().theme === 'dark'
-  const stops = dark ? ['#8d9097', '#4b4d53', '#36383d', '#64676e'] : ['#f2f2f4', '#b9bbc1', '#9a9ca3', '#d6d7db']
+  const stops = ['#f2f2f4', '#b9bbc1', '#9a9ca3', '#d6d7db']
   return (
     <View style={{ height: 30, zIndex: 2, elevation: 6, borderRadius: 999, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 9, shadowOffset: { width: 0, height: 8 } }}>
       <Svg width="100%" height={30}>
