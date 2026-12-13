@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Animated, BackHandler, Easing, PanResponder, type LayoutChangeEvent } from 'react-native'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Animated, BackHandler, Easing, LayoutAnimation, PanResponder, View, type LayoutChangeEvent } from 'react-native'
 
 export type Seg = 'activity' | 'people'
 
@@ -14,7 +14,17 @@ const FULL = 0.95 // open sheet = 95% of Home's height
  */
 export function useExpand() {
   const [p] = useState(() => new Animated.Value(0))
-  const [open, setOpen] = useState(false)
+  const [open, setOpenNow] = useState(false)
+  // Contents stay mounted open or closed; the flip animates their layout (people grid ↔ list) over the sheet's travel.
+  // ponytail: side effect in the updater (only on a real flip); a repeat configureNext in StrictMode is harmless.
+  const setOpen = useCallback(
+    (v: boolean) =>
+      setOpenNow((o) => {
+        if (o !== v) LayoutAnimation.configureNext(LayoutAnimation.create(380, 'easeInEaseOut', 'opacity'))
+        return v
+      }),
+    [],
+  )
   const [box, setBox] = useState(0)
   const [slot, setSlot] = useState(0)
   const full = Math.max(slot, box * FULL)
@@ -26,7 +36,7 @@ export function useExpand() {
         ({ finished }) => finished && !v && setOpen(false),
       )
     },
-    [p],
+    [p, setOpen],
   )
 
   const pan = useMemo(() => {
@@ -46,7 +56,7 @@ export function useExpand() {
       onPanResponderRelease: (_, g) => settle(g.dy),
       onPanResponderTerminate: () => settle(0),
     })
-  }, [p, full, slot, to])
+  }, [p, full, slot, to, setOpen])
 
   useEffect(() => {
     if (!open) return
@@ -66,4 +76,22 @@ export function useExpand() {
     gap: box - full,
     p,
   }
+}
+
+/**
+ * Drawer-only block (Moments, filters, search…): its height follows the sheet's progress `p` (0 → hidden, 1 → full),
+ * so the list below slides down to make room instead of being swapped out. No `p` (stand-alone screens) = always shown.
+ */
+export function Reveal({ p, children }: { p?: Animated.Value; children: ReactNode }) {
+  const [h, setH] = useState(0)
+  if (!p) return <>{children}</>
+  const t = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' })
+  return (
+    <Animated.View style={{ overflow: 'hidden', height: Animated.multiply(t, h), opacity: t }}>
+      {/* absolute: measures its natural height even while the clip box is 0 tall */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
+        {children}
+      </View>
+    </Animated.View>
+  )
 }

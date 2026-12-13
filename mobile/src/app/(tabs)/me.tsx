@@ -12,7 +12,7 @@ import { FX, getCurrency } from '../../lib/chain/money'
 import { useRates } from '../../lib/rates'
 import { setPrivate, usePrivate } from '../../lib/ui/privacy'
 
-// Me (web app/(tabs)/me): Kinko + @name, My QR, privacy, currency with live rates, more, remove from phone.
+// Me (web app/(tabs)/me): Kinko + @name, My QR, privacy, currency with live rates, remove from phone.
 const CURRENCIES: [string, string][] = [
   ['USD', 'US dollar'], ['INR', 'Indian rupee'], ['PHP', 'Philippine peso'], ['MXN', 'Mexican peso'],
   ['NGN', 'Nigerian naira'], ['AED', 'UAE dirham'], ['GBP', 'British pound'], ['EUR', 'Euro'],
@@ -84,15 +84,6 @@ export default function Me() {
           trail={c === currency ? <Ico name="check" size={22} className="text-brand" /> : null}
         />
       ))}
-
-      <Band>More</Band>
-      <Row href="/money" icon={<IconTile name="money" size={44} />} title="Your money" sub="Everything in one place" trail={<Chev />} />
-      <Row href="/requests" icon={<IconTile name="request" size={44} />} title="Requests" sub="Money asked for and owed" trail={<Chev />} />
-      <Row href="/rates" icon={<IconTile name="bell" size={44} />} title="Rate alerts" sub="Know when the rate is good" trail={<Chev />} />
-      <Row href="/test-money" icon={<IconTile name="gift" size={44} />} title="Get test money" sub="Free practice money to try Kin" trail={<Chev />} />
-      {/* Explore goes under them in history, so their back button lands on Explore. */}
-      <Row onPress={() => (router.push('/explore'), router.push('/practice'))} icon={<IconTile name="sparkle" size={44} />} title="Practice trading" sub="Live prices, pretend money" trail={<Chev />} />
-      <Row onPress={() => (router.push('/explore'), router.push('/trade'))} icon={<IconTile name="dollar" size={44} />} title="Trade" sub="Solana tokens, real money" trail={<Chev />} />
 
       <View className="gap-2 px-5 pt-4">
         {confirmOut ? (

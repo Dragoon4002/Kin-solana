@@ -1,9 +1,10 @@
 import { router, type Href } from 'expo-router'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { type Animated, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { PersonPicker, type Person } from './PersonPicker'
-import { Avatar, Band, Button, Card, ErrorText, Field, IconTile, Row, Sheet } from '../ui'
+import { Reveal } from '../home/HomeDrawer'
+import { Avatar, Band, Button, Card, ErrorText, Field, Ico, IconTile, Row } from '../ui'
 import { unlock, useAccount } from '../../lib/chain/account'
 import { humanError } from '../../lib/chain/errors'
 import { formatMoney } from '../../lib/chain/money'
@@ -11,12 +12,14 @@ import { useRates } from '../../lib/rates'
 import { addContact, cachedContacts, listContacts, loadNameTrie, type Phonebook } from '../../lib/social/contacts'
 import type { Trie } from '../../lib/social/trie'
 
-// Web app/src/app/(tabs)/contacts (body): your people, recents, people you may know. Tap → Send / Request.
-// Skipped vs web: per-row chat link (Message lives in the person sheet).
-type Picked = { name: string; title: string }
+// Web app/src/app/(tabs)/contacts (body): your people, recents, people you may know. Tap a row → their chat (Send/Request live there).
 
-/** Your people: search, add, recents, suggestions, and the Send/Request/Message sheet. Used by /contacts and Home's drawer. */
-export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) => void }) {
+/**
+ * Your people: search, add, recents, suggestions. Used by /contacts and Home's drawer.
+ * Drawer: `compact` (closed) = avatar grid of your people + recents; `reveal` = sheet progress, grows Messages/search in.
+ */
+export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) => void; compact?: boolean; reveal?: Animated.Value }) {
+  const compact = !!props.compact
   // /contacts drives "+ Add" from its header; Home's drawer has no header slot, so the book keeps its own and shows the button inline.
   const [ownAdding, setOwnAdding] = useState(false)
   const inline = !props.setAdding
@@ -29,7 +32,6 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-  const [open, setOpen] = useState<Picked | null>(null)
   const [q, setQ] = useState('')
   const [trie, setTrie] = useState<Trie | null>(null)
   const brand = String(useCSSVariable('--color-brand'))
@@ -75,12 +77,6 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
     setBusy(false)
   }
 
-  function go(path: string) {
-    const name = open?.name
-    setOpen(null)
-    if (name) router.push(`${path}?to=${encodeURIComponent(name)}` as Href)
-  }
-
   const known = new Set(book?.contacts.map((c) => c.address))
   const savedNames = new Set(book?.contacts.map((c) => c.name))
   const recents = book?.recents.filter((r) => r.name && !known.has(r.address)) ?? []
@@ -105,14 +101,18 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
         contentContainerClassName="gap-4 pb-8"
         keyboardShouldPersistTaps="handled"
         refreshControl={
+          compact ? undefined : (
           <RefreshControl
             refreshing={refreshing}
             tintColor={brand}
             colors={[brand]}
             onRefresh={() => (setRefreshing(true), load().finally(() => setRefreshing(false)))}
           />
+          )
         }
       >
+        <Reveal p={props.reveal}>
+        <View className="gap-4">
         {canRead ? (
           <View className="flex-row items-center gap-2 px-5">
             <View className="flex-1">
@@ -137,6 +137,8 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
             ) : null}
           </View>
         ) : null}
+        </View>
+        </Reveal>
 
         {term ? (
           <Section title="Search">
@@ -148,12 +150,11 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
                   name={c.name}
                   title={title}
                   sub={c.label ? `@${c.name}` : undefined}
-                  onPress={() => setOpen({ name: c.name, title })}
                 />
               )
             })}
             {others.map((n) => (
-              <PersonRow key={n} name={n} title={`@${n}`} onPress={() => setOpen({ name: n, title: `@${n}` })} />
+              <PersonRow key={n} name={n} title={`@${n}`} />
             ))}
             {!mine.length && !others.length ? (
               <Text className="px-5 py-3 font-sans text-sm text-muted">
@@ -218,24 +219,24 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
           </View>
         ) : null}
 
-        {!term && book?.contacts.length ? (
-          <Section title="Your people">
-            {book.contacts.map((c) => {
-              const title = c.label || `@${c.name}`
-              return (
-                <PersonRow
-                  key={c.address}
-                  name={c.name}
-                  title={title}
-                  sub={c.label && c.name ? `@${c.name}` : undefined}
-                  onPress={c.name ? () => setOpen({ name: c.name, title }) : undefined}
-                />
-              )
-            })}
-          </Section>
+        {/* Same View per person open or closed, so the drawer's layout flip moves each one from grid cell to row. */}
+        {!term && (book?.contacts.length || (compact && recents.length)) ? (
+          <View>
+            {compact ? null : <Band>Your people</Band>}
+            <View className={compact ? 'flex-row flex-wrap px-3 py-1' : 'py-1'}>
+              {[
+                ...(book?.contacts ?? []).map((c) => ({ address: c.address, name: c.name, title: c.label || `@${c.name}`, sub: c.label && c.name ? `@${c.name}` : undefined })),
+                ...(compact ? recents.map((r) => ({ address: r.address, name: r.name, title: `@${r.name}`, sub: undefined })) : []),
+              ].map((c) => (
+                <View key={c.address} className={compact ? 'w-1/4' : 'w-full'}>
+                  {compact ? <Bubble name={c.name} title={c.title} /> : <PersonRow name={c.name} title={c.title} sub={c.sub} />}
+                </View>
+              ))}
+            </View>
+          </View>
         ) : null}
 
-        {!term && recents.length > 0 ? (
+        {!term && !compact && recents.length > 0 ? (
           <Section title="Recent">
             {recents.map((r) => (
               <PersonRow
@@ -243,13 +244,12 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
                 name={r.name}
                 title={`@${r.name}`}
                 sub={`You've sent ${formatMoney(BigInt(r.total))}`}
-                onPress={() => setOpen({ name: r.name, title: `@${r.name}` })}
               />
             ))}
           </Section>
         ) : null}
 
-        {!term && book?.suggested.length ? (
+        {!term && !compact && book?.suggested.length ? (
           <Section title="People you may know">
             {book.suggested.map((s) => (
               <PersonRow
@@ -257,7 +257,6 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
                 name={s.name}
                 title={`@${s.name}`}
                 sub={`${s.mutual} ${s.mutual === 1 ? 'friend' : 'friends'} in common`}
-                onPress={() => setOpen({ name: s.name, title: `@${s.name}` })}
                 action={
                   <Pressable
                     onPress={() => save(s, '')}
@@ -274,54 +273,58 @@ export function PeopleBook(props: { adding?: boolean; setAdding?: (v: boolean) =
         ) : null}
       </ScrollView>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)}>
-        {open ? (
-          <View className="items-center gap-1 pb-3">
-            <Avatar name={open.name} size={72} />
-            <Text className="mt-2 font-sans-bold text-xl text-ink">{open.title}</Text>
-            {open.title !== `@${open.name}` ? <Text className="font-sans text-sm text-muted">@{open.name}</Text> : null}
-          </View>
-        ) : null}
-        <Button onPress={() => go('/send')}>Send</Button>
-        <Button kind="soft" onPress={() => go('/request')}>
-          Request
-        </Button>
-        <Button
-          kind="ghost"
-          onPress={() => {
-            const n = open?.name
-            setOpen(null)
-            if (n) router.push(`/messages/${n}` as Href)
-          }}
-        >
-          Message
-        </Button>
-      </Sheet>
     </>
   )
 }
 
-/** Tappable full-bleed person row with an optional trailing action (web social/bits PersonRow). */
+/** Full-bleed person row → their chat, optional trailing action, then a message button (web social/bits PersonRow). */
 function PersonRow({
   name,
   title,
   sub,
-  onPress,
   action,
 }: {
   name: string
   title: string
   sub?: string
-  onPress?: () => void
   action?: ReactNode
 }) {
+  const chat = name ? () => router.push(`/messages/${name}` as Href) : undefined
   return (
-    <View className="flex-row items-center pr-5">
+    <View className="flex-row items-center gap-2 pr-5">
       <View className="min-w-0 flex-1">
-        <Row icon={<Avatar name={name} />} title={title} sub={sub} onPress={onPress} />
+        <Row icon={<Avatar name={name} />} title={title} sub={sub} onPress={chat} />
       </View>
       {action}
+      {chat ? (
+        <Pressable
+          onPress={chat}
+          accessibilityRole="button"
+          accessibilityLabel={`Message @${name}`}
+          className="size-11 items-center justify-center rounded-full bg-brand-soft active:scale-95"
+        >
+          <Ico name="chat" size={20} className="text-brand" />
+        </Pressable>
+      ) : null}
     </View>
+  )
+}
+
+/** Closed drawer: round avatar + relation (or @name) underneath, iOS-contact style. Tap → their chat. */
+function Bubble({ name, title }: { name: string; title: string }) {
+  return (
+    <Pressable
+      disabled={!name}
+      onPress={() => router.push(`/messages/${name}` as Href)}
+      accessibilityRole="button"
+      accessibilityLabel={`Chat with ${title}`}
+      className="items-center gap-1.5 py-2 active:scale-95"
+    >
+      <Avatar name={name} size={56} />
+      <Text numberOfLines={1} className="w-full px-1 text-center font-sans text-xs text-ink">
+        {title}
+      </Text>
+    </Pressable>
   )
 }
 

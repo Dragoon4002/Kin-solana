@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native'
+import { ActivityIndicator, type Animated, Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { Moment } from './Moment'
+import { Reveal } from '../home/HomeDrawer'
 import { ActivityRow } from '../core/ActivityRow'
 import { Band, Chip, ErrorText, IconTile, Row, Tabs } from '../ui'
 import { useAccount } from '../../lib/chain/account'
@@ -50,8 +51,11 @@ function byDay(items: Item[]) {
 
 const Skeleton = ({ className }: { className: string }) => <View className={`rounded-full bg-surface-2 ${className}`} />
 
-/** The full Activity list (Moments, pending links, filters, day sections). Used by /activity and Home's drawer. */
-export function ActivityFeed() {
+/**
+ * The full Activity list (Moments, pending links, filters, day sections). Used by /activity and Home's drawer.
+ * Drawer: `reveal` = sheet progress (header grows in above the history), `live` = open (poll only then).
+ */
+export function ActivityFeed({ reveal, live = true }: { reveal?: Animated.Value; live?: boolean }) {
   const me = useAccount().profile?.address
   const brand = String(useCSSVariable('--color-brand'))
   const hide = usePrivate()
@@ -63,11 +67,11 @@ export function ActivityFeed() {
     queryKey: ['activity', me],
     queryFn: () => loadActivity(me!),
     enabled: !!me,
-    refetchInterval: 15_000,
+    refetchInterval: live ? 15_000 : false,
     // This session's last list right away (unlabelled → "…" until names load).
     placeholderData: () => (me ? cachedPayments(me)?.map((r) => ({ ...r, who: '…', when: ago(r.time) })) : undefined),
   })
-  const links = useQuery({ queryKey: ['pendingLinks', me], queryFn: () => pendingLinks(me!), enabled: !!me, refetchInterval: 15_000 })
+  const links = useQuery({ queryKey: ['pendingLinks', me], queryFn: () => pendingLinks(me!), enabled: !!me && live, refetchInterval: 15_000 })
   const items = q.data
 
   async function takeBack(id: Address) {
@@ -91,6 +95,7 @@ export function ActivityFeed() {
   const pending = links.data ?? []
 
   const header = (
+    <Reveal p={reveal}>
     <View className="gap-4 pb-2">
       {saved > 0n && !hide ? (
         <View className="items-start gap-1 px-5">
@@ -142,6 +147,7 @@ export function ActivityFeed() {
         <Tabs value={filter} options={FILTERS} onChange={setFilter} />
       </View>
     </View>
+    </Reveal>
   )
 
   return (
@@ -151,7 +157,7 @@ export function ActivityFeed() {
       sections={byDay(shown)}
       keyExtractor={(i) => i.hash}
       stickySectionHeadersEnabled={false}
-      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => (void q.refetch(), void links.refetch())} colors={[brand]} tintColor={brand} />}
+      refreshControl={!live ? undefined : <RefreshControl refreshing={q.isRefetching} onRefresh={() => (void q.refetch(), void links.refetch())} colors={[brand]} tintColor={brand} />}
       ListHeaderComponent={header}
       renderSectionHeader={({ section }) => (
         <Text className="px-5 pb-1 pt-4 font-sans-semibold text-xs uppercase tracking-wider text-muted">{section.title}</Text>

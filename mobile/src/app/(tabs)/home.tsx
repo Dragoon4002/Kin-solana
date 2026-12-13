@@ -5,16 +5,14 @@ import { useState } from 'react'
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ActivityFeed } from '../../components/activity/ActivityFeed'
-import { ActivityRow } from '../../components/core/ActivityRow'
 import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
 import { PeopleBook } from '../../components/people/PeopleBook'
-import { Amount, Avatar, Ico, OnSheet, Row, type IconName } from '../../components/ui'
+import { Amount, Ico, OnSheet, type IconName } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
-import { getBalance, label, payments } from '../../lib/chain/activity'
+import { getBalance } from '../../lib/chain/activity'
 import { formatMoney, getCurrency } from '../../lib/chain/money'
 import { useRates } from '../../lib/rates'
-import { listContacts } from '../../lib/social/contacts'
 import { listInbox } from '../../lib/social/inbox'
 import { useCurrencySymbol } from '../../lib/ui/useCurrencySymbol'
 
@@ -28,7 +26,7 @@ const SHORTCUTS: [string, string, Href, IconName][] = [
 const ACTIONS: [string, Href, IconName][] = [
   ['Send', '/send', 'send'],
   ['Receive', '/receive', 'request'],
-  ['Scan', '/scan', 'scan'],
+  ['Swap', '/swap', 'circle'],
 ]
 
 // web .sheet box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.5)
@@ -39,10 +37,6 @@ const SHADOW = {
   shadowRadius: 12,
   shadowOffset: { width: 0, height: -8 },
 }
-
-const Muted = ({ children }: { children: string }) => (
-  <Text className="px-5 py-8 text-center font-sans text-sm text-muted">{children}</Text>
-)
 
 export default function Home() {
   const { profile, canRead } = useAccount()
@@ -61,30 +55,8 @@ export default function Home() {
     enabled: !!me,
     refetchInterval: 6000,
   })
-  const recent = useQuery({
-    queryKey: ['homeRecent', me],
-    queryFn: () => payments(me!).then((p) => label(p.slice(0, 5), me)),
-    enabled: !!me,
-  })
-  // People load only when the segment is opened (needs a read session, never asks the wallet to sign).
   const inbox = useQuery({ queryKey: ['inbox', me], queryFn: listInbox, enabled: canRead, refetchInterval: 30_000 })
   const unread = inbox.data?.unread ?? 0
-  const book = useQuery({ queryKey: ['contacts', me], queryFn: listContacts, enabled: seg === 'people' && canRead })
-
-  const known = new Set(book.data?.contacts.map((p) => p.address))
-  const people = [
-    ...(book.data?.contacts ?? [])
-      .filter((p) => p.name)
-      .map((p) => ({
-        address: p.address,
-        name: p.name!,
-        label: p.label || `@${p.name}`,
-        sub: p.label ? `@${p.name}` : undefined,
-      })),
-    ...(book.data?.recents ?? [])
-      .filter((r) => r.name && !known.has(r.address))
-      .map((r) => ({ address: r.address, name: r.name!, label: `@${r.name}`, sub: undefined })),
-  ]
 
   return (
     // LOCKED (docs/UI-LOCKS.md #1): card and slot are equal flex: 1 + minHeight: 0 items; only the sheet's height animates.
@@ -277,55 +249,24 @@ export default function Home() {
                     </Pressable>
                   ))}
                 </View>
-                <Pressable
-                  onPress={() => x.to(x.open ? 0 : 1)}
-                  accessibilityRole="button"
-                  className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
-                >
-                  <Text className="font-sans-semibold text-sm text-ink">
-                    {x.open ? 'Close' : seg === 'activity' ? 'View all' : 'Manage'}
-                  </Text>
-                  <View style={{ transform: [{ rotate: x.open ? '90deg' : '-90deg' }] }}>
-                    <Ico name="chevron" size={14} />
-                  </View>
-                </Pressable>
+                {x.open || seg === 'activity' ? (
+                  <Pressable
+                    onPress={() => x.to(x.open ? 0 : 1)}
+                    accessibilityRole="button"
+                    className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
+                  >
+                    <Text className="font-sans-semibold text-sm text-ink">{x.open ? 'Close' : 'View all'}</Text>
+                    <View style={{ transform: [{ rotate: x.open ? '90deg' : '-90deg' }] }}>
+                      <Ico name="chevron" size={14} />
+                    </View>
+                  </Pressable>
+                ) : null}
               </View>
             </View>
-            {x.open ? (
-              <View className="mt-2 flex-1" style={{ paddingBottom: insets.bottom }}>
-                {seg === 'activity' ? <ActivityFeed /> : <PeopleBook />}
-              </View>
-            ) : (
-              <ScrollView className="mt-2 flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
-                {seg === 'activity' ? (
-                  recent.data?.length ? (
-                    recent.data.map((i) => <ActivityRow key={`${i.hash}${i.logIndex}`} item={i} />)
-                  ) : (
-                    <Muted>{me && recent.isPending ? 'Loading…' : 'No payments yet'}</Muted>
-                  )
-                ) : !canRead ? (
-                  <Muted>Unlock Kin to see your people.</Muted>
-                ) : !book.data ? (
-                  <View className="gap-3 px-5 py-3">
-                    {[0, 1, 2].map((k) => (
-                      <View key={k} className="h-12 rounded-2xl bg-surface-2" />
-                    ))}
-                  </View>
-                ) : people.length ? (
-                  people.map((p) => (
-                    <Row
-                      key={p.address}
-                      icon={<Avatar name={p.name} size={44} />}
-                      title={p.label}
-                      sub={p.sub}
-                      href={`/send?to=${encodeURIComponent(p.name)}`}
-                    />
-                  ))
-                ) : (
-                  <Muted>No one here yet. Add people in Manage.</Muted>
-                )}
-              </ScrollView>
-            )}
+            {/* Always mounted: opening grows the drawer-only parts (Moments/filters, Messages/search) in, never swaps the list. */}
+            <View className="mt-2 flex-1" style={{ paddingBottom: insets.bottom }}>
+              {seg === 'activity' ? <ActivityFeed reveal={x.p} live={x.open} /> : <PeopleBook reveal={x.p} compact={!x.open} />}
+            </View>
           </OnSheet>
         </Animated.View>
       </View>

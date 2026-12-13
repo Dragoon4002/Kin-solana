@@ -1,39 +1,27 @@
-import { useQuery } from '@tanstack/react-query'
 import { router, type Href } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 import { IconTile, Screen, type IconName } from '../../components/ui'
-import { useAccount } from '../../lib/chain/account'
-import { listRequests } from '../../lib/social/contacts'
 
 type Tile = { title: string; sub: string; icon: IconName }
 // Web Explore tiles, only those with a mobile screen. Web-only (bills, split, invoices, KinScore, invite) are
-// left out until mobile has them. Rate alerts and Your money are mobile-only; trading lives on Home's Trade card (/trading).
+// left out until mobile has them. Requests → Messages, Messages → People, Rate alerts → Notifications, Your money → balance (/tokens); trading → Home's Trade card.
 const TILES: Record<string, Tile> = {
-  '/requests': { title: 'Requests', sub: "See what's waiting", icon: 'request' },
   '/jars': { title: 'Savings jars', sub: 'Save for a goal', icon: 'jars' },
   '/allowance': { title: 'Live allowance', sub: 'Grows every second', icon: 'allowance' },
-  '/rates': { title: 'Rate alerts', sub: 'Know when your money goes further', icon: 'bell' },
   '/circle': { title: 'Circles', sub: 'Save together, take turns', icon: 'circle' },
-  '/money': { title: 'Your money', sub: 'Everything in one place', icon: 'money' },
   '/pot': { title: 'Family pot', sub: 'Everyone chips in', icon: 'pot' },
   '/autopay': { title: 'Autopay', sub: 'Pay every month, hands-free', icon: 'schedule' },
   '/gift': { title: 'Gifts', sub: 'Wrap money with a note', icon: 'gift' },
   '/chores': { title: 'Chores', sub: 'Earned when it is done', icon: 'chores' },
-  '/messages': { title: 'Messages', sub: 'Chat with your people', icon: 'chat' },
   '/trips': { title: 'Trips', sub: 'Who paid what, settle up', icon: 'trip' },
   '/birthdays': { title: 'Birthdays', sub: 'Remind me, gift together', icon: 'gift' },
   '/packet': { title: 'Red packets', sub: 'Festival money for the group', icon: 'gift' },
 }
 
 // Each row: one href = wide card, two = half cards side by side.
-const SECTIONS: string[][][] = [[['/requests', '/messages']], [['/jars', '/allowance'], ['/rates']], [['/money']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']]]
+const SECTIONS: string[][][] = [[['/jars', '/allowance']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']]]
 
 export default function Explore() {
-  const { profile, canRead } = useAccount()
-  // Only with a read session: the count must never prompt the wallet on its own.
-  const q = useQuery({ queryKey: ['requests', profile?.address], queryFn: listRequests, enabled: canRead })
-  const waiting = q.data?.incoming.filter((r) => r.status === 'open').length ?? 0
-
   function card(href: string, wide: boolean) {
     const t = TILES[href]
     return (
@@ -48,11 +36,6 @@ export default function Explore() {
           <Text className="font-sans-semibold text-base text-ink">{t.title}</Text>
           <Text className="font-sans text-xs text-muted">{t.sub}</Text>
         </View>
-        {href === '/requests' && waiting > 0 ? (
-          <View accessibilityLabel={`${waiting} waiting for you`} className="h-8 min-w-8 items-center justify-center rounded-full bg-brand px-2">
-            <Text className="font-sans-bold text-sm text-brand-ink">{waiting}</Text>
-          </View>
-        ) : null}
       </Pressable>
     )
   }

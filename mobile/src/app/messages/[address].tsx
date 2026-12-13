@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { router, useIsFocused, useLocalSearchParams, type Href } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native'
-import { Avatar, Button, Card, Chip, ErrorText, Ico, Screen } from '../../components/ui'
+import { Avatar, Button, Card, Chip, ErrorText, Ico, Screen, Sheet } from '../../components/ui'
 import { unlock, useAccount } from '../../lib/chain/account'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
@@ -29,6 +29,7 @@ export default function Chat() {
   const [drafts, setDrafts] = useState<Shown[]>([])
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
+  const [money, setMoney] = useState(false) // Send/Request sheet
   const list = useRef<ScrollViewInstance>(null)
 
   // Account → read their @name; @name → look up their account.
@@ -114,6 +115,11 @@ export default function Chat() {
   }
 
   const ready = canRead && !!addr
+  // /request resolves @names only, so both wait for the @name (same as the header's Send money).
+  const goMoney = (path: string) => {
+    setMoney(false)
+    if (found?.name) router.push(`${path}?to=${encodeURIComponent(found.name)}` as Href)
+  }
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Screen
@@ -141,6 +147,15 @@ export default function Chat() {
                 accessibilityLabel="Message"
                 className="max-h-32 min-h-12 flex-1 rounded-3xl border border-line bg-surface px-4 py-3 font-sans text-base text-ink"
               />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Send or request money"
+                disabled={!found?.name}
+                onPress={() => setMoney(true)}
+                className={`size-12 items-center justify-center rounded-full bg-brand-soft ${found?.name ? 'active:scale-95' : 'opacity-40'}`}
+              >
+                <Ico name="dollar" size={22} className="text-brand" />
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Send"
@@ -172,6 +187,10 @@ export default function Chat() {
           {msgs?.map(bubble)}
         </ScrollView>
       </Screen>
+      <Sheet open={money} onClose={() => setMoney(false)} title={name}>
+        <Button title="Send" onPress={() => goMoney('/send')} />
+        <Button kind="soft" title="Request" onPress={() => goMoney('/request')} />
+      </Sheet>
     </KeyboardAvoidingView>
   )
 }

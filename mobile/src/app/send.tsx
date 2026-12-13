@@ -170,7 +170,20 @@ export default function Send() {
 
       {mode === 'person' ? (
         picking || !person ? (
-          picking ? <PersonPicker onPick={setPerson} /> : <Text className="font-sans text-sm text-muted">{toAddr ? 'Finding them…' : `Finding @${to}…`}</Text>
+          picking ? (
+            <View>
+              <PersonPicker onPick={setPerson} />
+              {/* scan → /send?to=… (scan.tsx replaces itself), so replace here too: one Pay screen in history */}
+              <Pressable
+                onPress={() => router.replace('/scan')}
+                accessibilityRole="button"
+                accessibilityLabel="Scan a code to pay"
+                className="absolute right-0 top-0 size-9 items-center justify-center rounded-full bg-surface-2 active:scale-95"
+              >
+                <Ico name="scan" size={18} className="text-ink" />
+              </Pressable>
+            </View>
+          ) : <Text className="font-sans text-sm text-muted">{toAddr ? 'Finding them…' : `Finding @${to}…`}</Text>
         ) : (
           <PersonCard person={person} who={who} onChange={() => (setPerson(null), setPicking(true))} />
         )

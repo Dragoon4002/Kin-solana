@@ -4,10 +4,11 @@ import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { PersonPicker } from '../../components/people/PersonPicker'
-import { Avatar, Button, Card, Chip, ErrorText, IconTile, Screen } from '../../components/ui'
+import { Avatar, Button, Card, Chip, ErrorText, IconTile, Row, Screen } from '../../components/ui'
 import { unlock, useAccount } from '../../lib/chain/account'
 import { ago } from '../../lib/chain/activity'
 import { humanError } from '../../lib/chain/errors'
+import { listRequests } from '../../lib/social/contacts'
 import { listThreads, preview } from '../../lib/social/messages'
 import { useRates } from '../../lib/rates'
 
@@ -20,6 +21,9 @@ export default function Messages() {
   const focused = useIsFocused()
   const { profile, canRead } = useAccount()
   const q = useQuery({ queryKey: ['threads', profile?.address], queryFn: listThreads, enabled: canRead, refetchInterval: focused ? 10_000 : false })
+  // Only with a read session: the count must never prompt the wallet on its own.
+  const reqs = useQuery({ queryKey: ['requests', profile?.address], queryFn: listRequests, enabled: canRead })
+  const waiting = reqs.data?.incoming.filter((r) => r.status === 'open').length ?? 0
   const [picking, setPicking] = useState(false)
   const [err, setErr] = useState('')
   const threads = q.data ?? []
@@ -47,6 +51,19 @@ export default function Messages() {
             <PersonPicker label="Message who?" onPick={(p) => p && (setPicking(false), router.push(`/messages/${p.address}` as Href))} />
           </View>
         ) : null}
+        <Row
+          icon={<IconTile name="request" size={44} />}
+          title="Requests"
+          sub="Pay or chase what's owed"
+          href="/requests"
+          trail={
+            waiting > 0 ? (
+              <View accessibilityLabel={`${waiting} waiting for you`} className="h-7 min-w-7 items-center justify-center rounded-full bg-brand px-2">
+                <Text className="font-sans-bold text-sm text-brand-ink">{waiting}</Text>
+              </View>
+            ) : undefined
+          }
+        />
         <View className="px-5"><ErrorText>{err || (q.error ? humanError(q.error) : '')}</ErrorText></View>
 
         {!canRead ? (

@@ -72,7 +72,7 @@ export default function Requests() {
     <Screen
       scroll={false}
       title="Requests"
-      back="/home"
+      back="/messages"
       action={
         <Pressable accessibilityRole="link" onPress={() => router.push('/request')} className="h-11 justify-center rounded-full bg-brand-soft px-4 active:scale-95">
           <Text className="font-sans-semibold text-sm text-brand">+ Ask</Text>

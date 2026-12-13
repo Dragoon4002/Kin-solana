@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
-import { Button, Card, ErrorText, IconTile, Screen } from '../components/ui'
+import { Button, Card, ErrorText, IconTile, Row, Screen } from '../components/ui'
 import { unlock, useAccount } from '../lib/chain/account'
 import { ago } from '../lib/chain/activity'
 import { humanError } from '../lib/chain/errors'
@@ -55,6 +55,9 @@ export default function Inbox() {
         contentContainerClassName="grow pb-8"
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} colors={[brand]} tintColor={brand} />}
       >
+        <View className="-mx-5">
+          <Row icon={<IconTile name="bell" size={44} />} title="Set alerts" sub="When a token hits your price" href="/rates" />
+        </View>
         <ErrorText>{err || (q.error ? humanError(q.error) : '')}</ErrorText>
 
         {!canRead ? (
