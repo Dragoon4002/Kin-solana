@@ -1,37 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
-import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
-import { router } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCSSVariable } from 'uniwind'
-import { Button, Chip, ErrorText, goBack, Ico, Sheet, type IconName } from '../components/ui'
+import { GLASS_SHADOW, GlassRing } from '../components/core/Glass'
+import { Button, Chip, ErrorText, goBack, Ico, Sheet } from '../components/ui'
 import { unlock, useAccount } from '../lib/chain/account'
-import { shortAddr } from '../lib/chain/names'
 import { walletTokens } from '../lib/chain/tokens'
 import { price, quote, SOL_MINT, swap, swapError, toBase, TOKENS, usd, type Quote, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
 import { useRates } from '../lib/rates'
 
 // Swap: any listed Solana token → any other, routed by Jupiter, signed in the wallet app (mainnet, real money).
-// Prices/images from CoinGecko (/coins/markets, same query as Practice). Layout: wallet/slippage tiles, light "Pay with"
-// card, green "Receive" card, flip button overlapping both, white Swap pill pinned at the bottom.
+// Prices/images from CoinGecko (/coins/markets, same query as Practice). Layout: dark glass "Pay with" and
+// "Receive" cards, flip button overlapping both, white Swap pill pinned at the bottom.
 
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: n < 1 ? 6 : 4 })
-
-function RoundBtn({ icon, label, onPress, className = 'bg-surface-2' }: { icon: IconName; label: string; onPress: () => void; className?: string }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} className={`size-11 items-center justify-center rounded-full active:opacity-70 ${className}`}>
-      <Ico name={icon} size={18} />
-    </Pressable>
-  )
-}
 
 export default function Swap() {
   useRates()
   const insets = useSafeAreaInsets()
-  const sheetMuted = useCSSVariable('--color-sheet-muted')
+  const muted = useCSSVariable('--color-muted')
   const me = useAccount().profile?.address
   const markets = useMarkets(TOKENS.map((t) => t.cg))
   // Same key as Tokens screen → shared cache.
@@ -44,7 +34,6 @@ export default function Swap() {
   const [err, setErr] = useState<string | null>(null)
   const [sig, setSig] = useState<string | null>(null)
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
-  const [copied, setCopied] = useState(false)
 
   const coin = (t: Token) => markets.data?.find((c) => c.id === t.cg)
   const units = toBase(amount, from.decimals)
@@ -53,7 +42,6 @@ export default function Swap() {
   const balance = wallet.data?.mainnet?.find((h) => h.mint === (from.mint === SOL_MINT ? 'SOL' : from.mint))?.amount
   const fromPrice = coin(from)?.current_price
   const toPrice = coin(to)?.current_price
-  const impact = q ? Number(q.priceImpactPct) * 100 : null
 
   async function getQuote() {
     clear()
@@ -85,13 +73,6 @@ export default function Swap() {
     }
   }
 
-  async function copy() {
-    if (!me) return
-    await Clipboard.setStringAsync(me)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
 
   function max() {
     if (balance == null) return
@@ -124,71 +105,39 @@ export default function Swap() {
             <Ico name="chevron" size={22} className="text-brand-ink" />
           </View>
         </Pressable>
-        <View className="flex-row gap-2">
-          <RoundBtn icon="activity" label="Activity" onPress={() => router.push('/activity')} className="border border-line bg-surface" />
-          <RoundBtn icon="explore" label="Trading" onPress={() => router.push('/trading')} className="bg-surface-2" />
-        </View>
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="gap-2 px-5 pb-6" keyboardShouldPersistTaps="handled">
-        {/* Wallet + slippage tiles */}
-        <View className="flex-row gap-2">
-          <View className="flex-1 justify-between gap-4 rounded-[28px] bg-surface p-4">
-            {me ? (
-              <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="Copy wallet address" className="min-h-11 flex-row items-center gap-2 active:opacity-70">
-                <Text numberOfLines={1} className="shrink font-mono text-base text-ink">{copied ? 'Copied' : shortAddr(me)}</Text>
-                <Ico name={copied ? 'check' : 'copy'} size={16} className="text-muted" />
-              </Pressable>
-            ) : (
-              <Pressable onPress={() => unlock().catch(() => {})} accessibilityRole="button" className="min-h-11 justify-center active:opacity-70">
-                <Text className="font-sans-semibold text-base text-ink">Connect wallet</Text>
-              </Pressable>
-            )}
-            <View className="flex-row gap-2">
-              <RoundBtn icon="money" label="Wallet tokens" onPress={() => router.push('/tokens')} />
-              <RoundBtn icon="add" label="Add money" onPress={() => router.push('/receive')} className="border border-dashed border-muted" />
-            </View>
-          </View>
-          <View className="flex-1 justify-between gap-4 rounded-[28px] bg-surface p-4">
-            <Text className="font-sans text-sm text-ink">Slippage</Text>
-            <View className="gap-2">
-              <Chip tone={impact == null ? 'muted' : impact > 1 ? 'warn' : 'good'} icon="spends">
-                {impact == null ? 'Impact —' : `Impact ${impact.toFixed(2)}%`}
-              </Chip>
-              <Text className="font-display text-2xl text-ink">{`${(q?.slippageBps ?? 100) / 100}% max`}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Pay with (light) */}
-        <View className="gap-3 rounded-[28px] bg-sheet p-4">
+        {/* Pay with: dark glass card */}
+        <View className="gap-3 rounded-[28px] bg-surface p-4" style={GLASS_SHADOW}>
+          <GlassRing radius={28} glass />
           <View className="flex-row items-center justify-between">
-            <Text className="font-sans text-sm text-sheet-ink">Pay with</Text>
-            <View className="flex-row items-center gap-1 rounded-full bg-sheet-card px-2.5 py-1">
-              <Ico name="circle" size={12} className="text-sheet-ink" />
-              <Text className="font-sans-semibold text-xs text-sheet-ink">Solana</Text>
+            <Text className="font-sans text-sm text-ink">Pay with</Text>
+            <View className="flex-row items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1">
+              <Ico name="circle" size={12} className="text-ink" />
+              <Text className="font-sans-semibold text-xs text-ink">Solana</Text>
             </View>
           </View>
           <View className="flex-row items-center gap-3">
-            {tokenPill(from, 'from', 'text-sheet-ink', 'bg-sheet-surface')}
+            {tokenPill(from, 'from', 'text-ink', 'bg-surface-2')}
             <View className="flex-1 flex-row items-baseline justify-end gap-1.5">
               <TextInput
-                className="min-w-0 shrink text-right font-display text-4xl text-sheet-ink"
+                className="min-w-0 shrink text-right font-display text-4xl text-ink"
                 keyboardType="decimal-pad"
                 placeholder="0"
-                placeholderTextColor={String(sheetMuted)}
+                placeholderTextColor={String(muted)}
                 value={amount}
                 onChangeText={(v) => (setAmount(v.replace(/[^\d.]/g, '')), clear())}
                 accessibilityLabel={`Amount in ${from.symbol}`}
               />
-              {fromPrice ? <Text className="font-sans text-xs text-sheet-muted">{`~${usd((Number(amount) || 0) * fromPrice)}`}</Text> : null}
+              {fromPrice ? <Text className="font-sans text-xs text-muted">{`~${usd((Number(amount) || 0) * fromPrice)}`}</Text> : null}
             </View>
           </View>
           <View className="flex-row items-center justify-between">
-            <Text className="font-sans text-xs text-sheet-muted">{balance != null ? `Balance ${fmt(balance)} ${from.symbol}` : fromPrice ? `1 ${from.symbol} = ${price(fromPrice)}` : ' '}</Text>
+            <Text className="font-sans text-xs text-muted">{balance != null ? `Balance ${fmt(balance)} ${from.symbol}` : fromPrice ? `1 ${from.symbol} = ${price(fromPrice)}` : ' '}</Text>
             {balance != null ? (
-              <Pressable onPress={max} accessibilityRole="button" accessibilityLabel={`Use max ${from.symbol}`} hitSlop={8} className="rounded-full border border-sheet-ink px-3 py-1 active:opacity-70">
-                <Text className="font-sans-semibold text-xs text-sheet-ink">MAX</Text>
+              <Pressable onPress={max} accessibilityRole="button" accessibilityLabel={`Use max ${from.symbol}`} hitSlop={8} className="rounded-full border border-ink px-3 py-1 active:opacity-70">
+                <Text className="font-sans-semibold text-xs text-ink">MAX</Text>
               </Pressable>
             ) : null}
           </View>
@@ -208,28 +157,29 @@ export default function Swap() {
           </Pressable>
         </View>
 
-        {/* Receive (good) */}
-        <View className="gap-3 rounded-[28px] bg-good p-4">
+        {/* Receive: dark glass card */}
+        <View className="gap-3 rounded-[28px] bg-surface p-4" style={GLASS_SHADOW}>
+          <GlassRing radius={28} glass />
           <View className="flex-row items-center justify-between">
-            <Text className="font-sans text-sm text-sheet-ink">Receive</Text>
-            <View className="flex-row items-center gap-1 rounded-full border border-sheet-ink px-2.5 py-1">
-              <Ico name="circle" size={12} className="text-sheet-ink" />
-              <Text className="font-sans-semibold text-xs text-sheet-ink">Jupiter</Text>
+            <Text className="font-sans text-sm text-ink">Receive</Text>
+            <View className="flex-row items-center gap-1 rounded-full border border-ink px-2.5 py-1">
+              <Ico name="circle" size={12} className="text-ink" />
+              <Text className="font-sans-semibold text-xs text-ink">Jupiter</Text>
             </View>
           </View>
           <View className="flex-row items-center gap-3">
-            {tokenPill(to, 'to', 'text-sheet-ink', 'bg-sheet-surface')}
+            {tokenPill(to, 'to', 'text-ink', 'bg-surface-2')}
             <View className="flex-1 flex-row items-baseline justify-end gap-1.5">
-              <Text numberOfLines={1} adjustsFontSizeToFit className="shrink text-right font-display text-4xl text-sheet-ink">{q ? fmt(out) : '—'}</Text>
-              {q && toPrice ? <Text className="font-sans text-xs text-sheet-ink">{`~${usd(out * toPrice)}`}</Text> : null}
+              <Text numberOfLines={1} adjustsFontSizeToFit className="shrink text-right font-display text-4xl text-ink">{q ? fmt(out) : '—'}</Text>
+              {q && toPrice ? <Text className="font-sans text-xs text-ink">{`~${usd(out * toPrice)}`}</Text> : null}
             </View>
           </View>
           <View className="flex-row items-center justify-between gap-2">
-            <Text className="flex-1 font-sans text-xs text-sheet-ink">
+            <Text className="flex-1 font-sans text-xs text-ink">
               {q ? `At least ${fmt(Number(q.otherAmountThreshold) / 10 ** to.decimals)} ${to.symbol}` : 'Enter an amount and get a price.'}
             </Text>
-            <View className="rounded-full border border-sheet-ink px-3 py-1">
-              <Text className="font-sans-semibold text-xs text-sheet-ink">BEST PRICE</Text>
+            <View className="rounded-full border border-ink px-3 py-1">
+              <Text className="font-sans-semibold text-xs text-ink">BEST PRICE</Text>
             </View>
           </View>
         </View>
