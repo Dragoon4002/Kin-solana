@@ -7,24 +7,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ActivityFeed } from '../../components/activity/ActivityFeed'
 import { ActivityRow } from '../../components/core/ActivityRow'
 import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
-import { MeButton } from '../../components/core/HeaderButtons'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
 import { PeopleBook } from '../../components/people/PeopleBook'
 import { Amount, Avatar, Ico, OnSheet, Row, type IconName } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
 import { getBalance, label, payments } from '../../lib/chain/activity'
 import { formatMoney, getCurrency } from '../../lib/chain/money'
-import { isJar, listCircles, listPots } from '../../lib/chain/programs'
 import { useRates } from '../../lib/rates'
 import { listContacts } from '../../lib/social/contacts'
 import { listInbox } from '../../lib/social/inbox'
 import { useCurrencySymbol } from '../../lib/ui/useCurrencySymbol'
 
-// Mobile: Spends shortcut kept (pots live under Explore → Family pot).
+// Home cards: Explore (everything), Kin (you: name, wallet, settings), Trade (all trading screens).
 const SHORTCUTS: [string, string, Href, IconName][] = [
-  ['Savings', 'Goals', '/jars', 'jars'],
-  ['Circles', 'Rotating', '/circle', 'circle'],
-  ['Spends', 'This month', '/spends', 'spends'],
+  ['Explore', 'Everything', '/explore', 'explore'],
+  ['Kin', 'You', '/me', 'kinko'],
+  ['Trade', 'Markets', '/trading', 'dollar'],
 ]
 
 const ACTIONS: [string, Href, IconName][] = [
@@ -54,7 +52,6 @@ export default function Home() {
   const symbol = useCurrencySymbol()
   useRates() // live CoinGecko FX for formatMoney
   const [seg, setSeg] = useState<Seg>('activity')
-  const [adding, setAdding] = useState(false) // People: add-person form inside the open drawer
   const x = useExpand()
 
   // Live balance (6 s poll); react-query keeps the last good value on later misses.
@@ -64,12 +61,6 @@ export default function Home() {
     enabled: !!me,
     refetchInterval: 6000,
   })
-  const jars = useQuery({
-    queryKey: ['jars', me],
-    queryFn: () => listPots(me!).then((ps) => ps.filter(isJar)),
-    enabled: !!me,
-  })
-  const circles = useQuery({ queryKey: ['circles', me], queryFn: () => listCircles(me!), enabled: !!me })
   const recent = useQuery({
     queryKey: ['homeRecent', me],
     queryFn: () => payments(me!).then((p) => label(p.slice(0, 5), me)),
@@ -80,16 +71,6 @@ export default function Home() {
   const unread = inbox.data?.unread ?? 0
   const book = useQuery({ queryKey: ['contacts', me], queryFn: listContacts, enabled: seg === 'people' && canRead })
 
-  const j = jars.data ?? [],
-    c = circles.data ?? []
-  const sums: Record<string, string | undefined> = {
-    '/jars': j.length
-      ? `${formatMoney(j.reduce((a, p) => a + p.balance, 0n))} · ${j.length} ${j.length === 1 ? 'jar' : 'jars'}`
-      : undefined,
-    '/circle': c.length
-      ? `${c.length} ${c.length === 1 ? 'circle' : 'circles'} · round ${Math.max(...c.map((x) => x.round))}`
-      : undefined,
-  }
   const known = new Set(book.data?.contacts.map((p) => p.address))
   const people = [
     ...(book.data?.contacts ?? [])
@@ -128,7 +109,7 @@ export default function Home() {
               accessibilityRole="link"
               accessibilityLabel={unread ? `Notifications, ${unread} new` : 'Notifications'}
               onPress={() => router.push('/inbox')}
-              className="size-11 items-center justify-center rounded-full active:bg-surface-2"
+              className="size-11 items-center justify-center rounded-full bg-surface-2 active:scale-95"
             >
               <Ico name="bell" size={22} className="text-ink" />
               {unread ? (
@@ -137,7 +118,14 @@ export default function Home() {
                 </View>
               ) : null}
             </Pressable>
-            <MeButton />
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Wallet and settings"
+              onPress={() => router.push('/me')}
+              className="size-11 items-center justify-center rounded-full bg-surface-2 active:scale-95"
+            >
+              <Ico name="money" size={22} className="text-ink" />
+            </Pressable>
           </View>
 
           <View className="min-h-11 flex-row items-center justify-between gap-3">
@@ -157,7 +145,14 @@ export default function Home() {
             ) : null}
           </View>
 
-          <View accessibilityLiveRegion="polite" className="mt-2 min-h-16 flex-row items-start gap-1.5">
+          {/* tap the balance → every token this wallet holds (devnet + mainnet) */}
+          <Pressable
+            onPress={() => router.push('/tokens')}
+            accessibilityRole="button"
+            accessibilityLabel="See all your tokens"
+            accessibilityLiveRegion="polite"
+            className="mt-2 min-h-16 flex-row items-start gap-1.5 active:opacity-70"
+          >
             {balance.data === undefined && balance.isError ? (
               <Pressable
                 onPress={() => balance.refetch()}
@@ -179,7 +174,7 @@ export default function Home() {
                 />
               </>
             )}
-          </View>
+          </Pressable>
           <View className="gap-0.5">
             {getCurrency() !== 'USD' ? (
               <Text className="font-sans text-xs text-muted">Today: 1 dollar = {formatMoney(1_000_000n)}</Text>
@@ -203,21 +198,12 @@ export default function Home() {
                       {name}
                     </Text>
                     <Text numberOfLines={1} className="font-sans text-xs text-muted">
-                      {sums[href as string] ?? sub}
+                      {href === '/me' && profile?.name ? `@${profile.name}` : sub}
                     </Text>
                   </View>
                 </Pressable>
               ))}
             </View>
-            <Pressable
-              onPress={() => router.push('/explore')}
-              accessibilityRole="button"
-              className="h-10 flex-row items-center justify-between rounded-2xl bg-surface-2 px-4 active:scale-[0.98]"
-            >
-              <GlassRing radius={16} />
-              <Text className="font-sans-semibold text-sm text-ink">More</Text>
-              <Ico name="chevron" size={16} />
-            </Pressable>
           </View>
         </ScrollView>
       </OnSheet>
@@ -255,7 +241,11 @@ export default function Home() {
             },
             {
               height: x.height,
-              paddingTop: x.p.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(0, insets.top - x.gap)], extrapolate: 'clamp' }),
+              paddingTop: x.p.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, Math.max(0, insets.top - x.gap)],
+                extrapolate: 'clamp',
+              }),
             },
             SHADOW,
           ]}
@@ -287,41 +277,23 @@ export default function Home() {
                     </Pressable>
                   ))}
                 </View>
-                {!x.open ? (
-                  <Pressable
-                    onPress={() => x.to(1)}
-                    accessibilityRole="button"
-                    className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
-                  >
-                    <Text className="font-sans-semibold text-sm text-ink">
-                      {seg === 'activity' ? 'View all' : 'Manage'}
-                    </Text>
-                    <View style={{ transform: [{ rotate: '-90deg' }] }}>
-                      <Ico name="chevron" size={14} />
-                    </View>
-                  </Pressable>
-                ) : seg === 'activity' ? (
-                  <Pressable
-                    onPress={() => router.push('/requests')}
-                    accessibilityRole="link"
-                    className="h-8 justify-center rounded-full bg-surface-2 px-3 active:scale-95"
-                  >
-                    <Text className="font-sans-semibold text-sm text-ink">Requests</Text>
-                  </Pressable>
-                ) : !adding ? (
-                  <Pressable
-                    onPress={() => setAdding(true)}
-                    accessibilityRole="button"
-                    className="h-8 justify-center rounded-full bg-brand-soft px-3 active:scale-95"
-                  >
-                    <Text className="font-sans-semibold text-sm text-brand">+ Add</Text>
-                  </Pressable>
-                ) : null}
+                <Pressable
+                  onPress={() => x.to(x.open ? 0 : 1)}
+                  accessibilityRole="button"
+                  className="h-8 flex-row items-center gap-1 rounded-full bg-surface-2 px-3 active:scale-95"
+                >
+                  <Text className="font-sans-semibold text-sm text-ink">
+                    {x.open ? 'Close' : seg === 'activity' ? 'View all' : 'Manage'}
+                  </Text>
+                  <View style={{ transform: [{ rotate: x.open ? '90deg' : '-90deg' }] }}>
+                    <Ico name="chevron" size={14} />
+                  </View>
+                </Pressable>
               </View>
             </View>
             {x.open ? (
               <View className="mt-2 flex-1" style={{ paddingBottom: insets.bottom }}>
-                {seg === 'activity' ? <ActivityFeed /> : <PeopleBook adding={adding} setAdding={setAdding} />}
+                {seg === 'activity' ? <ActivityFeed /> : <PeopleBook />}
               </View>
             ) : (
               <ScrollView className="mt-2 flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>

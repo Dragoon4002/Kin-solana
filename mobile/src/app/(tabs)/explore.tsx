@@ -7,7 +7,7 @@ import { listRequests } from '../../lib/social/contacts'
 
 type Tile = { title: string; sub: string; icon: IconName }
 // Web Explore tiles, only those with a mobile screen. Web-only (bills, split, invoices, KinScore, invite) are
-// left out until mobile has them. Rate alerts, trading pages and Your money are mobile-only.
+// left out until mobile has them. Rate alerts and Your money are mobile-only; trading lives on Home's Trade card (/trading).
 const TILES: Record<string, Tile> = {
   '/requests': { title: 'Requests', sub: "See what's waiting", icon: 'request' },
   '/jars': { title: 'Savings jars', sub: 'Save for a goal', icon: 'jars' },
@@ -23,15 +23,10 @@ const TILES: Record<string, Tile> = {
   '/trips': { title: 'Trips', sub: 'Who paid what, settle up', icon: 'trip' },
   '/birthdays': { title: 'Birthdays', sub: 'Remind me, gift together', icon: 'gift' },
   '/packet': { title: 'Red packets', sub: 'Festival money for the group', icon: 'gift' },
-  '/practice': { title: 'Practice trading', sub: 'Live prices, pretend money', icon: 'sparkle' },
-  '/trade': { title: 'Trade', sub: 'Solana tokens, real money', icon: 'dollar' },
-  '/spot': { title: 'Spot', sub: 'Buy and sell at market', icon: 'money' },
-  '/swap': { title: 'Swap', sub: 'Any token to any token', icon: 'payout' },
-  '/perps': { title: 'Perps', sub: 'Futures, funding, open interest', icon: 'customize' },
 }
 
 // Each row: one href = wide card, two = half cards side by side.
-const SECTIONS: string[][][] = [[['/requests', '/messages']], [['/jars', '/allowance'], ['/rates']], [['/money']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']], [['/practice', '/trade'], ['/spot', '/swap'], ['/perps']]]
+const SECTIONS: string[][][] = [[['/requests', '/messages']], [['/jars', '/allowance'], ['/rates']], [['/money']], [['/circle', '/pot'], ['/autopay', '/gift'], ['/chores', '/trips'], ['/birthdays', '/packet']]]
 
 export default function Explore() {
   const { profile, canRead } = useAccount()

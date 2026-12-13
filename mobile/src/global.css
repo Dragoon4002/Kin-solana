@@ -3,40 +3,38 @@
 
 /*
  * Kin design tokens (mirror of app/src/app/globals.css). ALL colors live here — components use token
- * classes only (bg-surface, text-ink, bg-brand…). Light only: the app is locked to the light theme (app/_layout.tsx).
+ * classes only (bg-surface, text-ink, bg-brand…). Light only: colors sit in :root with no @variant, so every Uniwind theme gets the same values.
  */
 @layer theme {
   :root {
     /* Zen (web globals.css), light look only: black page, light sheets/cards.
        `sheet-*` = the big rounded panels (Screen's sheet, Home). <OnSheet> (components/ui.tsx) re-points
        bg/surface/surface-2/ink/muted/line/brand* to the sheet-* values inside a sheet, so token classes just work there. */
-    @variant light {
-      --color-bg: #1f1f1f;
-      --color-surface: #2a2a2a;
-      --color-surface-2: #343434;
-      --color-line: #3b3b3b;
-      --color-ink: #f5f5f7;
-      --color-muted: #a0a0a8;
-      --color-sheet: #f0f0f0;
-      --color-sheet-card: #eaeaea;
-      --color-sheet-surface: #ffffff;
-      --color-sheet-line: #dcdce0;
-      --color-sheet-ink: #18181b;
-      --color-sheet-muted: #5f5f68;
-      --color-brand: #ffffff;
-      --color-brand-ink: #18181b;
-      --color-brand-soft: #ffffff24; /* brand 14% */
-      --color-sheet-brand: #18181b;
-      --color-sheet-brand-ink: #ffffff;
-      --color-sheet-brand-soft: #18181b1a; /* sheet-brand 10% */
-      --color-gb-page: #ffffff;
-      --color-good: #1f9d6b;
-      --color-bad: #d64545;
-      --color-warn: #c9851a;
-      --color-good-soft: #1f9d6b26; /* tints: Uniwind can't apply /NN opacity to themed vars */
-      --color-bad-soft: #d6454526;
-      --color-warn-soft: #c9851a26;
-    }
+    --color-bg: #1f1f1f;
+    --color-surface: #2a2a2a;
+    --color-surface-2: #343434;
+    --color-line: #3b3b3b;
+    --color-ink: #f5f5f7;
+    --color-muted: #a0a0a8;
+    --color-sheet: #f0f0f0;
+    --color-sheet-card: #eaeaea;
+    --color-sheet-surface: #ffffff;
+    --color-sheet-line: #dcdce0;
+    --color-sheet-ink: #18181b;
+    --color-sheet-muted: #5f5f68;
+    --color-brand: #ffffff;
+    --color-brand-ink: #18181b;
+    --color-brand-soft: #ffffff24; /* brand 14% */
+    --color-sheet-brand: #18181b;
+    --color-sheet-brand-ink: #ffffff;
+    --color-sheet-brand-soft: #18181b1a; /* sheet-brand 10% */
+    --color-gb-page: #ffffff;
+    --color-good: #1f9d6b;
+    --color-bad: #d64545;
+    --color-warn: #c9851a;
+    --color-good-soft: #1f9d6b26; /* tints: Uniwind can't apply /NN opacity to themed vars */
+    --color-bad-soft: #d6454526;
+    --color-warn-soft: #c9851a26;
   }
 }
 
