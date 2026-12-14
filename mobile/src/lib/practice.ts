@@ -9,10 +9,12 @@ export const COINS = ['solana', 'jupiter-exchange-solana', 'bonk', 'dogwifcoin',
 
 export type Position = { qty: number; cost: number } // cost = dollars paid for what's still held
 export type Fill = { coin: string; symbol: string; side: 'buy' | 'sell'; qty: number; price: number; at: number }
-export type Book = { cash: number; pos: Record<string, Position>; fills: Fill[] }
+/** Practice perp: `size` = position in dollars, `margin` = size / lev taken from cash, `entry` = mark at open. */
+export type PerpPos = { id: string; asset: string; side: 'long' | 'short'; size: number; lev: number; entry: number; margin: number; at: number }
+export type Book = { cash: number; pos: Record<string, Position>; fills: Fill[]; perps?: PerpPos[] } // perps optional: older saves
 
 const KEY = 'kin.practice'
-const fresh = (): Book => ({ cash: START, pos: {}, fills: [] })
+const fresh = (): Book => ({ cash: START, pos: {}, fills: [], perps: [] })
 let book: Book = (() => {
   try {
     return (JSON.parse(localStorage.getItem(KEY) ?? 'null') as Book | null) ?? fresh()
@@ -68,6 +70,28 @@ export function sell(coin: Coin, dollars: number) {
 }
 
 export const reset = () => set(fresh())
+
+/** Profit/loss in dollars at `mark`. */
+export const perpPnl = (p: PerpPos, mark: number) => (p.side === 'long' ? 1 : -1) * p.size * ((mark - p.entry) / p.entry)
+/** Mark where the loss eats the whole margin. ponytail: no fees, funding or maintenance margin. */
+export const perpLiq = (p: Pick<PerpPos, 'side' | 'entry' | 'lev'>) => (p.side === 'long' ? p.entry * (1 - 1 / p.lev) : p.entry * (1 + 1 / p.lev))
+
+/** Open a practice perp: margin comes out of practice cash. Throws a user-facing message. */
+export function openPerp(asset: string, side: PerpPos['side'], size: number, lev: number, mark: number) {
+  if (!(size > 0)) throw new Error('Enter a size')
+  if (!(mark > 0)) throw new Error('No price yet. Try again in a moment.')
+  const margin = size / lev
+  if (margin > book.cash + 1e-9) throw new Error('Not enough practice cash for the margin')
+  const p: PerpPos = { id: `${Date.now()}`, asset, side, size, lev, entry: mark, margin, at: Date.now() }
+  set({ ...book, cash: book.cash - margin, perps: [p, ...(book.perps ?? [])] })
+}
+
+/** Close at `mark`: margin + P/L back to cash (never below 0 — a liquidated position returns nothing). */
+export function closePerp(id: string, mark: number) {
+  const p = book.perps?.find((x) => x.id === id)
+  if (!p) return
+  set({ ...book, cash: book.cash + Math.max(0, p.margin + perpPnl(p, mark)), perps: (book.perps ?? []).filter((x) => x.id !== id) })
+}
 
 /** Live prices + 7-day sparklines (one call, cached 60s on the server). Practice coins by default; Swap/Spot pass theirs. */
 export const useMarkets = (ids: readonly string[] = COINS) =>

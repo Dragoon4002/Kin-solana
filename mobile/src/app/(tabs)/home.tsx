@@ -20,7 +20,7 @@ import { useCurrencySymbol } from '../../lib/ui/useCurrencySymbol'
 const SHORTCUTS: [string, string, Href, IconName][] = [
   ['Explore', 'Everything', '/explore', 'explore'],
   ['Kin', 'You', '/me', 'kinko'],
-  ['Trade', 'Markets', '/trading', 'dollar'],
+  ['Practice', 'Paper trading', '/trading', 'dollar'],
 ]
 
 const ACTIONS: [string, Href, IconName][] = [

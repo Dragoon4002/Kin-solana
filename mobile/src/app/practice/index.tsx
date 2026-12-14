@@ -16,7 +16,8 @@ export default function Practice() {
   const priceOf = (id: string) => coins.find((c) => c.id === id)?.current_price ?? 0
   const held = Object.entries(book.pos)
   const holdings = held.reduce((a, [id, p]) => a + p.qty * priceOf(id), 0)
-  const total = book.cash + holdings
+  const inPerps = (book.perps ?? []).reduce((s, p) => s + p.margin, 0) // ponytail: perps at margin (live P/L is on Practice perps)
+  const total = book.cash + holdings + inPerps
   const gain = total - START
 
   const confirmReset = () =>
@@ -26,12 +27,12 @@ export default function Practice() {
     ])
 
   return (
-    <ListScreen credit={false} title="Practice trading" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <ListScreen credit={false} title="Practice spot" back="/trading" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       <Pad className="items-center gap-2">
         <Text className="font-sans-semibold text-xs uppercase tracking-widest text-muted">Practice money</Text>
         {q.data ? <Amount value={usd(total)} size="xl" /> : <View className="h-14 w-40 rounded-2xl bg-surface-2" />}
         {q.data ? <Chip tone={gain >= 0 ? 'good' : 'bad'}>{`${gain >= 0 ? '+' : '−'}${usd(Math.abs(gain))} (${pct((gain / START) * 100)}) since start`}</Chip> : null}
-        <Text className="font-sans text-xs text-muted">{`${usd(book.cash)} cash · not real money`}</Text>
+        <Text className="font-sans text-xs text-muted">{`${usd(book.cash)} cash${inPerps ? ` · ${usd(inPerps)} in perps` : ''} · not real money`}</Text>
       </Pad>
       <Pad>
         <ErrorText>{q.error ? "Couldn't load prices. Pull to try again." : null}</ErrorText>
