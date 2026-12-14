@@ -7,7 +7,6 @@ const TILES: [Href, string, string, IconName][] = [
   ['/practice', 'Practice trading', 'Live prices, pretend money', 'sparkle'],
   ['/trade', 'Trade', 'Solana tokens, real money', 'dollar'],
   ['/spot', 'Spot', 'Buy and sell at market', 'money'],
-  ['/swap', 'Swap', 'Any token to any token', 'payout'],
   ['/perps', 'Perps', 'Futures, funding, open interest', 'customize'],
 ]
 
