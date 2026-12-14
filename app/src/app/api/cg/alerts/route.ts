@@ -21,7 +21,7 @@ export const GET = (req: Request) =>
     ),
   }));
 
-/** {coin, above?, below?, expoToken} → {id}. */
+/** {coin, above?, below?, expoToken?} → {id}. No token (build without push): the alert still lands in Kin's Notifications. */
 export const POST = (req: Request) =>
   route(req, { ok: true }, async (me, b) => {
     const above = level(b.above);
@@ -33,8 +33,7 @@ export const POST = (req: Request) =>
       above === undefined ||
       below === undefined ||
       (above === null && below === null) ||
-      typeof b.expoToken !== "string" ||
-      !EXPO.test(b.expoToken)
+      (b.expoToken != null && (typeof b.expoToken !== "string" || !EXPO.test(b.expoToken)))
     )
       return bad();
     if (!(await allowShared(`alerts:${me}`, 20, HOUR_MS))) return slowDown();
@@ -47,7 +46,7 @@ export const POST = (req: Request) =>
     await q(
       `${UPSERT_ME}
        CREATE (me)-[:ALERT]->(:RateAlert {id: $id, coin: $coin, above: $above, below: $below, token: $token, at: timestamp()})`,
-      { me, meName: null, id, coin, above, below, token: b.expoToken },
+      { me, meName: null, id, coin, above, below, token: b.expoToken ?? null },
     );
     return { id };
   });

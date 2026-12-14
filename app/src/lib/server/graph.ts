@@ -74,7 +74,9 @@ export async function verifiedName(a: Address): Promise<string | null> {
 }
 
 const MAX_SKEW_S = 300; // allowed clock skew for signed requests
-const TOKEN_POSTS = new Set(["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts", "/api/messages/read"]); // alerts: caller's own rate alerts only
+const TOKEN_POSTS = new Set(["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts", "/api/messages/read", "/api/contacts/paid"]); // alerts: caller's own alerts only; paid: own recents + on-chain-verified card
+/** Settling a request addressed to me (paid = verified on-chain, declined = mine to decline) — PATCH only, never creating requests. */
+const TOKEN_PATCHES = new Set(["/api/requests"]);
 
 /** Caller address from `x-kin-*` headers (wallet signature over `Kin contacts <address> <ts>`, ±300s), or null. */
 async function authed(req: Request): Promise<Address | null> {
@@ -82,7 +84,8 @@ async function authed(req: Request): Promise<Address | null> {
   // The read-session token is for READS only (browse without a wallet prompt). Writes need a fresh signature (audit),
   // except POSTs that only touch the caller's own view: realtime auth, mark-read, self-register.
   if (bearer) {
-    if (req.method !== "GET" && !TOKEN_POSTS.has(new URL(req.url).pathname)) return null;
+    const path = new URL(req.url).pathname;
+    if (req.method !== "GET" && !TOKEN_POSTS.has(path) && !(req.method === "PATCH" && TOKEN_PATCHES.has(path))) return null;
     return bearer.startsWith("Bearer ") ? verifyToken(bearer.slice(7), process.env.SESSION_SECRET ?? "") : null;
   }
   const a = req.headers.get("x-kin-address") ?? "";

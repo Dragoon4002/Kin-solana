@@ -28,14 +28,17 @@ const savedAddress = () => {
 };
 
 // Mirrors TOKEN_POSTS in app/src/lib/server/graph.ts: the only writes the read-session token may make.
-const TOKEN_POSTS = ["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts", "/api/messages/read"];
+const TOKEN_POSTS = ["/api/pusher/auth", "/api/inbox", "/api/contacts/me", "/api/cg/alerts", "/api/messages/read", "/api/contacts/paid"];
+const TOKEN_PATCHES = ["/api/requests"]; // settle a request addressed to me (server: TOKEN_PATCHES)
 
 let signing: Promise<Record<string, string>> | null = null; // one wallet prompt at a time, shared by concurrent requests
 
 async function authHeaders(method = "GET", path = ""): Promise<Record<string, string>> {
   if (!readToken()) await ensureReadSession(); // one shared sign-in buys a token; later reads skip the wallet prompt
   const token = readToken();
-  if (token && (method === "GET" || TOKEN_POSTS.some((p) => path.split("?")[0].endsWith(p)))) return { authorization: `Bearer ${token}` }; // other writes: fresh signature
+  const bare = path.split("?")[0];
+  const tokenOk = method === "GET" || TOKEN_POSTS.some((p) => bare.endsWith(p)) || (method === "PATCH" && TOKEN_PATCHES.some((p) => bare.endsWith(p)));
+  if (token && tokenOk) return { authorization: `Bearer ${token}` }; // other writes: fresh signature (one wallet trip)
   if (cached && cached.address === savedAddress() && Date.now() - cached.at < 240_000) return cached.headers;
   return (signing ??= signFresh().finally(() => (signing = null)));
 }

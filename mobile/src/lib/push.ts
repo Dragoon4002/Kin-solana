@@ -13,17 +13,18 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 })
 
-/** Expo push token, or null when not allowed / not a real device / build has no EAS projectId. */
+/** Asks for notification permission, then returns the Expo push token — or null when not allowed, not a real device,
+ * or the build has no EAS projectId / FCM (alerts then arrive in Kin's Notifications only). */
 export async function getPushToken(): Promise<string | null> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId
-  if (!projectId || !Device.isDevice) return null
+  if (!Device.isDevice) return null
   if (Platform.OS === 'android') {
     // eslint-disable-next-line import/namespace -- re-exported enum; tsc resolves it, the lint resolver doesn't
     await Notifications.setNotificationChannelAsync('default', { name: 'Alerts', importance: Notifications.AndroidImportance.HIGH })
   }
   let { granted } = await Notifications.getPermissionsAsync()
   if (!granted) granted = (await Notifications.requestPermissionsAsync()).granted
-  if (!granted) return null
+  if (!granted || !projectId) return null
   try {
     return (await Notifications.getExpoPushTokenAsync({ projectId })).data
   } catch {

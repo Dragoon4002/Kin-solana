@@ -43,9 +43,8 @@ export default function Rates() {
     setErr(null)
     setBusy(true)
     try {
-      const expoToken = await getPushToken()
-      if (!expoToken) return setErr('Alerts need the installed Kin app with notifications turned on.')
-      await api('/api/cg/alerts', 'POST', { coin, [dir]: n, expoToken })
+      const expoToken = await getPushToken() // asks for notification permission; null = alert shows in Notifications only
+      await api('/api/cg/alerts', 'POST', { coin, [dir]: n, ...(expoToken ? { expoToken } : {}) })
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
       setLevel('')
       await qc.invalidateQueries({ queryKey: ['alerts'] })

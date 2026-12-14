@@ -2,10 +2,11 @@ import { timingSafeEqual } from "node:crypto";
 import { graphEnabled, q } from "@/lib/server/graph";
 import { cg } from "@/lib/server/coingecko";
 import { crossed } from "@/lib/server/alerts";
-import { sendExpo } from "@/lib/server/push";
+import { notify, sendExpo } from "@/lib/server/push";
 
 // Cron (Vercel: app/vercel.json; elsewhere any scheduler calling GET with the header below):
-// one CoinGecko call for every watched coin, push each crossed alert once, mark it fired (one-shot).
+// one CoinGecko call for every watched coin; each crossed alert fires once (one-shot): a notice in the owner's Kin
+// Notifications + their registered pushes (notify), plus the alert's own Expo token if it has one.
 // Needs `Authorization: Bearer $CRON_SECRET`.
 
 type Pending = { id: string; coin: string; above: number | null; below: number | null };
@@ -36,17 +37,18 @@ export async function GET(req: Request) {
     const hit = pending.filter((a) => crossed(a, byId.get(a.coin)?.current_price ?? undefined)).map((a) => a.id);
     if (!hit.length) return Response.json({ fired: 0 });
     // firedAt IS NULL re-checked so overlapping runs never push twice.
-    const due = await q<{ coin: string; above: number | null; below: number | null; token: string }>(
-      `MATCH (a:RateAlert) WHERE a.id IN $hit AND a.firedAt IS NULL
+    const due = await q<{ owner: string; coin: string; above: number | null; below: number | null; token: string | null }>(
+      `MATCH (p:Person)-[:ALERT]->(a:RateAlert) WHERE a.id IN $hit AND a.firedAt IS NULL
        SET a.firedAt = timestamp()
-       RETURN a.coin AS coin, a.above AS above, a.below AS below, a.token AS token`,
+       RETURN p.address AS owner, a.coin AS coin, a.above AS above, a.below AS below, a.token AS token`,
       { hit },
     );
     await Promise.all(
       due.map((a) => {
         const m = byId.get(a.coin)!;
         const title = a.above != null ? `${m.name} is above ${usd(a.above)}` : `${m.name} is below ${usd(a.below!)}`;
-        return sendExpo([a.token], { title, body: `${m.name} is ${usd(m.current_price!)} now`, url: "/rates" });
+        const msg = { title, body: `${m.name} is ${usd(m.current_price!)} now`, url: "/rates" };
+        return Promise.all([notify(a.owner, msg), a.token ? sendExpo([a.token], msg) : null]);
       }),
     );
     return Response.json({ fired: due.length });
