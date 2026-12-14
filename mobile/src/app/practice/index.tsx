@@ -26,7 +26,7 @@ export default function Practice() {
     ])
 
   return (
-    <ListScreen title="Practice trading" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <ListScreen credit={false} title="Practice trading" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       <Pad className="items-center gap-2">
         <Text className="font-sans-semibold text-xs uppercase tracking-widest text-muted">Practice money</Text>
         {q.data ? <Amount value={usd(total)} size="xl" /> : <View className="h-14 w-40 rounded-2xl bg-surface-2" />}

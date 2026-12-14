@@ -32,7 +32,7 @@ export default function PracticeCoin() {
     staleTime: 120_000,
   })
 
-  if (!coin) return <Screen title="Practice trading" back="/practice">{markets.isPending ? <Loading /> : <ErrorText>{"Couldn't find that coin."}</ErrorText>}</Screen>
+  if (!coin) return <Screen credit={false} title="Practice trading" back="/practice">{markets.isPending ? <Loading /> : <ErrorText>{"Couldn't find that coin."}</ErrorText>}</Screen>
 
   const pos = book.pos[coin.id]
   const rate = FX[getCurrency()] ?? 1
@@ -57,6 +57,7 @@ export default function PracticeCoin() {
 
   return (
     <Screen
+      credit={false}
       title={coin.name}
       back="/practice"
       footer={<Button title={side === 'buy' ? `Buy ${sym}` : `Sell ${sym}`} disabled={!(dollars > 0)} onPress={trade} />}

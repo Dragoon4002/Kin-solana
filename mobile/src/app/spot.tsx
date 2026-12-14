@@ -35,7 +35,7 @@ export default function Spot() {
   }
 
   return (
-    <ListScreen title="Spot" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <ListScreen credit title="Spot" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       <Pad className="gap-3">
         <View className="rounded-2xl bg-warn-soft p-3">
           <Text className="font-sans text-sm text-warn">Real money on Solana mainnet. Buy and sell at the market price.</Text>

@@ -149,7 +149,7 @@ export default function Home() {
           </Pressable>
           <View className="gap-0.5">
             {getCurrency() !== 'USD' ? (
-              <Text className="font-sans text-xs text-muted">Today: 1 dollar = {formatMoney(1_000_000n)}</Text>
+              <Text className="font-sans text-xs text-muted">Today: 1 dollar = {formatMoney(1_000_000n)} · Data by CoinGecko</Text>
             ) : null}
           </View>
           <View className="mt-auto gap-2" style={{ paddingTop: 8 }}>

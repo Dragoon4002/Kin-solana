@@ -6,7 +6,7 @@ import { PanResponder, type GestureResponderEvent, Pressable, ScrollView, StyleS
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Defs, Line, Pattern, Rect, Svg } from 'react-native-svg'
 import { useCSSVariable } from 'uniwind'
-import { Amount, Avatar, Button, Chip, goBack, Ico, OnSheet, Sheet } from '../components/ui'
+import { Amount, Avatar, Button, Chip, CoinGeckoNote, goBack, Ico, OnSheet, Sheet } from '../components/ui'
 import { connect, useAccount } from '../lib/chain/account'
 import { loadActivity, type Item } from '../lib/chain/activity'
 import { FX, formatMoney, fromLocal, getCurrency, toDollars } from '../lib/chain/money'
@@ -349,6 +349,9 @@ export default function Insights() {
             </View>
           </View>
         ) : null}
+        <View className="items-center px-5 pt-4">
+          <CoinGeckoNote />
+        </View>
       </ScrollView>
 
       <Sheet open={info} onClose={() => setInfo(false)} title="Your monthly budget">

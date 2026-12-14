@@ -142,7 +142,7 @@ export default function Tokens() {
   }
 
   return (
-    <Screen title="Your money" back="/home" wide scroll={false}>
+    <Screen credit title="Your money" back="/home" wide scroll={false}>
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-4 pb-8"

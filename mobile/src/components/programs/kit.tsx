@@ -64,11 +64,11 @@ export function useAction() {
 }
 
 /** Wide <Screen> whose body pulls to refresh. Children are full-bleed; wrap text in <Pad>. */
-export function ListScreen({ title, back, children, footer, refreshing, onRefresh }: {
-  title: string; back: string; children: ReactNode; footer?: ReactNode; refreshing: boolean; onRefresh: () => void
+export function ListScreen({ title, back, children, footer, refreshing, onRefresh, credit }: {
+  title: string; back: string; children: ReactNode; footer?: ReactNode; refreshing: boolean; onRefresh: () => void; credit?: boolean
 }) {
   return (
-    <Screen scroll={false} wide title={title} back={back} footer={footer}>
+    <Screen scroll={false} wide title={title} back={back} footer={footer} credit={credit}>
       <ScrollView className="flex-1" contentContainerClassName="pb-8 gap-4" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         {children}
       </ScrollView>

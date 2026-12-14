@@ -39,4 +39,4 @@ PROOF MOMENTS FOR JUDGES (where each track rule is visible)
 - Send with receipt: 1:08–1:38
 - Price alert + push: 2:05–2:32
 - Programmable money (Solana program): 1:38–2:05 allowance stream; 2:32–2:45 pot + Blink
-- TODO: Home has no "Data by CoinGecko" line yet. Add it before recording, or keep the FX claim for the Price alerts shot.
+- Home shows "Today: 1 dollar = … · Data by CoinGecko" once a non-USD currency is picked (Me → currency). Pick one before recording.

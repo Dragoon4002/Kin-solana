@@ -5,7 +5,7 @@ import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, Text, TextIn
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Circle, Path, Rect, Svg } from 'react-native-svg'
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from 'uniwind'
-import { formatMoney } from '../lib/chain/money'
+import { formatMoney, getCurrency } from '../lib/chain/money'
 import { usePrivate } from '../lib/ui/privacy'
 import { Ico, type IconName } from './Ico'
 import { Kinko } from './kinko/Kinko'
@@ -56,9 +56,11 @@ export function OnSheet({ children, className = '', style }: { children: ReactNo
  * the bottom edge (zen / Home look); headerless screens (pickers, success states, camera) stay full page.
  * `wide` = no side padding (full-bleed Rows/Bands). `footer` stays pinned below the scroll area (primary actions).
  * `scroll={false}` when the page brings its own list.
+ * `credit`: "Rates: Data by CoinGecko" under the content. Default = on when the local currency isn't USD (live CoinGecko FX
+ * converts every amount); `true` for screens showing CoinGecko market data, `false` where the screen shows its own line.
  */
-export function Screen({ children, footer, scroll = true, title, back, action, wide }: {
-  children: ReactNode; footer?: ReactNode; scroll?: boolean; title?: ReactNode; back?: string; action?: ReactNode; wide?: boolean
+export function Screen({ children, footer, scroll = true, title, back, action, wide, credit }: {
+  children: ReactNode; footer?: ReactNode; scroll?: boolean; title?: ReactNode; back?: string; action?: ReactNode; wide?: boolean; credit?: boolean
 }) {
   const insets = useSafeAreaInsets()
   const pad = wide ? '' : 'px-5'
@@ -75,6 +77,11 @@ export function Screen({ children, footer, scroll = true, title, back, action, w
       {children}
     </View>
   )
+  const cg = (credit ?? getCurrency() !== 'USD') ? (
+    <View className="items-center px-5 pt-1" style={{ paddingBottom: footer ? 0 : Math.max(16, insets.bottom + 12) }}>
+      <CoinGeckoNote />
+    </View>
+  ) : null
   const foot = footer ? (
     <View className="gap-2 bg-bg px-5 pt-3" style={{ paddingBottom: Math.max(20, insets.bottom + 16) }}>
       {footer}
@@ -84,6 +91,7 @@ export function Screen({ children, footer, scroll = true, title, back, action, w
     return (
       <View className="flex-1 bg-bg">
         {content}
+        {cg}
         {foot}
       </View>
     )
@@ -102,6 +110,7 @@ export function Screen({ children, footer, scroll = true, title, back, action, w
       </View>
       <OnSheet className="flex-1 overflow-hidden rounded-t-[36px]">
         {content}
+        {cg}
         {foot}
       </OnSheet>
     </View>

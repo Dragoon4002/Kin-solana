@@ -43,7 +43,7 @@ export default function PoolScreen() {
   const mint = p.data ? mintOf(p.data.data.relationships.base_token.data) : undefined
   const info = useQuery({ queryKey: ['trade-info', mint], queryFn: () => cgData<TokenInfo>(`${SOL}/tokens/${mint}/info`), enabled: !!mint })
 
-  if (!p.data) return <Screen title="Trade" back="/trade">{p.isError ? <ErrorText>{"Couldn't load this pool."}</ErrorText> : <Loading />}</Screen>
+  if (!p.data) return <Screen credit={false} title="Trade" back="/trade">{p.isError ? <ErrorText>{"Couldn't load this pool."}</ErrorText> : <Loading />}</Screen>
 
   const a = p.data.data.attributes
   const ch = Number(a.price_change_percentage.h24)
@@ -52,7 +52,7 @@ export default function PoolScreen() {
   const sym = base?.attributes.symbol ?? a.name.split(' / ')[0]
 
   return (
-    <Screen title={a.name} back="/trade">
+    <Screen credit={false} title={a.name} back="/trade">
       <View className="flex-row items-center gap-3">
         {base?.attributes.image_url ? <Image source={{ uri: base.attributes.image_url }} className="size-10 rounded-full" /> : null}
         <View className="flex-1">

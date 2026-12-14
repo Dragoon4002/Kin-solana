@@ -42,7 +42,7 @@ export default function Perps() {
   const liq = mark && lev ? (side === 'long' ? mark * (1 - 1 / lev) : mark * (1 + 1 / lev)) : 0 // ponytail: ignores fees + maintenance margin
 
   return (
-    <ListScreen title="Perps" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
+    <ListScreen credit title="Perps" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()}>
       <Pad className="gap-3">
         <View className="rounded-2xl bg-warn-soft p-3">
           <Text className="font-sans text-sm text-warn">Leverage multiplies gains and losses. You can lose everything you put in.</Text>

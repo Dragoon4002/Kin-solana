@@ -33,7 +33,7 @@ export default function Trade() {
   })
 
   return (
-    <ListScreen title="Trade" back="/explore" refreshing={pools.isRefetching} onRefresh={() => pools.refetch()}>
+    <ListScreen credit={false} title="Trade" back="/explore" refreshing={pools.isRefetching} onRefresh={() => pools.refetch()}>
       <Pad className="gap-3">
         <View className="rounded-2xl bg-warn-soft p-3">
           <Text className="font-sans text-sm text-warn">Real money on Solana mainnet. Prices move fast; only trade what you can lose.</Text>

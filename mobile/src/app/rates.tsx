@@ -66,7 +66,7 @@ export default function Rates() {
   }
 
   return (
-    <Screen wide scroll={false} title="Price alerts" back="/inbox" footer={<Button title="Set alert" onPress={create} busy={busy} disabled={!(n > 0) || already} />}>
+    <Screen credit={false} wide scroll={false} title="Price alerts" back="/inbox" footer={<Button title="Set alert" onPress={create} busy={busy} disabled={!(n > 0) || already} />}>
       {/* Own ScrollView for pull-to-refresh; header stays pinned above it. */}
       <ScrollView
         className="flex-1"
