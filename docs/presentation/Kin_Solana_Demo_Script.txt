@@ -1,42 +1,81 @@
 Kin — demo video script (Solana Mobile × CoinGecko track)
-Target 2:50, hard cap 3:00. Live product only: screen recording of a real Android phone (scrcpy) or emulator. No slides, no code.
+Narrative: make crypto family-friendly. Not "crypto is a scam" — crypto that does what families already do with money.
+Target 2:56, hard cap 3:00. Live product only: screen recording of @sounak's real Android phone (scrcpy). No slides, no code.
 
-BEFORE RECORDING (off camera)
-- Fresh APK install from the GitHub Release; Phantom with Testnet Mode on (Solana Devnet). Never connected to Kin before.
-- Wallet already holds devnet SOL + Circle devnet USDC (we show the Get test money screen, but don't wait on faucets).
-- Phone currency set to INR (or the one you demo). Wake Render first: open https://kin-api-vhn4.onrender.com/api/cg/rates (free plan sleeps ~50 s).
-- @sounak exists and is signed in on a second phone (or a second Phantom account) to show the receive side.
-- One existing family pot with a little money in it (for the Blink card at 2:30).
-- Price alert: pick a token whose live price you can set a level just next to. After setting it on camera, run the GitHub Action "price-alerts" → Run workflow (off camera) and cut to the push.
-- Notifications allowed for Kin. Do-not-disturb off.
+CAST (seeded on devnet)
+@sounak = student abroad (the phone we film) · @mum = mum at home · @ravi = cousin.
+
+HOOK (0:00–0:21)
+The stereotype: say "crypto" at a family dinner and someone says "scam". Fair — most of what they've seen is hype and charts.
+What families actually need: pocket money that arrives, gifts on the right day, chipping in together, a safe place to learn.
+
+PROBLEM (0:21–0:29)
+A person, not a statistic: Sounak studies abroad, Mum is at home. Today money moves as one big lump, then a worried call.
+TODO(real data): if you have a real tester/family quote about this, swap it in here. Do not invent one.
 
 SHOT LIST
 time | screen | action | voiceover (each line ≤15 words)
-0:00–0:10 | Kin landing | Phone in hand, Kin opens | "Parents in India fund kids studying abroad. One transfer, then worry." (TODO: swap in a real tester's line if you have one)
-0:10–0:18 | Kin landing | Hold on the landing | "Kin makes family money behave. Native Android, on Solana."
-0:18–0:35 | First name → Continue → Phantom MWA sheet | Type first name, tap Continue, Phantom opens, Approve, back in Kin | "Connect with Mobile Wallet Adapter. Phantom approves. No keys stored in Kin."
-0:35–0:45 | Pick your Kin name → Get test money | Tap Get test money, show steps, back | "Devnet SOL and Circle test USDC, linked right in the app."
-0:45–0:55 | Pick your Kin name → Phantom sign → Home | Type handle, Continue, sign, Home opens | "Pick an @name. That's an onchain claim, signed in Phantom."
-0:55–1:08 | Home | Point at balance in ₹ and "Today: 1 dollar = ₹…" | "Dollars, shown in rupees. Live rate from CoinGecko, every minute."
-1:08–1:30 | Send → @sounak → amount → Phantom sign → Receipt | Type @sounak, amount, Send, sign, receipt prints | "Send to @sounak like a message. Sign once."
-1:30–1:38 | Receipt | Tap Verify, explorer opens, back | "Delivered in seconds. Verify it on the explorer."
-1:38–1:58 | Explore → Live allowance → New allowance | @name, monthly amount, length, Start, sign, open it; digits tick | "A live allowance. Money streams to her every second."
-1:58–2:05 | Allowance detail | Hold on the ticking amount | "She sees it grow. I can stop it anytime."
-2:05–2:25 | Bell → Set alerts → Price alerts | Pick token, Above, price, Set alert; show "Rates: Data by CoinGecko" line | "Price alerts. Pick a token and a price. Data by CoinGecko."
-2:25–2:32 | Phone notification shade | Push arrives, tap it, Price alerts opens with "Sent" | "The push lands on my phone. One tap back in."
-2:32–2:45 | Family pot → Share → card in a Blink client | Share win card; show it unfurl with Chip in buttons | "Every win is shareable. The card is a Blink: chip in from anywhere."
-2:45–2:52 | Home, then Your money | Tap balance: total and where it sits | "Kin. Money that behaves, for families on Solana."
+0:00–0:06 | Kin landing | Phone in hand, open Kin | "Say 'crypto' at a family dinner. Someone always says 'scam'."
+0:06–0:13 | Kin landing | Hold | "Fair. Most of crypto is hype and charts. Families need something else."
+0:13–0:21 | Kin landing | Hold | "Pocket money that arrives. Gifts on the right day. Chipping in together."
+0:21–0:29 | Kin landing | Hold | "Sounak studies abroad. Mum's at home. Money comes in lumps, then worried calls."
+0:29–0:35 | Kin landing | Tap "I already have Kin" | "Kin brings crypto to families through things they already do."
+0:35–0:52 | Phantom MWA sheet → Kin → Phantom sign-in message → Home | Approve connect, back in Kin, sign the "Kin session" message, Home opens | "Connect with Mobile Wallet Adapter. Phantom approves. Kin never holds my keys."
+0:52–1:02 | Home | Point at balance in ₹, then "Today: 1 dollar = ₹… · Data by CoinGecko" | "Dollars underneath, rupees on screen. Live rate, data by CoinGecko."
+1:02–1:10 | Explore → Live allowance → Mum's allowance | Open it; ticking digits fill the frame | "Mum's allowance streams to me every second. No monthly lump."
+1:10–1:14 | Allowance detail | Hold on "Ready for you to collect" ticking | "I collect when I need it. She can stop it anytime."
+1:14–1:19 | Explore → Gifts → "Happy exams! 📚" | Open the gift, show its date | "A gift from Mum. It opens on the day she picked."
+1:19–1:24 | Explore → Family pot → "Mum's birthday dinner 🎂" | Show @ravi and @mum's chip-ins | "Ravi and Mum already chipped in for the birthday dinner."
+1:24–1:29 | Explore → Circles → 3-person circle | Show it waiting for @sounak | "A savings circle with family. Everyone takes a turn at the payout."
+1:29–1:33 | Explore → Chores → "Clean your room 🧹 · $1" | Show the chore | "Clean your room, one dollar. Mum checks, then pays."
+1:33–1:38 | Explore → Red packets → Diwali 🪔 | Show the envelope | "A Diwali red packet. Unopened shares go back after a day."
+1:38–1:46 | Drawer → People grid → @mum chat | Open the chat; Mum's message visible | "Mum messaged. I reply with money, like a text."
+1:46–1:56 | Chat coin button → Send → amount → Send → Phantom sheet | Tap coin, Send, type amount, Send, approve once | "One approval in Phantom. That's it."
+1:56–2:04 | Receipt | Hold on "Delivered in Xs" (real number) | "Delivered in seconds. A printed receipt, verifiable on Solana."
+2:04–2:09 | Drawer → Activity | Show Mum's $1 in and the send out | "Everything in one place. Mum's dollar in, mine out."
+2:09–2:16 | Home → Practice → Practice spot | Show $10,000 practice money + coin list | "Curious about trading? Practice first, with pretend money."
+2:16–2:24 | Practice coin (e.g. SOL) → Buy | Buy with practice cash; scroll to "Rates: Data by CoinGecko" | "Live CoinGecko prices. Learn how trading works without risking a rupee."
+2:24–2:32 | Practice trading → Practice perps | Open a 2x long; show live P/L and "Data by CoinGecko" | "Even leverage. Lose pretend money here, not real money out there."
+2:32–2:37 | Bell (Notifications) | Show @ravi's "Pizza 🍕 $4" request | "Ravi wants four dollars for pizza. Family, of course."
+2:37–2:44 | Notifications → Set alerts → Price alerts | Pick SOL, Above, price, Set alert; "Rates: Data by CoinGecko" visible | "Price alerts from CoinGecko. Watch the market without staring at it."
+2:44–2:49 | Home → Swap | Hold on the mainnet warning line; do NOT swap | "Swap is the one real-money screen. Kin says so upfront."
+2:49–2:56 | Home | Back on Home, balance visible | "Kin. Crypto that feels like family, not a casino."
+
+CLOSING LINE
+"Kin. Crypto that feels like family, not a casino."
+(Alt: "Kin. The first crypto app you'd hand to your mum.")
+
+BEFORE RECORDING (off camera)
+- Phantom: Settings → Developer Settings → Testnet Mode ON, network Solana Devnet. (Off = Phantom opens blank on sign.)
+- Phantom account = @sounak's key, holding devnet SOL (fees) + Circle devnet USDC (enough for the send).
+- Kin: clear app data (or reinstall the APK) so the MWA connect + "Kin session" sign show on camera. This also resets Practice to $10,000.
+- Me → currency = INR (Home shows the "1 dollar = ₹…" line only when currency isn't USD).
+- Wake Render ~1 min before: open the app or https://kin-api-vhn4.onrender.com/api/cg/rates (free plan sleeps; first call ~50 s).
+- Phone: Developer options → Stay awake ON; Do Not Disturb ON (no stray notifications); brightness up; scrcpy recording.
+- Demo data must exist and be in the right state:
+  - @mum → @sounak live allowance, still running (end date after recording day), some amount ready to collect.
+  - Gift from @mum "Happy exams! 📚", open date in the future (so it shows the date, not already claimed).
+  - Family pot "Mum's birthday dinner 🎂" with @ravi and @mum contributions, not yet full/closed.
+  - 3-person savings circle, @sounak invited/not yet joined, not started.
+  - Chore "Clean your room 🧹 · $1" from @mum, open.
+  - Diwali 🪔 red packet created < 24 h before recording (unopened shares return after a day).
+  - @ravi request "Pizza 🍕 $4", pending, visible in Notifications.
+  - Chats from @mum and @ravi; @mum's message is the latest in her chat.
+  - $1 payment from @mum to @sounak in Activity.
+- Pick the price-alert level just above the live SOL price (look it up in Practice first).
+- Rehearse once; check the Practice spot "Rates: Data by CoinGecko" line position (bottom of list, may need a scroll).
 
 AFTER RECORDING
-- Check: MWA sheet visible at connect AND at a sign; CoinGecko attribution readable on screen; receipt + explorer shown; push shown; allowance ticking visible.
-- Trim dead time while Phantom loads; keep at least one full sign sheet uncut.
-- Upload public (YouTube unlisted is fine if the form allows), paste link into README Links and docs/SUBMISSION_FORM.txt.
+- Trim dead time while Phantom loads; keep at least one full sign sheet uncut (the send at 1:46).
+- Never fake the "Delivered in Xs" number; use the real take.
+- Upload public (YouTube/Loom/X), paste the link into README Links and docs/SUBMISSION_FORM.txt.
 
-PROOF MOMENTS FOR JUDGES (where each track rule is visible)
-- Native Android + MWA connect: 0:18–0:35
-- MWA transaction signing: 0:45–0:55, 1:08–1:30, 1:38–1:58
-- CoinGecko data with attribution: 0:55–1:08 (FX), 2:05–2:25 ("Data by CoinGecko" on screen)
-- Send with receipt: 1:08–1:38
-- Price alert + push: 2:05–2:32
-- Programmable money (Solana program): 1:38–2:05 allowance stream; 2:32–2:45 pot + Blink
-- Home shows "Today: 1 dollar = … · Data by CoinGecko" once a non-USD currency is picked (Me → currency). Pick one before recording.
+TRACK RULES VISIBLE ON SCREEN (tick each before upload)
+[ ] Native Android app on a real phone (not a web wrapper): whole video, status bar visible.
+[ ] Mobile Wallet Adapter connect: 0:35–0:52 (Phantom authorize sheet).
+[ ] MWA signing: 0:35–0:52 (Kin session message), 1:46–1:56 (send transaction).
+[ ] Send with receipt: 1:46–2:04 ("Delivered in Xs" on screen).
+[ ] CoinGecko data + "Data by CoinGecko" readable: 0:52–1:02 (Home FX), 2:16–2:32 (Practice spot/perps), 2:37–2:44 (Price alerts).
+[ ] Solana program (programmable money): 1:02–1:38 allowance stream, gift, pot, circle, chore, red packet.
+[ ] Real-money boundary shown honestly: 2:44–2:49 Swap mainnet warning.
+[ ] Under 3:00 total.
