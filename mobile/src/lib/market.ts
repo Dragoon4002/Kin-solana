@@ -1,5 +1,5 @@
 import { createSolanaRpc, getBase64EncodedWireTransaction, getBase64Encoder, getSignatureFromTransaction, getTransactionDecoder } from '@solana/kit'
-import { signOnly } from './chain/account'
+import { signOnMainnet } from './chain/account'
 import { API_URL } from './chain/chain'
 import { formatMoney } from './chain/money'
 
@@ -133,7 +133,7 @@ export async function quote(inputMint: string, outputMint: string, amount: bigin
   return res.json()
 }
 
-/** Jupiter builds the swap → wallet signs (MWA) → sent to mainnet → confirmed. Returns the signature. */
+/** Jupiter builds the swap for `owner` (simulated: a failing swap never opens the wallet) → wallet signs on mainnet (MWA) → sent → confirmed. */
 export async function swap(q: Quote, owner: string): Promise<string> {
   const res = await fetch(`${JUP}/swap`, {
     method: 'POST',
@@ -142,9 +142,8 @@ export async function swap(q: Quote, owner: string): Promise<string> {
   })
   if (!res.ok) throw new Error(`swap ${res.status}`)
   const { swapTransaction, simulationError } = (await res.json()) as { swapTransaction: string; simulationError?: unknown }
-  if (simulationError) throw new Error('insufficient') // Jupiter simulated it and it fails: don't open the wallet
-  const tx = getTransactionDecoder().decode(getBase64Encoder().encode(swapTransaction))
-  const signed = await signOnly(tx)
+  if (simulationError) throw new Error('insufficient') // e.g. "may not be used to pay transaction fees" = no SOL on mainnet
+  const signed = await signOnMainnet(getTransactionDecoder().decode(getBase64Encoder().encode(swapTransaction)), owner)
   const sig = getSignatureFromTransaction(signed)
   await mainnet.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: false, maxRetries: 3n }).send()
   // ponytail: poll status like sendIxs; 60s cap.
@@ -161,6 +160,9 @@ export async function swap(q: Quote, owner: string): Promise<string> {
 export function swapError(e: unknown): string {
   const m = String((e as Error)?.message ?? '')
   if (/reject|declin|cancel/i.test(m)) return 'Cancelled in your wallet.'
-  if (/insufficient|0x1\b/i.test(m)) return 'Not enough balance for this swap plus the fee.'
+  if (m === 'mainnet-auth') return "Your wallet didn't connect on mainnet. In Phantom, turn Testnet Mode off for swaps (turn it back on for the rest of Kin)."
+  if (m === 'wrong-account') return 'Your wallet signed with a different account than the one connected to Kin. Switch accounts and try again.'
+  if (m === 'not-connected') return 'Connect your wallet first.'
+  if (/insufficient|0x1\b/i.test(m)) return "Not enough on mainnet for this swap plus the network fee (Kin's test money is on devnet, not mainnet)."
   return "The swap didn't go through. Nothing was taken."
 }

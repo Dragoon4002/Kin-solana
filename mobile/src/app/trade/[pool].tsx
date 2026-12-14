@@ -6,8 +6,8 @@ import { Alert, Image, Linking, Pressable, Text, TextInput, View } from 'react-n
 import { useCSSVariable } from 'uniwind'
 import { Loading } from '../../components/programs/kit'
 import { Candles } from '../../components/trade/Chart'
-import { Band, Button, Chip, CoinGeckoNote, ErrorText, GeckoTerminalNote, inputClass, Row, Screen, Tabs } from '../../components/ui'
 import { unlock } from '../../lib/chain/account'
+import { Band, Button, Chip, CoinGeckoNote, ErrorText, GeckoTerminalNote, inputClass, Row, Screen, Tabs } from '../../components/ui'
 import {
   cgData, compact, mintOf, pct, price, quote, safety, SOL_MINT, swap, swapError, toBase, tokenFor, USDC_MAIN, usd,
   type Ohlcv, type PoolOne, type Quote, type TokenInfo, type Trade,

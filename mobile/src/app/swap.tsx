@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCSSVariable } from 'uniwind'
 import { GLASS_SHADOW, GlassRing } from '../components/core/Glass'
 import { Button, Chip, ErrorText, goBack, Ico, Sheet } from '../components/ui'
-import { unlock, useAccount } from '../lib/chain/account'
+import { useAccount } from '../lib/chain/account'
 import { walletTokens } from '../lib/chain/tokens'
 import { price, quote, SOL_MINT, swap, swapError, toBase, TOKENS, usd, type Quote, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
@@ -60,12 +60,14 @@ export default function Swap() {
     setErr(null)
     setBusy(true)
     try {
-      const { address } = await unlock()
-      setSig(await swap(q, address))
+      if (!me) throw new Error('not-connected')
+      if (balance != null && Number(amount) > balance) throw new Error('insufficient') // checked before the wallet opens
+      setSig(await swap(q, me))
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
       setQ(null)
       setAmount('')
     } catch (e) {
+      console.warn('swap failed', e) // shows in `adb logcat` (ReactNativeJS) for support
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {})
       setErr(swapError(e))
     } finally {
@@ -105,6 +107,10 @@ export default function Swap() {
             <Ico name="chevron" size={22} className="text-brand-ink" />
           </View>
         </Pressable>
+        <View className="flex-row items-center gap-1.5 rounded-full bg-warn-soft px-3 py-2">
+          <View className="size-2 rounded-full bg-warn" />
+          <Text className="font-sans-semibold text-xs text-warn">Mainnet only · real money</Text>
+        </View>
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="gap-2 px-5 pb-6" keyboardShouldPersistTaps="handled">
@@ -191,7 +197,7 @@ export default function Swap() {
             <Chip tone="good" icon="check">Swap confirmed · view</Chip>
           </Pressable>
         ) : null}
-        <Text className="pt-2 font-sans text-xs text-warn">Real money on Solana mainnet. Your wallet signs and pays the network fee.</Text>
+        <Text className="pt-2 font-sans text-xs text-warn">Swap runs on Solana mainnet, not devnet: it uses real tokens in your wallet, which signs on mainnet and pays the network fee.</Text>
         <Text className="font-sans text-xs text-muted">Routed by Jupiter. Prices: Data by CoinGecko, refresh every minute.</Text>
       </ScrollView>
 

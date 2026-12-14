@@ -3,6 +3,7 @@ import {
   compileTransaction,
   createTransactionMessage,
   getBase58Decoder,
+  getBase64Encoder,
   getBase64EncodedWireTransaction,
   getSolanaErrorFromTransactionError,
   getUtf8Encoder,
@@ -16,11 +17,13 @@ import {
   type Transaction,
   type TransactionSendingSigner,
 } from "@solana/kit";
-import { useMobileWallet, type WalletAuthorizationCache } from "@wallet-ui/react-native-kit";
+import { transact, useMobileWallet, type AppIdentity, type WalletAuthorizationCache } from "@wallet-ui/react-native-kit";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { API_URL, rpc } from "./chain";
 import { nameOf } from "./names";
+/** What the wallet app shows when Kin asks to connect or approve. */
+export const identity: AppIdentity = { name: "Kin", uri: "https://getkin.space", icon: "favicon.ico" };
 
 // The user's own wallet app, reached through Mobile Wallet Adapter, is the whole account layer: it holds the
 // keys, signs, and pays its own network fee. localStorage (SQLite-backed, see polyfill.js) keeps only public
@@ -215,10 +218,21 @@ export async function sendIxs(ixs: Instruction[]): Promise<string> {
   throw new Error("timeout");
 }
 
-/** Wallet signs a ready-made transaction (e.g. a Jupiter swap on mainnet); the caller sends it. */
-export async function signOnly(tx: Transaction): Promise<Transaction> {
-  await unlock();
-  const [signed] = await wallet().signTransactions([tx]);
+/**
+ * Mainnet signing (Swap). Kin's wallet session is devnet, so a ready-made mainnet transaction gets its own one-off MWA
+ * session authorized for solana:mainnet. The wallet must sign with `owner` (the same key as the devnet session).
+ * Errors: "mainnet-auth" (wallet refused mainnet, e.g. Phantom in Testnet Mode), "wrong-account", wallet rejection.
+ */
+export async function signOnMainnet(tx: Transaction, owner: string): Promise<Transaction> {
+  const signed = await transact(async (w) => {
+    const auth = await w.authorize({ chain: "solana:mainnet", identity }).catch((e: unknown) => {
+      throw new Error(/reject|declin|cancel/i.test(String((e as Error)?.message)) ? "rejected" : "mainnet-auth");
+    });
+    const addr = getBase58Decoder().decode(getBase64Encoder().encode(auth.accounts[0].address)); // MWA gives base64
+    if (addr !== owner) throw new Error("wrong-account");
+    const [out] = await w.signTransactions({ transactions: [tx] });
+    return out;
+  });
   await backInFront();
   return signed;
 }

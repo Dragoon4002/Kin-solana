@@ -8,17 +8,16 @@ import {
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AppIdentity, createSolanaDevnet, MobileWalletProvider } from '@wallet-ui/react-native-kit'
+import { createSolanaDevnet, MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { WalletBridge, walletCache } from '../lib/chain/account'
+import { identity, WalletBridge, walletCache } from '../lib/chain/account'
 import { usePushRouting } from '../lib/push'
 import { RPC_URL } from '../lib/chain/chain'
 
 // Devnet only (lib/chain/chain.ts). The wallet app shows this identity when asked to connect or approve.
 const devnet = { ...createSolanaDevnet(), url: RPC_URL }
-export const identity: AppIdentity = { name: 'Kin', uri: 'https://getkin.space', icon: 'favicon.ico' }
 const queryClient = new QueryClient()
 
 function PushRouting() {
