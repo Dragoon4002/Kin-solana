@@ -27,7 +27,7 @@ Anchor CLI 1.1.2 (1.2.2 doesn't compile on rustc 1.91). Crates pinned `=1.1.2`. 
 1. **Wallet connect only**: Mobile Wallet Adapter in `mobile/`, wallet-standard in `app/src/lib/chain/account.ts`. No stored keys, no custody server.
 2. **No relayer yet.** User signs and pays own SOL fee. Every write = `lib/chain/tx.ts` action (simulate → sign → send → confirm). Low-balance errors map to human copy.
 3. **Human errors, local money.** Every error mapped in `lib/chain/errors.ts` (program error codes 6000+). Money shown as local currency, 2 decimals. Crypto words (token, wallet, SOL, USDC…) are allowed in UI.
-4. **Token = USDC (6 dec), classic SPL Token only.** Devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (Circle faucet). Program is mint-agnostic; app enforces USDC.
+4. **Token = USDC (6 dec), classic SPL Token only.** Devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (Circle faucet). Program is mint-agnostic; Kin features use USDC, generic Send + NFT gallery handle any SPL token/NFT.
 5. **Program: no admin, no upgrade authority after deploy**, checked math, `transfer_checked`, PDA-owned ATA vaults, event per state change, a LiteSVM test per money-moving branch + negative cases. Program keypair at `solana/target/deploy/kin-keypair.json` (gitignored, back it up).
 6. IDs in app = base58 strings (case-sensitive; never lowercase).
 7. `RELAYER`/server secrets server-only, never `NEXT_PUBLIC_`. Never commit `.env`.

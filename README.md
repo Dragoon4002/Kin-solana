@@ -69,9 +69,9 @@ All calls go through a server-only proxy in `app/src/app/api/cg/*`. `COINGECKO_A
 |---|---|---|---|
 | `/api/cg/rates` | `/simple/price?ids=usd-coin&vs_currencies=inr,php,mxn,ngn,aed,gbp,eur` | 60 s | Local-currency amounts on Home ("Today: 1 dollar = …") and every money screen (`mobile/src/lib/rates.ts`) |
 | `/api/cg/alerts` (GET/POST/DELETE, signed session) | none (stores alerts in Neo4j) | — | `rates`: list / set / remove price alerts |
-| `/api/cg/alerts/check` (`Authorization: Bearer $CRON_SECRET`) | `/coins/markets?vs_currency=usd&ids=…` (one call for every watched coin) | 60 s | Crossed alert → one-shot Expo push → tap opens Price alerts. Called every 30 min by `.github/workflows/price-alerts.yml` (Render free plan has no cron) |
+| `/api/cg/alerts/check` (`Authorization: Bearer $CRON_SECRET`) | `/coins/markets?vs_currency=usd&ids=…` (one call for every watched coin) | 60 s | Crossed alert → one-shot Expo push → tap opens Price alerts, or the alert's optional action (send / gift / buy) pre-filled for the user to sign. Called every 30 min by `.github/workflows/price-alerts.yml` (Render free plan has no cron) |
 | `/api/cg/data/*` (allowlist, per-path cache) | `/coins/markets` | 60 s | `practice`, `rates` (live price + token picker), `swap`, `spot`, `tokens` (mainnet token values) |
-| | `/coins/{id}/market_chart` | 300 s | `practice/[id]` |
+| | `/coins/{id}/market_chart` | 300 s | `practice/[id]`; `usd-coin` in local currency: `jars/[id]` (dollars vs local), `allowance`, `autopay` (value at set-up vs today), `send` (rate vs 30-day avg), `tokens` (value chart) |
 | | `/onchain/networks/solana/trending_pools`, `/new_pools`, `/onchain/search/pools` | 60 s | `trade` (Discover tabs) |
 | | `/onchain/networks/solana/pools/{pool}`, `/ohlcv/{tf}`, `/trades` | 30 / 60 / 15 s | `trade/[pool]` |
 | | `/onchain/networks/solana/tokens/{mint}/info` | 1 h | `trade/[pool]` safety card |
@@ -83,7 +83,7 @@ Paths outside the allowlist get 404, so the key can't be spent on anything else.
 
 Backend runs on Render: `https://kin-api-vhn4.onrender.com` (free plan; first call after idle can take ~50 s).
 
-Attribution: "Data by CoinGecko" (`CoinGeckoNote`) on Practice, Price alerts, Trade, Swap, Spot, Perps and Your money; `Screen` adds it to every screen whenever the local currency isn't USD (live FX), and Home shows it on the "1 dollar = …" line; onchain pool/token data also shows "On-chain data provided by GeckoTerminal" (`GeckoTerminalNote`, Trade, Trade pool, Spot), both in `mobile/src/components/ui.tsx`. TODO: add `CoinGeckoNote` to Home, Your money (`tokens`), Spot and Perps, which show CoinGecko data without it today.
+Attribution: "Data by CoinGecko" (`CoinGeckoNote`) on Practice, Price alerts, Trade, Swap, Spot, Perps and Your money; `Screen` adds it to every screen whenever the local currency isn't USD (live FX), and Home shows it on the "1 dollar = …" line; onchain pool/token data also shows "On-chain data provided by GeckoTerminal" (`GeckoTerminalNote`, Trade, Trade pool, Spot, Your money; token safety label), both in `mobile/src/components/ui.tsx`.
 
 ## Built from 1 Dec
 Built from 10 Dec 2026 (see `git log`):
