@@ -445,3 +445,15 @@ body { font-family: var(--font-jakarta), system-ui, sans-serif; -webkit-tap-high
   .kd-gift[data-phase="lift"] .kd-gift-fly { animation: kd-crouch 340ms ease-in-out both; }
   .kd-gift[data-phase="fly"] .kd-gift-fly { animation: kd-leap 780ms both; }
 }
+
+/* ── Landing (components/landing/Landing.tsx) ── fixed light page with dark bands, scroll reveal, pillars marquee.
+   light-dark() resolves where the token is defined (:root), so bands redefine the tokens instead of flipping color-scheme. */
+.kin-light { color-scheme: light; --bg: #faf7f3; --surface: #ffffff; --surface-2: #f3eee8; --line: #e9e2d9; --ink: #1b1815; --muted: #776e66; --brand: #e2573b; --good: #1f9d6b; }
+.kin-dark { color-scheme: dark; --bg: #151311; --surface: #1f1c19; --surface-2: #2a2622; --line: #35302b; --ink: #f6f1ea; --muted: #a59b92; --brand: #ec6a4f; --good: #3cc28a; }
+@keyframes kin-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .kin-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.05); }
+  .kin-reveal[data-shown] { opacity: 1; transform: none; }
+  .kin-marquee { animation: kin-marquee 40s linear infinite; }
+  .kin-marquee:hover { animation-play-state: paused; }
+}

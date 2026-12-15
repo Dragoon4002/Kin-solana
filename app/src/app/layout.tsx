@@ -11,7 +11,7 @@ const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], w
 
 export const metadata: Metadata = {
   title: "Kin",
-  description: "Money for the people you love, anywhere.",
+  description: "Crypto that feels like family: allowances, gifts, family pots and practice trading on Solana. Data by CoinGecko.",
   appleWebApp: { capable: true, title: "Kin", statusBarStyle: "black-translucent" },
   icons: { apple: "/maskable-192.png" },
 };
