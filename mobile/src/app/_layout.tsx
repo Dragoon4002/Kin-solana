@@ -12,6 +12,7 @@ import { createSolanaDevnet, MobileWalletProvider } from '@wallet-ui/react-nativ
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { PreviewHost } from '../components/core/PreviewHost'
 import { identity, WalletBridge, walletCache } from '../lib/chain/account'
 import { usePushRouting } from '../lib/push'
 import { RPC_URL } from '../lib/chain/chain'
@@ -38,6 +39,7 @@ export default function Layout() {
     <QueryClientProvider client={queryClient}>
       <MobileWalletProvider cluster={devnet} identity={identity} cache={walletCache}>
         <WalletBridge />
+        <PreviewHost />
         <PushRouting />
         {/* dark page → light icons */}
         <StatusBar style="light" />

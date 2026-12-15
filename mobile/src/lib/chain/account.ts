@@ -12,6 +12,7 @@ import {
   setTransactionMessageLifetimeUsingBlockhash,
   partiallySignTransactionMessageWithSigners,
   getSignatureFromTransaction,
+  isWritableRole,
   type Address,
   type Instruction,
   type Transaction,
@@ -22,6 +23,11 @@ import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { API_URL, rpc } from "./chain";
 import { nameOf } from "./names";
+import { previewOf, type ParsedAcc, type Preview } from "./preview";
+
+// <PreviewHost/> registers this: shows what leaves the wallet and resolves true (continue) / false (cancel).
+let confirmPreview: ((p: Preview) => Promise<boolean>) | null = null;
+export const setPreviewHandler = (f: typeof confirmPreview) => void (confirmPreview = f);
 /** What the wallet app shows when Kin asks to connect or approve. */
 export const identity: AppIdentity = { name: "Kin", uri: "https://getkin.space", icon: "favicon.ico" };
 
@@ -186,7 +192,14 @@ const backInFront = () =>
  */
 export async function sendIxs(ixs: Instruction[]): Promise<string> {
   const payer = await me();
-  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  // Accounts this write can change: read before, and ask simulation for after → plain-words preview.
+  const watch = [
+    ...new Set([payer.address, ...ixs.flatMap((ix) => (ix.accounts ?? []).filter((a) => isWritableRole(a.role)).map((a) => a.address))]),
+  ];
+  const [{ value: blockhash }, { value: pre }] = await Promise.all([
+    rpc.getLatestBlockhash().send(),
+    rpc.getMultipleAccounts(watch, { encoding: "jsonParsed" }).send(),
+  ]);
   const msg = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(payer, m),
@@ -198,9 +211,12 @@ export async function sendIxs(ixs: Instruction[]): Promise<string> {
       encoding: "base64",
       sigVerify: false,
       replaceRecentBlockhash: true,
+      accounts: { addresses: watch, encoding: "jsonParsed" },
     })
     .send();
   if (sim.value.err) throw getSolanaErrorFromTransactionError(sim.value.err);
+  const preview = previewOf(payer.address, pre as ParsedAcc[], (sim.value.accounts ?? []) as ParsedAcc[]);
+  if (preview.show && confirmPreview && !(await confirmPreview(preview))) throw new Error("rejected");
 
   // Wallet signs only; Kin submits. Some wallets (Fake Wallet, used by judges) never really submit on
   // sign-and-send, and this way the payment always goes to our devnet RPC. Claim keys sign first.
