@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
-import { cgData, type Coin } from './market'
+import { cgData, price, type Coin } from './market'
 
 // Practice trading: paper money on live CoinGecko prices. Kept on this device only; nothing is signed or sent.
 
@@ -11,7 +11,7 @@ export type Position = { qty: number; cost: number } // cost = dollars paid for 
 export type Fill = { coin: string; symbol: string; side: 'buy' | 'sell'; qty: number; price: number; at: number }
 /** Practice perp: `size` = position in dollars, `margin` = size / lev taken from cash, `entry` = mark at open. */
 export type PerpPos = { id: string; asset: string; side: 'long' | 'short'; size: number; lev: number; entry: number; margin: number; at: number }
-export type Book = { cash: number; pos: Record<string, Position>; fills: Fill[]; perps?: PerpPos[] } // perps optional: older saves
+export type Book = { cash: number; pos: Record<string, Position>; fills: Fill[]; perps?: PerpPos[]; quizDay?: string } // perps optional: older saves
 
 const KEY = 'kin.practice'
 const fresh = (): Book => ({ cash: START, pos: {}, fills: [], perps: [] })
@@ -69,7 +69,7 @@ export function sell(coin: Coin, dollars: number) {
   })
 }
 
-export const reset = () => set(fresh())
+export const reset = () => set({ ...fresh(), quizDay: book.quizDay }) // keep the quiz day: no second daily prize after a reset
 
 /** Profit/loss in dollars at `mark`. */
 export const perpPnl = (p: PerpPos, mark: number) => (p.side === 'long' ? 1 : -1) * p.size * ((mark - p.entry) / p.entry)
@@ -101,3 +101,44 @@ export const useMarkets = (ids: readonly string[] = COINS) =>
     refetchInterval: 60_000,
     staleTime: 30_000,
   })
+
+// ---------- Daily quiz: questions from live coins/markets data, right answers pay practice cash ----------
+
+export const QUIZ_PRIZE = 100 // practice dollars per right answer
+const today = () => new Date().toDateString()
+export const quizClaimed = (b: Book) => b.quizDay === today()
+
+/** Once per day (device date): QUIZ_PRIZE × right answers into practice cash. Returns dollars paid (0 if already claimed). */
+export function claimQuiz(right: number) {
+  if (quizClaimed(book)) return 0
+  const won = right * QUIZ_PRIZE
+  set({ ...book, cash: book.cash + won, quizDay: today() })
+  return won
+}
+
+export type Question = { q: string; options: string[]; answer: number }
+
+/** 5 questions from live coin data (needs ≥ 2 coins). `fmt` = dollars → shown price; `rand` injectable for tests. */
+export function quiz(coins: Coin[], fmt: (dollars: number) => string = price, rand = Math.random): Question[] {
+  if (coins.length < 2) return []
+  const sym = (c: Coin) => c.symbol.toUpperCase()
+  const any = () => coins[Math.floor(rand() * coins.length)]
+  const which = (q: string, val: (c: Coin) => number): Question => {
+    const i = Math.floor(rand() * coins.length)
+    const j = (i + 1 + Math.floor(rand() * (coins.length - 1))) % coins.length // any other coin
+    const [a, b] = [coins[i], coins[j]]
+    return { q: `${q}: ${sym(a)} or ${sym(b)}?`, options: [sym(a), sym(b)], answer: val(a) >= val(b) ? 0 : 1 }
+  }
+  const line = any()
+  const mark = line.current_price * (1 + (rand() < 0.5 ? -1 : 1) * (0.05 + 0.15 * rand())) // 5–20% off the price, either side
+  const week = any()
+  const w = week.sparkline_in_7d?.price ?? []
+  const weekUp = w.length > 1 ? w[w.length - 1] >= w[0] : (week.price_change_percentage_24h ?? 0) >= 0 // ponytail: no sparkline → 24h move
+  return [
+    which('Which went up more in the last 24 hours', (c) => c.price_change_percentage_24h ?? 0),
+    which('Which is bigger by total market value', (c) => c.market_cap ?? 0),
+    which('Which costs more for one coin', (c) => c.current_price),
+    { q: `Is ${sym(line)} above or below ${fmt(mark)} right now?`, options: ['Above', 'Below'], answer: line.current_price >= mark ? 0 : 1 },
+    { q: `Did ${sym(week)} go up or down over the last 7 days?`, options: ['Up', 'Down'], answer: weekUp ? 0 : 1 },
+  ]
+}

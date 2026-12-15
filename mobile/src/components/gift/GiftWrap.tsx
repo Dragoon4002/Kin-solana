@@ -31,12 +31,14 @@ type Props = {
   /** Hold the gift; resolves with the share URL for a gift link. Throws → note opens again. */
   send: (d: GiftDraft, opensAt: number) => Promise<string | void>
   onClose: () => void
+  /** Pre-filled draft (price-alert push: /gift?to=&amount=). */
+  initial?: Partial<GiftDraft>
 }
 
-export function GiftWrap({ from, suggest, check, send, onClose }: Props) {
+export function GiftWrap({ from, suggest, check, send, onClose, initial }: Props) {
   const now = useNow()
   const symbol = useCurrencySymbol()
-  const [d, setD] = useState<GiftDraft>({ mode: 'name', to: '', amount: '', msg: '' })
+  const [d, setD] = useState<GiftDraft>({ mode: 'name', to: '', amount: '', msg: '', ...initial })
   const set = (p: Partial<GiftDraft>) => setD((x) => ({ ...x, ...p }))
   const [when, setWhen] = useState<When>('day')
   const [picked, setPicked] = useState('')

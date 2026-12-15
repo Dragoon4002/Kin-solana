@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Pressable, Share, Text, View } from 'react-native'
 import { byNext, daysUntil, nextBirthday } from '../components/birthdays/next'
@@ -33,14 +33,15 @@ export default function Birthdays() {
   useRates()
   const me = useMe()
   const { canRead } = useAccount()
-  const [adding, setAdding] = useState(false)
+  const { to } = useLocalSearchParams<{ to?: string }>() // voice pre-fill
+  const [adding, setAdding] = useState(!!to)
   const [err, setErr] = useState('')
   const q = useQuery({ queryKey: ['birthdays', me], queryFn: () => api<{ birthdays: Bday[] }>('/api/birthdays').then((r) => byNext(r.birthdays)), enabled: canRead })
   // Same key + shape as the gifts screen, so both share the cache.
   const gifts = useQuery({ queryKey: ['gifts', me], queryFn: () => listEscrows(me!, 'gift').then((r) => r.escrows), enabled: !!me })
   const reload = () => (q.refetch(), gifts.refetch())
 
-  if (adding) return <AddBirthday onClose={() => (setAdding(false), void q.refetch())} />
+  if (adding) return <AddBirthday to={to} onClose={() => (setAdding(false), void q.refetch())} />
 
   return (
     <ListScreen title="Birthdays" back="/explore" refreshing={q.isRefetching} onRefresh={reload}
@@ -170,7 +171,7 @@ function BirthdayCard({ b, me, sent, onChange }: { b: Bday; me: Address; sent?: 
   )
 }
 
-function AddBirthday({ onClose }: { onClose: () => void }) {
+function AddBirthday({ to, onClose }: { to?: string; onClose: () => void }) {
   const [who, setWho] = useState<Person | null>(null)
   const [month, setMonth] = useState(0)
   const [day, setDay] = useState('')
@@ -193,7 +194,7 @@ function AddBirthday({ onClose }: { onClose: () => void }) {
       }
       footer={<Button title="Save birthday" onPress={save} busy={busy} disabled={!ok} />}
     >
-      <PersonPicker label="Whose birthday?" onPick={setWho} />
+      <PersonPicker label="Whose birthday?" onPick={setWho} initial={to} />
       {who && !who.name ? <ErrorText>Only people on Kin for now.</ErrorText> : null}
       <View className="gap-2">
         <Text className="font-sans-medium text-sm text-muted">Month</Text>

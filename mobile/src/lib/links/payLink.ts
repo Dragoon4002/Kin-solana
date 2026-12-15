@@ -1,5 +1,5 @@
 import { WEB_URL } from "../chain/chain";
-import { FX, getCurrency, toDollars } from "../chain/money";
+import { FX, fromLocal, getCurrency, toDollars } from "../chain/money";
 
 /**
  * "Pay me" link — also what My QR and request links encode.
@@ -22,4 +22,11 @@ export function parseAmt(v: string | null): bigint | null {
 /** Base units → editable local amount string ("442.50"). */
 export function unitsToLocal(units: bigint, currency = getCurrency()): string {
   return (toDollars(units) * (FX[currency] ?? 1)).toFixed(2);
+}
+
+/** `amount` param typed in `cur` (price-alert action; Home sends no `cur`) → editable amount in this phone's currency. */
+export function localAmount(amount = "", cur?: string, currency = getCurrency()): string {
+  if (!/^\d{0,9}(\.\d{0,2})?$/.test(amount)) return "";
+  if (!cur || cur === currency) return amount;
+  return cur in FX && Number(amount) > 0 ? unitsToLocal(fromLocal(amount, cur), currency) : "";
 }

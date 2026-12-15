@@ -7,11 +7,11 @@ import { Band, Button, Chip, Countdown, Delivered, ErrorText, Row, Screen, Sheet
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { dueCount, getMandate, isDone, nextDue, unitOf, type Mandate } from '../../lib/chain/mandates'
-import { formatMoney } from '../../lib/chain/money'
+import { formatMoney, toDollars } from '../../lib/chain/money'
 import { same } from '../../lib/chain/programs'
 import { cancelMandate, collectMandate } from '../../lib/chain/tx'
 import { recordPayment } from '../../lib/social/contacts'
-import { useRates } from '../../lib/rates'
+import { daysSince, fxStats, local, useRateHistory, useRates } from '../../lib/rates'
 
 export default function AutopayDetail() {
   useRates()
@@ -20,6 +20,7 @@ export default function AutopayDetail() {
   const now = useNow(1000)
   const [closed, setClosed] = useState('')
   const q = useQuery({ queryKey: ['mandate', id], queryFn: () => getMandate(id!), enabled: !!id && !!me && !closed, refetchInterval: 8000 })
+  const hist = useRateHistory(q.data ? daysSince(q.data.start) : 0)
 
   // Finished or stopped Autopays close onchain, so they can't be read again.
   if (closed) {
@@ -38,6 +39,7 @@ export default function AutopayDetail() {
   const other = isPayer ? m.payee : m.payer
   const ready = dueCount(m, now)
   const done = isDone(m)
+  const fx = hist.data && hist.data.length > 1 ? fxStats(hist.data, toDollars(m.amount)) : null
 
   return (
     <Screen title="Autopay" back="/autopay" wide footer={<Actions m={m} ready={ready} isPayer={isPayer} onDone={() => void q.refetch()} onClosed={setClosed} />}>
@@ -57,6 +59,7 @@ export default function AutopayDetail() {
         <Row icon={<WhoAvatar a={other} size={40} />} title={<WhoText a={other} me={me} />} sub={isPayer ? 'Gets paid by you' : 'Pays you automatically'} />
         {!done ? <Row title="Next payment" trail={dateLabel(nextDue(m))} /> : null}
         {!done ? <Row title="Last payment" trail={dateLabel(m.start + m.periods * m.period)} /> : null}
+        {fx ? <Row title="Each one when set up" sub={`Worth ${local(Math.abs(fx.gain))} ${fx.gain >= 0 ? 'more' : 'less'} today · Data by CoinGecko`} trail={local(fx.first * toDollars(m.amount))} /> : null}
         <Row title="Still held for this" trail={<Text className="font-display text-2xl text-ink">{formatMoney(m.amount * BigInt(m.periods - m.paid))}</Text>} />
       </View>
     </Screen>

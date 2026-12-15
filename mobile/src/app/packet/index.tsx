@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router, type Href } from 'expo-router'
+import { router, useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
 import { Share, Text, View } from 'react-native'
 import { ClaimList, EnvText, Envelope, ThemePicker, rememberTheme, themeOf } from '../../components/packet/Packet'
@@ -18,12 +18,13 @@ type Made = { url: string; appUrl: string; theme: ThemeKey; total: bigint; share
 export default function Packets() {
   const me = useMe()
   useRates()
-  const [creating, setCreating] = useState(false)
+  const v = useLocalSearchParams<{ amount?: string; count?: string }>() // voice pre-fill
+  const [creating, setCreating] = useState(Object.keys(v).length > 0)
   const [made, setMade] = useState<Made | null>(null)
   const list = useQuery({ queryKey: ['packets', me], queryFn: () => listMyPackets(me!), enabled: !!me })
 
   if (made) return <Ready m={made} onDone={() => (setMade(null), void list.refetch())} />
-  if (creating) return <NewPacket onClose={() => setCreating(false)} onMade={(m) => (setCreating(false), setMade(m))} />
+  if (creating) return <NewPacket v={v} onClose={() => setCreating(false)} onMade={(m) => (setCreating(false), setMade(m))} />
 
   return (
     <ListScreen title="Red packets" back="/explore" refreshing={list.isRefetching} onRefresh={() => void list.refetch()}
@@ -68,10 +69,10 @@ function PacketCard({ p, onDone }: { p: Packet; onDone: () => void }) {
   )
 }
 
-function NewPacket({ onClose, onMade }: { onClose: () => void; onMade: (m: Made) => void }) {
+function NewPacket({ v, onClose, onMade }: { v: { amount?: string; count?: string }; onClose: () => void; onMade: (m: Made) => void }) {
   const [theme, setTheme] = useState<ThemeKey>('lny')
-  const [amount, setAmount] = useState('')
-  const [count, setCount] = useState('5')
+  const [amount, setAmount] = useState(v.amount ?? '')
+  const [count, setCount] = useState(v.count ?? '5')
   const [mode, setMode] = useState<'equal' | 'random'>('random')
   const [check, setCheck] = useState('')
   const { busy, error, run } = useAction()

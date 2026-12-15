@@ -114,7 +114,8 @@ export default function Chat() {
     )
   }
 
-  const ready = canRead && !!addr
+  const self = !!addr && addr === me // no chatting with yourself
+  const ready = canRead && !!addr && !self
   // /request resolves @names only, so both wait for the @name (same as the header's Send money).
   const goMoney = (path: string) => {
     setMoney(false)
@@ -171,6 +172,7 @@ export default function Chat() {
       >
         <ScrollView ref={list} className="flex-1" contentContainerClassName="gap-2 pb-4" onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}>
           {missing ? <Text className="py-16 text-center font-sans text-muted">No one on Kin with that name yet.</Text> : null}
+          {self ? <Text className="py-16 text-center font-sans text-muted">This is you. Chats are for talking with other people.</Text> : null}
           {!canRead ? (
             <Card className="items-center gap-3">
               <Text className="text-center font-sans-semibold text-base text-ink">Your messages are private</Text>

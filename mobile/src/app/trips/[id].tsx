@@ -11,7 +11,7 @@ import { humanError } from '../../lib/chain/errors'
 import { FX, formatMoney, fromLocal, getCurrency } from '../../lib/chain/money'
 import { sendDollars } from '../../lib/chain/tx'
 import { useRates } from '../../lib/rates'
-import { recordPayment } from '../../lib/social/contacts'
+import { recordPayment, registerMe } from '../../lib/social/contacts'
 import { canRemind } from '../../lib/social/reminders'
 import { balances, settleUp, shares, type Transfer } from '../../lib/social/split'
 import {
@@ -44,6 +44,8 @@ export default function TripScreen() {
     queryFn: async () => {
       await syncSettlements(id)
       const trip = await getTrip(id).catch((e: Error) => (/ 404$/.test(e.message) ? null : Promise.reject(e))) // non-members get 404
+      // Members see what I owe in my currency: resync it if the server's copy is stale (read session, no prompt).
+      if (trip && trip.members.find((m) => m.address === me)?.currency !== getCurrency()) void registerMe()
       return { trip, pending: pendingSettlements(id, me!) }
     },
     enabled: canRead && !!me && !!id,
@@ -57,6 +59,7 @@ export default function TripScreen() {
   const [paidTo, setPaidTo] = useState<string[]>([])
   const [nudged, setNudged] = useState<string[]>([])
   const reload = () => void q.refetch()
+  useRates() // live FX for members' currencies
 
   const trip = q.data?.trip
   if (!trip || !me)
@@ -67,6 +70,11 @@ export default function TripScreen() {
     )
 
   const members = [...trip.members].sort((a, b) => Number(b.address === me) - Number(a.address === me))
+  /** " · AED 53.00" in that member's own currency when it isn't mine. */
+  const theirs = (a: string, units: bigint) => {
+    const c = members.find((m) => m.address === a)?.currency
+    return c && c !== getCurrency() ? ` · ${formatMoney(units, c)}` : ''
+  }
   const nameOf = (a: string) => (a === me ? 'You' : `@${members.find((m) => m.address === a)?.name || 'friend'}`)
   const settlements = [...q.data!.pending.filter((p) => !trip.settlements.some((s) => s.hash === p.hash)), ...trip.settlements]
   const bal = balances(
@@ -141,6 +149,7 @@ export default function TripScreen() {
     <ListScreen
       title={trip.name}
       back="/trips"
+      credit={members.some((m) => (m.currency ?? 'USD') !== 'USD') || getCurrency() !== 'USD'}
       refreshing={q.isRefetching}
       onRefresh={reload}
       footer={tab === 'expenses' ? <Button title="Add expense" onPress={() => setAdding(true)} /> : undefined}
@@ -190,7 +199,7 @@ export default function TripScreen() {
                 key={m.address}
                 icon={<Avatar name={m.name} />}
                 title={nameOf(m.address)}
-                sub={v > 0n ? 'Gets back' : v < 0n ? 'Owes' : 'All square'}
+                sub={v > 0n ? `Gets back${theirs(m.address, v)}` : v < 0n ? `Owes${theirs(m.address, -v)}` : 'All square'}
                 trail={<Text className={`font-display text-2xl ${v > 0n ? 'text-good' : v < 0n ? 'text-bad' : 'text-muted'}`}>{formatMoney(v < 0n ? -v : v)}</Text>}
               />
             )
@@ -219,7 +228,7 @@ export default function TripScreen() {
                   key={`${t.from}-${t.to}`}
                   icon={<Avatar name={members.find((m) => m.address === t.from)?.name} />}
                   title={`${nameOf(t.from)} ${t.from === me ? 'pay' : 'pays'} ${nameOf(t.to)}`}
-                  sub={t.from === me ? formatMoney(t.amount) : `${formatMoney(t.amount)} · waiting for ${nameOf(t.from)}`}
+                  sub={`${formatMoney(t.amount)}${theirs(t.from === me ? t.to : t.from, t.amount)}${t.from === me ? '' : ` · waiting for ${nameOf(t.from)}`}`}
                   trail={
                     t.to === me ? (
                       !nudged.includes(t.from) && canRemind(trip.reminders.find((r) => r.from === t.from && r.to === me)?.at) ? (

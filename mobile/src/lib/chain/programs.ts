@@ -1,7 +1,6 @@
 import { getBase58Decoder, getBase64Encoder, type Address, type Base58EncodedBytes, type Decoder, type ReadonlyUint8Array, type Signature } from "@solana/kit";
-import { PROGRAM_ID, rpc, ZERO } from "./chain";
+import { PROGRAM_ID, rpc, ZERO , usdcAccount } from "./chain";
 import { fetchAllMaybeToken } from "@solana-program/token";
-import { usdcAccount } from "./chain";
 import {
   CIRCLE_DISCRIMINATOR, ESCROW_DISCRIMINATOR, fetchCircle, fetchEscrow, fetchPot, fetchStream, getCircleDecoder, getEscrowDecoder,
   getPotDecoder, getStreamDecoder, POT_DISCRIMINATOR, STREAM_DISCRIMINATOR,
@@ -253,6 +252,12 @@ export async function listCircles(me: Address): Promise<Circle[]> {
 }
 
 export const circleHistory = (id: Address) => accountEvents(id);
+
+/** Unix sec the circle started: its CircleStarted event, else estimated from the round clock (late payouts push rounds back). */
+export function circleStart(c: Circle, history: KinEvent[]): number {
+  for (const e of history) if (e.name === "CircleStarted") return Number(e.data.roundStart);
+  return c.roundStart - c.round * c.roundLength;
+}
 
 /** Finished circles close and disappear, so a readable circle is either gathering or running. */
 export type CirclePhase = "gathering" | "running";

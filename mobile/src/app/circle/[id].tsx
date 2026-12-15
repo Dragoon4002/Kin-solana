@@ -10,12 +10,12 @@ import { Amount, Band, Button, Card, Chip, Countdown, ErrorText, Ico, Row, Scree
 import { connect } from '../../lib/chain/account'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
-import { formatMoney } from '../../lib/chain/money'
-import { canSettle, circleHistory, circlePhase, getCircle, same, type Circle, type CircleMember, type CirclePhase, type KinEvent } from '../../lib/chain/programs'
+import { formatMoney, toDollars } from '../../lib/chain/money'
+import { canSettle, circleHistory, circleStart, circlePhase, getCircle, same, type Circle, type CircleMember, type CirclePhase, type KinEvent } from '../../lib/chain/programs'
 import { joinCircle, leaveCircle, payCircle, settleCircle } from '../../lib/chain/tx'
 import { circleLinkUrl } from '../../lib/links/circleLinks'
 import { recordPayment, registerMe } from '../../lib/social/contacts'
-import { useRates } from '../../lib/rates'
+import { daysSince, fxStats, local, useRates, useRateHistory } from '../../lib/rates'
 
 const every = (s: number) =>
   s === 7 * 86_400 ? 'every week' : s === 30 * 86_400 ? 'every month' : s % 86_400 === 0 ? `every ${s / 86_400} days` : `every ${Math.round(s / 60)} min`
@@ -38,6 +38,8 @@ export default function CircleDetail() {
     refetchInterval: 10_000,
   })
   const { busy, error, run } = useAction()
+  const started = q.data?.c.started ? circleStart(q.data.c, q.data.history) : 0
+  const hist = useRateHistory(started ? daysSince(started) : 0) // off until started, and for USD
 
   if (finished) {
     return (
@@ -75,6 +77,7 @@ export default function CircleDetail() {
   const turn = c.members[c.round]
   const roundEnds = c.roundStart + c.roundLength
   const last = c.round === n - 1 // the last payout closes the circle
+  const fx = hist.data && hist.data.length > 1 ? fxStats(hist.data) : null
 
   async function leave() {
     if (await run(() => leaveCircle(c.id))) router.replace('/circle')
@@ -128,6 +131,14 @@ export default function CircleDetail() {
           <Text className="text-center font-sans text-base text-muted">Starts when everyone joins · {open} {open === 1 ? 'spot' : 'spots'} open</Text>
         )}
       </Pad>
+
+      {fx ? (
+        <Pad>
+          <Text className="text-center font-sans text-sm text-muted">
+            Your payout is worth <Text className="font-sans-semibold text-ink">{local(fx.now * toDollars(pot))}</Text> today vs {local(fx.first * toDollars(pot))} when the circle started
+          </Text>
+        </Pad>
+      ) : null}
 
       <View>
         <Band>Turns</Band>

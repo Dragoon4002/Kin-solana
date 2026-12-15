@@ -16,13 +16,13 @@ const SIDES = [['buy', 'Buy'], ['sell', 'Sell']] as const
 
 export default function PracticeCoin() {
   useRates()
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, side: s0, amount: a0 } = useLocalSearchParams<{ id: string; side?: string; amount?: string }>() // side/amount: voice pre-fill
   const book = useBook()
   const markets = useMarkets()
   const coin = markets.data?.find((c) => c.id === id)
   const [days, setDays] = useState<(typeof RANGES)[number][0]>('7')
-  const [side, setSide] = useState<'buy' | 'sell'>('buy')
-  const [amount, setAmount] = useState('')
+  const [side, setSide] = useState<'buy' | 'sell'>(s0 === 'sell' ? 'sell' : 'buy')
+  const [amount, setAmount] = useState(a0 && /^\d{0,9}(\.\d{0,2})?$/.test(a0) ? a0 : '')
   const [err, setErr] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const chart = useQuery({

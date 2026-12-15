@@ -7,9 +7,10 @@ import { Pressable, Switch, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { MyKinko } from '../../components/kinko/PersonKinko'
 import { Band, Button, Card, Ico, IconTile, Row, Screen } from '../../components/ui'
-import { signOut, useAccount } from '../../lib/chain/account'
+import { readToken, signOut, useAccount } from '../../lib/chain/account'
 import { FX, getCurrency } from '../../lib/chain/money'
 import { useRates } from '../../lib/rates'
+import { registerMe } from '../../lib/social/contacts'
 import { setPrivate, usePrivate } from '../../lib/ui/privacy'
 
 // Me (web app/(tabs)/me): Kinko + @name, My QR, privacy, currency with live rates, remove from phone.
@@ -34,6 +35,7 @@ export default function Me() {
   function pick(c: string) {
     localStorage.setItem('kin.currency', c) // same key money.ts getCurrency() reads
     setCurrency(c)
+    if (readToken()) void registerMe() // trip-mates see what I owe in my currency (no wallet prompt; trips resync otherwise)
     Haptics.selectionAsync().catch(() => {})
   }
 

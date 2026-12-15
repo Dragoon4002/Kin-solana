@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 import { GiftReveal } from '../../components/gift/GiftReveal'
-import { GiftWrap } from '../../components/gift/GiftWrap'
+import { GiftWrap, type GiftDraft } from '../../components/gift/GiftWrap'
 import { timeLeft } from '../../components/gift/opens'
 import { EmptyState, ListScreen, Loading, Pad, dateLabel, useAction, useMe, useNow, useWho } from '../../components/programs/kit'
 import { Band, Button, Card, Chip, ErrorText, Ico, IconTile } from '../../components/ui'
@@ -14,6 +15,7 @@ import { nameOf, resolveName } from '../../lib/chain/names'
 import { canRelease, listEscrows, same, type Escrow } from '../../lib/chain/programs'
 import { createEscrow, refundEscrow, releaseEscrow } from '../../lib/chain/tx'
 import { createGiftLink, listGiftLinks, type GiftLink } from '../../lib/links/giftLinks'
+import { localAmount } from '../../lib/links/payLink'
 import { api, loadNameTrie, recordPayment } from '../../lib/social/contacts'
 
 // "$500 when you graduate": money that opens on a date (web app/gift/page.tsx). Send = GiftWrap, open = GiftReveal.
@@ -24,13 +26,20 @@ type Opening = { amount: bigint; from: Address; sender: string; msg: string; id:
 
 export default function Gifts() {
   const me = useMe()
-  const [creating, setCreating] = useState(false)
+  // Price-alert push: /gift?to=@name&amount=&cur= opens the note pre-filled; the sender still signs.
+  const params = useLocalSearchParams<{ to?: string; amount?: string; cur?: string }>()
+  const [prefill, setPrefill] = useState<Partial<GiftDraft> | undefined>(() =>
+    params.to ? { to: params.to.replace(/^@/, '').toLowerCase(), amount: localAmount(params.amount, params.cur) } : undefined)
+  const [creating, setCreating] = useState(!!prefill)
   const [opening, setOpening] = useState<Opening | null>(null)
   const gifts = useQuery({ queryKey: ['gifts', me], queryFn: () => listEscrows(me!, 'gift').then((r) => r.escrows), enabled: !!me })
   const links = useQuery({ queryKey: ['giftLinks', me], queryFn: () => listGiftLinks(me!), enabled: !!me })
   const reload = () => (gifts.refetch(), links.refetch())
 
-  if (creating) return <NewGift me={me} onClose={() => (setCreating(false), reload())} />
+  if (creating)
+    return (
+      <NewGift me={me} initial={prefill} onClose={() => (setCreating(false), setPrefill(undefined), reload())} />
+    )
   if (opening)
     return (
       <GiftReveal amount={opening.amount} sender={opening.sender} msg={opening.msg} onOpen={() => releaseEscrow(opening.id)}
@@ -133,7 +142,7 @@ function GiftLinkCard({ g, me, onDone }: { g: GiftLink; me?: Address; onDone: ()
   )
 }
 
-function NewGift({ me, onClose }: { me?: Address; onClose: () => void }) {
+function NewGift({ me, onClose, initial }: { me?: Address; onClose: () => void; initial?: Partial<GiftDraft> }) {
   const { profile } = useAccount()
   const trie = useQuery({ queryKey: ['nameTrie'], queryFn: loadNameTrie, staleTime: 60_000 }).data // no suggestions on failure; exact lookup still works
   const to = useRef<Address | null>(null) // resolved in check, used by send
@@ -141,6 +150,7 @@ function NewGift({ me, onClose }: { me?: Address; onClose: () => void }) {
     <GiftWrap
       from={profile?.name ?? ''}
       onClose={onClose}
+      initial={initial}
       suggest={(p) => trie?.suggest(p, 6) ?? []}
       check={async (d) => {
         if (d.mode === 'link') return null

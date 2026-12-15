@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { PotFor } from '../../components/pot/PotFor'
@@ -34,13 +34,14 @@ async function myPots(me: Address): Promise<Pot[]> {
 export default function Pots() {
   useRates()
   const me = useMe()
-  const [creating, setCreating] = useState(false)
+  const v = useLocalSearchParams<{ to?: string; amount?: string }>() // voice pre-fill
+  const [creating, setCreating] = useState(Object.keys(v).length > 0)
   const [link, setLink] = useState('')
   const q = useQuery({ queryKey: ['pots', me], queryFn: () => myPots(me!), enabled: !!me })
   // A pot link ends in "#<pot id>"; a bare id works too.
   const pasted = parsePotLink(link.trim().split('#').pop() ?? '')
 
-  if (creating) return <NewPot me={me} onCancel={() => setCreating(false)} />
+  if (creating) return <NewPot me={me} v={v} onCancel={() => setCreating(false)} />
 
   return (
     <ListScreen title="Family pots" back="/explore" refreshing={q.isRefetching} onRefresh={() => q.refetch()} footer={<Button title="Start a pot" onPress={() => setCreating(true)} />}>
@@ -93,13 +94,13 @@ function Chosen({ a, me, onRemove }: { a: Address; me?: Address; onRemove: () =>
   )
 }
 
-function NewPot({ me, onCancel }: { me?: Address; onCancel: () => void }) {
+function NewPot({ me, v, onCancel }: { me?: Address; v: { to?: string; amount?: string }; onCancel: () => void }) {
   const [mode, setMode] = useState<ForWhom>('one')
   const [one, setOne] = useState<Person | null>(null)
   const [some, setSome] = useState<Address[]>([])
   const [picked, setPicked] = useState<Person | null>(null)
   const [pickerKey, setPickerKey] = useState(0)
-  const [target, setTarget] = useState('')
+  const [target, setTarget] = useState(v.amount ?? '')
   const { busy, error, run } = useAction()
   const value = Number(target) > 0 ? fromLocal(target) : 0n
   const bens = mode === 'one' ? (one ? [one.address] : []) : some
@@ -132,7 +133,7 @@ function NewPot({ me, onCancel }: { me?: Address; onCancel: () => void }) {
         <Text className="font-sans-medium text-sm text-muted">Who is it for?</Text>
         <Choice<ForWhom> options={[{ value: 'one', label: 'One person' }, { value: 'some', label: 'A few people' }]} value={mode} onChange={setMode} />
       </View>
-      {mode === 'one' ? <PersonPicker label="Person" onPick={setOne} /> : null}
+      {mode === 'one' ? <PersonPicker label="Person" onPick={setOne} initial={v.to} /> : null}
       {mode === 'some' ? (
         <View className="gap-3">
           {some.length ? (

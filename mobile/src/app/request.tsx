@@ -56,6 +56,7 @@ export default function Request() {
     try {
       const to = await resolveName(name)
       if (!to) return setErr(`No one on Kin is called @${name}.`)
+      if (to === profile?.address) return setErr("That's you. You can't request money from yourself.")
       await createRequest(to, units, note.trim(), due)
       setSentTo(name)
     } catch (e) {
@@ -76,7 +77,7 @@ export default function Request() {
 
   const footer =
     mode === 'person' ? (
-      <Button title={name ? `Ask @${name}` : 'Send request'} busy={busy} disabled={!name || !units} onPress={send} />
+      <Button title={name ? `Ask @${name}` : 'Send request'} busy={busy} disabled={!name || !units || name === handle} onPress={send} />
     ) : (
       <>
         <Pressable

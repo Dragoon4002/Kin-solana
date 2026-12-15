@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
@@ -35,10 +36,11 @@ function market(data: Perp[] | undefined, asset: string) {
 export default function Perps() {
   useRates()
   const muted = useCSSVariable('--color-muted')
-  const [asset, setAsset] = useState<Asset>('SOL')
-  const [side, setSide] = useState<'long' | 'short'>('long')
-  const [size, setSize] = useState('')
-  const [lev, setLev] = useState(5)
+  const p = useLocalSearchParams<{ asset?: string; side?: string; lev?: string; size?: string }>() // voice pre-fill
+  const [asset, setAsset] = useState<Asset>(ASSETS.find(([a]) => a === p.asset)?.[0] ?? 'SOL')
+  const [side, setSide] = useState<'long' | 'short'>(p.side === 'short' || p.side === 'sell' ? 'short' : 'long')
+  const [size, setSize] = useState(p.size && /^\d{0,9}(\.\d{0,2})?$/.test(p.size) ? p.size : '')
+  const [lev, setLev] = useState(LEVERAGE.includes(Number(p.lev)) ? Number(p.lev) : 5)
   const [err, setErr] = useState('')
   const book = useBook()
   const positions = book.perps ?? []

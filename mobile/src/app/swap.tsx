@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
+import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -7,7 +8,9 @@ import { useCSSVariable } from 'uniwind'
 import { GLASS_SHADOW, GlassRing } from '../components/core/Glass'
 import { Button, Chip, ErrorText, goBack, Ico, Sheet } from '../components/ui'
 import { useAccount } from '../lib/chain/account'
+import { fromLocal, toDollars } from '../lib/chain/money'
 import { walletTokens } from '../lib/chain/tokens'
+import { localAmount } from '../lib/links/payLink'
 import { price, quote, SOL_MINT, swap, swapError, toBase, TOKENS, usd, type Quote, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
 import { useRates } from '../lib/rates'
@@ -15,6 +18,7 @@ import { useRates } from '../lib/rates'
 // Swap: any listed Solana token → any other, routed by Jupiter, signed in the wallet app (mainnet, real money).
 // Prices/images from CoinGecko (/coins/markets, same query as Practice). Layout: dark glass "Pay with" and
 // "Receive" cards, flip button overlapping both, white Swap pill pinned at the bottom.
+// Price-alert push: /swap?buy=<coingecko id>&amount=<local>&cur= → pay with USDC, receive that token, amount pre-filled.
 
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: n < 1 ? 6 : 4 })
 
@@ -26,9 +30,14 @@ export default function Swap() {
   const markets = useMarkets(TOKENS.map((t) => t.cg))
   // Same key as Tokens screen → shared cache.
   const wallet = useQuery({ queryKey: ['walletTokens', me], queryFn: () => walletTokens(me!), enabled: !!me, refetchInterval: 30_000 })
-  const [from, setFrom] = useState<Token>(TOKENS[0])
-  const [to, setTo] = useState<Token>(TOKENS[1])
-  const [amount, setAmount] = useState('')
+  const params = useLocalSearchParams<{ buy?: string; amount?: string; cur?: string }>()
+  const buy = TOKENS.find((t) => t.cg === params.buy && t.cg !== 'usd-coin')
+  const [from, setFrom] = useState<Token>(buy ? TOKENS[1] : TOKENS[0])
+  const [to, setTo] = useState<Token>(buy ?? TOKENS[1])
+  const [amount, setAmount] = useState(() => {
+    const a = buy ? localAmount(params.amount, params.cur) : ''
+    return Number(a) > 0 ? toDollars(fromLocal(a)).toFixed(2) : '' // local money → USDC (1 USDC = 1 dollar)
+  })
   const [q, setQ] = useState<Quote | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)

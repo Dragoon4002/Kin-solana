@@ -7,6 +7,8 @@ import { IconTile, Screen, type IconName } from '../components/ui'
 const TILES: [Href, string, string, IconName][] = [
   ['/practice', 'Practice spot', 'Buy and sell coins at live prices', 'sparkle'],
   ['/perps', 'Practice perps', 'Go long or short with leverage', 'customize'],
+  ['/whatif', 'What if', 'What your money would be worth now', 'schedule'],
+  ['/quiz', 'Money quiz', 'Five questions a day, win practice cash', 'education'],
 ]
 
 export default function Trading() {

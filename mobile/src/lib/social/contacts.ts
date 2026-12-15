@@ -5,6 +5,7 @@ import { Trie } from "./trie";
 import { dropReadToken, getAccount, readToken, ensureReadSession } from "../chain/account";
 import { HANDLE_RE } from "../chain/names";
 import { API_URL } from "../chain/chain";
+import { getCurrency } from "../chain/money";
 
 // Client API for the phonebook graph (/api/contacts, /api/requests).
 // Auth: read-session Bearer token when we have one (no wallet prompt); else a wallet signature (ed25519, base58)
@@ -111,11 +112,12 @@ export async function publishLook(look: Look): Promise<void> {
 
 /**
  * Put me in the phonebook so people can find me. Fire-and-forget; never throws.
- * Also tells the server whose invite link I came from (`kin.ref`); server keeps only the first.
+ * Also tells the server whose invite link I came from (`kin.ref`); server keeps only the first,
+ * and my display currency (trip-mates see what I owe in it). Call again after changing currency.
  */
 export async function registerMe(look?: Look): Promise<void> {
   const ref = localStorage.getItem("kin.ref") ?? "";
-  await api("/api/contacts/me", "POST", { look, ref: HANDLE_RE.test(ref) ? ref : undefined }).catch(() => {});
+  await api("/api/contacts/me", "POST", { look, ref: HANDLE_RE.test(ref) ? ref : undefined, currency: getCurrency() }).catch(() => {});
 }
 
 export type Invites = { invited: { name: string; at: number; active: boolean }[]; invitedBy: string | null };
@@ -130,7 +132,9 @@ const PEOPLE = (who: string) => `kin.people.${who}`;
 export function listContacts(): Promise<Phonebook> {
   const who = savedAddress();
   if (bookCache && bookCache.who === who && Date.now() - bookCache.at < 30_000) return bookCache.p;
-  const p = api<Phonebook>("/api/contacts");
+  // Never list me as one of "my people": no chatting with, requesting from or picking yourself.
+  const notMe = <T extends { address: string }>(xs: T[] = []) => xs.filter((x) => x.address !== who);
+  const p = api<Phonebook>("/api/contacts").then((b) => ({ ...b, contacts: notMe(b.contacts), recents: notMe(b.recents), suggested: notMe(b.suggested) }));
   bookCache = { who, at: Date.now(), p };
   p.then(
     (book) => {

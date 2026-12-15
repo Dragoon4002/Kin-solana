@@ -33,11 +33,28 @@ export const price = (n: number | string) => {
 
 export type Coin = {
   id: string; symbol: string; name: string; image: string; current_price: number
-  price_change_percentage_24h: number | null; high_24h: number; low_24h: number
+  price_change_percentage_24h: number | null; high_24h: number; low_24h: number; market_cap?: number
   sparkline_in_7d?: { price: number[] }
 }
 /** [ms, price] */
 export type Series = { prices: [number, number][] }
+
+/** CoinGecko price history of `coin` in `cur` over `days`: [ms, price][]. */
+export const pastPrices = async (coin: string, cur: string, days: string) =>
+  (await cgData<Series>(`coins/${coin}/market_chart?vs_currency=${cur.toLowerCase()}&days=${days}`)).prices
+/** `put` at the first price → what it's worth at the last. */
+export function grown(put: number, prices: [number, number][]) {
+  const first = prices[0]?.[1] ?? 0
+  return put && first ? (put * (prices.at(-1)?.[1] ?? 0)) / first : 0
+}
+
+/** Total value over time = Σ qty × price per coin. Series are aligned from the newest point back (CoinGecko returns the same
+ *  spacing for the same `days`), cut to the shortest. ponytail: today's quantities for the whole window (no balance history). */
+export function valueSeries(held: { qty: number; prices: [number, number][] }[]): [number, number][] {
+  const n = Math.min(...held.map((h) => h.prices.length))
+  if (!held.length || n < 1) return []
+  return held[0].prices.slice(-n).map(([t], i) => [t, held.reduce((a, h) => a + h.qty * h.prices[h.prices.length - n + i][1], 0)])
+}
 
 export type Pool = {
   id: string
@@ -58,7 +75,7 @@ export type Ohlcv = { data: { attributes: { ohlcv_list: [number, number, number,
 export type Trade = { id: string; attributes: { kind: 'buy' | 'sell'; volume_in_usd: string; block_timestamp: string; tx_hash: string } }
 export type TokenInfo = {
   data: { attributes: {
-    symbol: string; gt_score: number | null; gt_verified: boolean; mint_authority: string | null; freeze_authority: string | null
+    symbol: string; coingecko_coin_id: string | null; gt_score: number | null; gt_verified: boolean; mint_authority: string | null; freeze_authority: string | null
     is_honeypot: boolean | 'unknown' | null; developer_holding_percentage: string | null
     holders: { count: number | null; distribution_percentage: { top_10: string } | null } | null
   } }
@@ -94,6 +111,27 @@ export function safety(info: TokenInfo['data']['attributes']): Safety {
   else if (score < 60) warn.push(`Trust score ${score.toFixed(0)}/100`)
   if (!info.gt_verified) warn.push('Not verified')
   return { level: bad.length ? 'bad' : warn.length ? 'warn' : 'good', reasons: [...bad, ...warn] }
+}
+
+/** GeckoTerminal token info, shared by the pool page and Your money (proxy caches 1 h). Unindexed mint → error. */
+export const tokenInfo = (mint: string) => ({
+  queryKey: ['trade-info', mint],
+  queryFn: () => cgData<TokenInfo>(`onchain/networks/solana/tokens/${mint}/info`),
+  staleTime: 3_600_000,
+})
+
+// ponytail: fixed thresholds; listed wins outright (CoinGecko vetted it), red flags reuse safety()'s "bad" checks.
+export const MIN_HOLDERS = 1000
+export type Verdict = { kind: 'listed' | 'caution' | 'unknown'; reason: string }
+/** Token info → one plain-words label. No info / no score or holders / not listed but no red flags → unknown. */
+export function verdict(info?: TokenInfo['data']['attributes'] | null): Verdict {
+  if (info?.coingecko_coin_id) return { kind: 'listed', reason: 'Listed on CoinGecko' }
+  const holders = info?.holders?.count ?? null
+  if (!info || (info.gt_score == null && holders == null)) return { kind: 'unknown', reason: 'Not on CoinGecko' }
+  const s = safety(info)
+  if (s.level === 'bad') return { kind: 'caution', reason: s.reasons[0] }
+  if (holders != null && holders < MIN_HOLDERS) return { kind: 'caution', reason: `Only ${holders} people hold it` }
+  return { kind: 'unknown', reason: 'Not on CoinGecko' }
 }
 
 // ---------- Jupiter swap (mainnet) ----------

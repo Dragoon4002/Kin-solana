@@ -17,20 +17,20 @@ import { formatMoney, fromLocal, getCurrency } from '../lib/chain/money'
 import { nameOf, resolveName, shortAddr } from '../lib/chain/names'
 import { sendDollars } from '../lib/chain/tx'
 import { createLink } from '../lib/links/claimLink'
-import { parseAmt, unitsToLocal } from '../lib/links/payLink'
-import { useRates } from '../lib/rates'
+import { localAmount, parseAmt, unitsToLocal } from '../lib/links/payLink'
+import { fxStats, local, useRateHistory, useRates } from '../lib/rates'
 import { recordPayment, settleRequest } from '../lib/social/contacts'
 import { CATEGORIES, setCategory, setNote, type CategoryId } from '../lib/ui/categories'
 import { useCurrencySymbol } from '../lib/ui/useCurrencySymbol'
 
 // Web app/src/app/send/SendForm.tsx: Pay to a person or as a link. Keypad instead of the web's typed amount.
-// `to` = @name or raw account, `amt` = exact dollar units (pay link), `amount` = local amount (Home), `note`, `req` = request being paid.
+// `to` = @name or raw account, `amt` = exact dollar units (pay link), `amount` = local amount (Home), `note`, `req` = request being paid,
+// `cur` = currency `amount` was typed in (price-alert push; converted if the phone's currency differs).
 type Mode = 'person' | 'link'
 const MODES = [['person', 'To a person'], ['link', 'As a link']] as const
-const AMOUNT_RE = /^\d{0,9}(\.\d{0,2})?$/
 
 export default function Send() {
-  const params = useLocalSearchParams<{ to?: string; amt?: string; amount?: string; note?: string; req?: string }>()
+  const params = useLocalSearchParams<{ to?: string; amt?: string; amount?: string; cur?: string; note?: string; req?: string }>()
   const rawTo = params.to?.trim() ?? ''
   const toAddr = toAddress(rawTo) // scanned from another app's code: raw account (case-sensitive)
   const to = toAddr ?? rawTo.replace(/^@/, '').toLowerCase()
@@ -46,8 +46,7 @@ export default function Send() {
   const [linkUnits] = useState(() => parseAmt(params.amt ?? null)) // exact dollar units from a pay link win
   const [amount, setAmount] = useState(() => {
     if (linkUnits) return unitsToLocal(linkUnits, currency)
-    const a = params.amount ?? '' // typed local amount from Home's keypad
-    return AMOUNT_RE.test(a) ? a : ''
+    return localAmount(params.amount, params.cur, currency) // typed local amount from Home's keypad / an alert
   })
   const [note, setNoteText] = useState(() => (params.note ?? '').slice(0, 80))
   const [cat, setCat] = useState<CategoryId | null>(null)
@@ -57,6 +56,8 @@ export default function Send() {
   const [copied, setCopied] = useState(false)
 
   const balance = useQuery({ queryKey: ['balance', me], queryFn: () => getBalance(me!), enabled: !!me })
+  const hist = useRateHistory(30, currency)
+  const fx = hist.data && hist.data.length > 1 ? fxStats(hist.data) : null
 
   useEffect(() => {
     if (!to) return
@@ -202,6 +203,11 @@ export default function Send() {
           {amount ? amount : <Text className="text-muted opacity-50">0</Text>}
         </Text>
         {currency !== 'USD' && units > 0n ? <Text className="font-sans text-sm text-muted">≈ {formatMoney(units, 'USD')}</Text> : null}
+        {fx ? (
+          <Text className="text-center font-sans text-xs text-muted">
+            {`1 dollar = ${local(fx.now, currency)} today, ${Math.abs(fx.vsAvg).toFixed(1)}% ${fx.vsAvg >= 0 ? 'better' : 'worse'} than the 30-day average · Data by CoinGecko`}
+          </Text>
+        ) : null}
         {tooLow ? <Text className="font-sans text-sm text-bad">Not enough in your balance ({formatMoney(balance.data!, currency)}).</Text> : null}
       </View>
 

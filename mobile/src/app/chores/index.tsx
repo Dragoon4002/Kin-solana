@@ -25,12 +25,13 @@ const DUE = [
 
 export default function Chores() {
   const me = useMe()
-  const [creating, setCreating] = useState(false)
   const { chores, error, loading, refreshing, refetch, metaOf } = useChores(me)
   const board = useChoreBoard(me)
 
   // Opened from the parent's link/QR (/chores?c=<id>&t=<title>&d=<due>): remember the title, open the chore.
-  const p = useLocalSearchParams<{ c?: string; t?: string; d?: string }>()
+  // From voice (/chores?to=&label=&amount=): open New chore pre-filled.
+  const p = useLocalSearchParams<{ c?: string; t?: string; d?: string; to?: string; label?: string; amount?: string }>()
+  const [creating, setCreating] = useState(!!(p.to || p.label || p.amount))
   useEffect(() => {
     const id = toAddress(p.c)
     if (!id) return
@@ -38,7 +39,7 @@ export default function Chores() {
     router.replace(`/chores/${id}`)
   }, [p.c, p.t, p.d])
 
-  if (creating) return <NewChore me={me} onClose={() => { setCreating(false); void refetch() }} />
+  if (creating) return <NewChore me={me} v={p} onClose={() => { setCreating(false); void refetch() }} />
 
   const all = chores ?? []
   const said = (e: Escrow) => metaOf(e.id).doneAt > 0
@@ -126,10 +127,10 @@ function ChoreRow({ e, me, meta, onDone }: { e: Escrow; me?: Address; meta: Chor
   )
 }
 
-function NewChore({ me, onClose }: { me?: Address; onClose: () => void }) {
+function NewChore({ me, v, onClose }: { me?: Address; v: { to?: string; label?: string; amount?: string }; onClose: () => void }) {
   const [kid, setKid] = useState<Person | null>(null)
-  const [title, setTitle] = useState('')
-  const [amount, setAmount] = useState('')
+  const [title, setTitle] = useState(v.label ?? '')
+  const [amount, setAmount] = useState(v.amount ?? '')
   const [dueIn, setDueIn] = useState(0)
   const [posted, setPosted] = useState<{ id: Address; due: number } | null>(null)
   const { busy, error, run } = useAction()
@@ -179,7 +180,7 @@ function NewChore({ me, onClose }: { me?: Address; onClose: () => void }) {
       }
       footer={<Button title={value ? `Post chore · ${formatMoney(value)}` : 'Post chore'} onPress={post} busy={busy} disabled={!kid || !t || !value || selfKid} />}
     >
-      <PersonPicker label="Who's doing it?" onPick={setKid} />
+      <PersonPicker label="Who's doing it?" onPick={setKid} initial={v.to} />
       <Field label="What's the chore?" placeholder="Dishes" value={title} maxLength={40} onChangeText={setTitle} />
       <View className="flex-row flex-wrap gap-2">
         {IDEAS.map((i) => (

@@ -15,7 +15,7 @@ export type TripSettlement = { hash: string; amount: string; at: number; from: A
 export type TripSummary = { id: string; name: string; members: Person[]; net: string };
 export type Trip = {
   id: string; name: string; createdAt: number; by: Address; settleBy: number | null;
-  members: Person[]; expenses: TripExpense[]; settlements: TripSettlement[]; reminders: { from: Address; to: Address; at: number }[];
+  members: (Person & { currency?: string | null })[]; expenses: TripExpense[]; settlements: TripSettlement[]; reminders: { from: Address; to: Address; at: number }[];
 };
 
 export const listTrips = () => api<{ trips: TripSummary[] }>("/api/trips").then((r) => r.trips);

@@ -3,14 +3,16 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Celebrate } from '../../components/kinko/Celebrate'
-import { Loading, MoneyInput, Pad, jarMeta, useAction, useMe } from '../../components/programs/kit'
+import { Loading, MoneyInput, Pad, dateLabel, jarMeta, useAction, useMe } from '../../components/programs/kit'
+import { Spark } from '../../components/trade/Chart'
 import { Amount, Band, Button, Chip, ErrorText, IconTile, Ring, Row, Screen, Sheet } from '../../components/ui'
-import { toAddress } from '../../lib/chain/chain'
+import { rpc, toAddress } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
-import { formatMoney, fromLocal } from '../../lib/chain/money'
+import { formatMoney, fromLocal, getCurrency, toDollars } from '../../lib/chain/money'
 import { getPot, isJar, potAdds, same, txEvents } from '../../lib/chain/programs'
 import { closePot, contributePot } from '../../lib/chain/tx'
-import { useRates } from '../../lib/rates'
+import { daysSince, fxStats, local, useRateHistory, useRates } from '../../lib/rates'
+import { usePrivate } from '../../lib/ui/privacy'
 
 export default function JarDetail() {
   useRates()
@@ -19,11 +21,16 @@ export default function JarDetail() {
   const q = useQuery({
     queryKey: ['pot', id],
     queryFn: async () => {
-      const [pot, adds] = await Promise.all([getPot(id!), potAdds(id!).catch(() => [])])
-      return { pot, adds }
+      const [pot, adds, sigs] = await Promise.all([getPot(id!), potAdds(id!).catch(() => []), rpc.getSignaturesForAddress(id!).send().catch(() => [])])
+      // Jar start = its oldest transaction (newest first, max 1000; older jars fall back to 30 days).
+      const start = sigs.length && sigs.length < 1000 ? Number(sigs.at(-1)!.blockTime ?? 0) || null : null
+      return { pot, adds, start }
     },
     enabled: !!id,
   })
+  const start = q.data?.start ?? null
+  const hist = useRateHistory(start ? daysSince(start) : 30)
+  const hidden = usePrivate()
   const [amount, setAmount] = useState('')
   const [sheet, setSheet] = useState<'' | 'add' | 'break'>('')
   const [party, setParty] = useState(0n)
@@ -37,6 +44,8 @@ export default function JarDetail() {
   const { name, icon } = jarMeta(pot.id)
   const pct = Number(pot.balance) / Number(pot.target)
   const left = pot.target - pot.balance
+  // ponytail: treats today's balance as held since the start (no per-deposit timing); fine for a savings habit nudge.
+  const fx = hist.data && hist.data.length > 1 && pot.balance > 0n ? fxStats(hist.data, toDollars(pot.balance)) : null
 
   async function add() {
     const value = fromLocal(amount)
@@ -86,6 +95,20 @@ export default function JarDetail() {
           <Text className="font-sans text-sm text-muted">{formatMoney(left)} to go</Text>
         )}
       </Pad>
+
+      {fx ? (
+        <Pad className="flex-row items-center gap-3">
+          <View className="flex-1 gap-0.5">
+            <Text className="font-sans-semibold text-sm text-ink">
+              {`Saving in dollars ${fx.gain >= 0 ? 'earned' : 'cost'} you ${hidden ? '••••' : local(Math.abs(fx.gain))} vs keeping ${getCurrency()}`}
+            </Text>
+            <Text className="font-sans text-xs text-muted">
+              {`${start ? `Since ${dateLabel(start)}` : 'Last 30 days'} · 1 dollar went ${local(fx.first)} → ${local(fx.now)}`}
+            </Text>
+          </View>
+          <Spark values={hist.data!.map(([, v]) => v)} width={96} height={32} />
+        </Pad>
+      ) : null}
 
       <View>
         <Band>Added lately</Band>

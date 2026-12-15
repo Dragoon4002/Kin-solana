@@ -12,20 +12,22 @@ export type Person = { address: Address; name: string } // name '' = not on Kin 
 /**
  * Pick a recipient (web components/social/PersonPicker.tsx). Calls onPick with a resolved Person, or null when cleared.
  * Recent people as a one-tap avatar row; "Add new" opens the @name field with autocomplete.
- * `recents={false}` = field only; `exclude` (@names or accounts) hides people already chosen.
+ * `recents={false}` = field only; `exclude` (@names or accounts) hides people already chosen; `initial` = @name to look up on open (voice pre-fill).
  */
-export function PersonPicker({ label = 'To', onPick, recents: showRecents = true, exclude }: {
+export function PersonPicker({ label = 'To', onPick, recents: showRecents = true, exclude, initial }: {
   label?: string
   onPick: (p: Person | null) => void
   recents?: boolean
   exclude?: Set<string>
+  initial?: string
 }) {
   const { canRead, profile } = useAccount()
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initial ?? '')
   const [found, setFound] = useState<Person | null>(null)
   const [miss, setMiss] = useState(false)
+  const [self, setSelf] = useState(false)
   const [allRecents, setRecents] = useState<Person[]>([])
-  const [typing, setTyping] = useState(false)
+  const [typing, setTyping] = useState(!!initial)
   const [trie, setTrie] = useState<Trie | null>(null)
 
   // Only with a read session: loading people must never open the wallet on its own.
@@ -34,6 +36,8 @@ export function PersonPicker({ label = 'To', onPick, recents: showRecents = true
   }, [canRead, showRecents])
 
   function pick(p: Person) {
+    if (p.address === profile?.address) return setSelf(true) // can't pick yourself
+    setSelf(false)
     setMiss(false)
     setFound(p)
     onPick(p)
@@ -42,6 +46,7 @@ export function PersonPicker({ label = 'To', onPick, recents: showRecents = true
   async function lookup(v: string) {
     setQ(v)
     setMiss(false)
+    setSelf(false)
     setFound(null)
     onPick(null)
     const pasted = toAddress(v.trim()) // account from another app: pay it directly (send screen warns)
@@ -52,6 +57,11 @@ export function PersonPicker({ label = 'To', onPick, recents: showRecents = true
     if (a) pick({ address: a, name: h })
     else setMiss(true)
   }
+
+  useEffect(() => {
+    const h = initial?.replace(/^@/, '').toLowerCase()
+    if (h) resolveName(h).then((a) => (a ? pick({ address: a, name: h }) : setMiss(true)), () => setMiss(true))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, on open
 
   const recents = exclude ? allRecents.filter((p) => !exclude.has(p.name) && !exclude.has(p.address)) : allRecents
   const showField = typing || recents.length === 0
@@ -89,7 +99,7 @@ export function PersonPicker({ label = 'To', onPick, recents: showRecents = true
       ) : null}
       {showField ? (
         <View className="gap-1.5">
-          <Field placeholder="@name" autoCapitalize="none" autoCorrect={false} autoFocus={typing || !showRecents} value={q} onChangeText={lookup} accessibilityLabel="Kin name" />
+          <Field placeholder="@name" autoCapitalize="none" autoCorrect={false} autoFocus={(typing && !initial) || !showRecents} value={q} onChangeText={lookup} accessibilityLabel="Kin name" />
           {suggestions.length > 0 ? (
             <View className="overflow-hidden rounded-2xl border border-line bg-surface" accessibilityLabel="Suggestions">
               {suggestions.map((n) => (
@@ -103,6 +113,7 @@ export function PersonPicker({ label = 'To', onPick, recents: showRecents = true
               ))}
             </View>
           ) : null}
+          {self ? <Text className="font-sans text-xs text-muted">That&apos;s you. Pick someone else.</Text> : null}
           {miss && !suggestions.length ? <Text className="font-sans text-xs text-muted">No one on Kin with that name yet.</Text> : null}
           {found && q ? (
             <View className="flex-row items-center gap-3 rounded-2xl bg-good-soft px-3 py-2">

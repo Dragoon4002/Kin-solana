@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Image, Text, View } from 'react-native'
 import { ListScreen, Loading, Pad } from '../components/programs/kit'
 import { Spark } from '../components/trade/Chart'
-import { Band, ErrorText, GeckoTerminalNote, Row } from '../components/ui'
+import { Band, ErrorText, GeckoTerminalNote, Row, SafeLabel } from '../components/ui'
 import { cgData, pct, price, TOKENS, type PoolList, type Token } from '../lib/market'
 import { useMarkets } from '../lib/practice'
 import { useRates } from '../lib/rates'
@@ -56,7 +56,13 @@ export default function Spot() {
                 onPress={() => open(t)}
                 icon={<Image source={{ uri: c.image }} className="size-10 rounded-full" />}
                 title={t.symbol}
-                sub={c.name}
+                sub={
+                  <View>
+                    <Text numberOfLines={1} className="font-sans text-sm text-muted">{c.name}</Text>
+                    {/* ponytail: row only exists when CoinGecko /coins/markets returned it, so it is listed by definition */}
+                    <SafeLabel v={{ kind: 'listed', reason: '' }} />
+                  </View>
+                }
                 trail={
                   opening === t.mint ? (
                     <ActivityIndicator />

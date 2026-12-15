@@ -7,10 +7,10 @@ import { useCSSVariable } from 'uniwind'
 import { Loading } from '../../components/programs/kit'
 import { Candles } from '../../components/trade/Chart'
 import { unlock } from '../../lib/chain/account'
-import { Band, Button, Chip, CoinGeckoNote, ErrorText, GeckoTerminalNote, inputClass, Row, Screen, Tabs } from '../../components/ui'
+import { Band, Button, Chip, CoinGeckoNote, ErrorText, GeckoTerminalNote, inputClass, Row, SafeLabel, Screen, Tabs } from '../../components/ui'
 import {
-  cgData, compact, mintOf, pct, price, quote, safety, SOL_MINT, swap, swapError, toBase, tokenFor, USDC_MAIN, usd,
-  type Ohlcv, type PoolOne, type Quote, type TokenInfo, type Trade,
+  cgData, compact, mintOf, pct, price, quote, safety, SOL_MINT, swap, swapError, toBase, tokenFor, tokenInfo, USDC_MAIN, usd, verdict,
+  type Ohlcv, type PoolOne, type Quote, type Trade,
 } from '../../lib/market'
 import { useRates } from '../../lib/rates'
 
@@ -41,7 +41,7 @@ export default function PoolScreen() {
   const trades = useQuery({ queryKey: ['trade-trades', pool], queryFn: () => cgData<{ data: Trade[] }>(`${SOL}/pools/${pool}/trades`), refetchInterval: 15_000 })
   const base = p.data ? tokenFor(p.data, p.data.data.relationships.base_token) : undefined
   const mint = p.data ? mintOf(p.data.data.relationships.base_token.data) : undefined
-  const info = useQuery({ queryKey: ['trade-info', mint], queryFn: () => cgData<TokenInfo>(`${SOL}/tokens/${mint}/info`), enabled: !!mint })
+  const info = useQuery({ ...tokenInfo(mint ?? ''), enabled: !!mint })
 
   if (!p.data) return <Screen credit={false} title="Trade" back="/trade">{p.isError ? <ErrorText>{"Couldn't load this pool."}</ErrorText> : <Loading />}</Screen>
 
@@ -85,6 +85,7 @@ export default function PoolScreen() {
         ))}
       </View>
 
+      {info.isLoading ? null : <SafeLabel v={verdict(info.data?.data.attributes)} />}
       <SafetyCard safe={safe} loading={info.isLoading} score={info.data?.data.attributes.gt_score ?? null} />
 
       {mint && base ? <SwapBox mint={mint} sym={sym} decimals={base.attributes.decimals} priceUsd={Number(a.base_token_price_usd)} level={safe?.level} /> : null}

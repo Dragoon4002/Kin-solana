@@ -50,3 +50,19 @@ export function mandatePart(m: Mandate, me: Address, t = nowSec()): Part {
 }
 
 export const sum = (parts: Part[]): Part => parts.reduce((a, p) => part(a.yours + p.yours, a.coming + p.coming), part());
+
+export type Lists = { balance?: bigint; pots?: Pot[]; streams?: Stream[]; circles?: Circle[]; escrows?: Escrow[]; mandates?: Mandate[] };
+export const PLACES = ["Wallet", "Savings jars", "Family pots", "Allowances", "Circles", "Gifts & held", "AutoPay"] as const;
+/** Where my money sits, one Part per PLACES entry (same order). Used by Your money and the voice assistant. */
+export function places(l: Lists, me: Address, t = nowSec()): Part[] {
+  const of = (parts: Part[] | undefined) => sum(parts ?? []);
+  return [
+    part(l.balance ?? 0n),
+    of(l.pots?.filter(isJar).map((x) => potPart(x, me))),
+    of(l.pots?.filter((x) => !isJar(x)).map((x) => potPart(x, me))),
+    of(l.streams?.map((x) => streamPart(x, me, t))),
+    of(l.circles?.map((x) => circlePart(x, me))),
+    of(l.escrows?.map((x) => escrowPart(x, me))),
+    of(l.mandates?.map((x) => mandatePart(x, me, t))),
+  ];
+}

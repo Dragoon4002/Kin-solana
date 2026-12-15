@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Choice, EmptyState, ListScreen, Loading, MoneyInput, Pad, WhoAvatar, dateLabel, useAction, useMe, useWho } from '../../components/programs/kit'
@@ -8,7 +8,7 @@ import { Amount, Band, Button, Card, Chip, ErrorText, Field, Row, Screen } from 
 import type { Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
 import { DAY, EVERY, dueCount, isDone, listMandates, nextDue, unitOf, type Mandate } from '../../lib/chain/mandates'
-import { formatMoney, fromLocal } from '../../lib/chain/money'
+import { formatMoney, fromLocal, getCurrency } from '../../lib/chain/money'
 import { same } from '../../lib/chain/programs'
 import { createMandate } from '../../lib/chain/tx'
 import { recordPayment } from '../../lib/social/contacts'
@@ -19,10 +19,11 @@ const MAX_TIMES = 120
 export default function Autopay() {
   useRates()
   const me = useMe()
-  const [creating, setCreating] = useState(false)
+  const v = useLocalSearchParams<Fill>() // voice pre-fill
+  const [creating, setCreating] = useState(Object.keys(v).length > 0)
   const q = useQuery({ queryKey: ['mandates', me], queryFn: () => listMandates(me!), enabled: !!me })
 
-  if (creating) return <NewAutopay onCancel={() => setCreating(false)} />
+  if (creating) return <NewAutopay v={v} onCancel={() => setCreating(false)} />
   const paying = q.data?.filter((m) => same(m.payer, me)) ?? []
   const getting = q.data?.filter((m) => same(m.payee, me)) ?? []
 
@@ -66,11 +67,13 @@ function MandateRow({ m, me }: { m: Mandate; me?: Address }) {
   )
 }
 
-function NewAutopay({ onCancel }: { onCancel: () => void }) {
+type Fill = { to?: string; amount?: string; every?: string }
+
+function NewAutopay({ v, onCancel }: { v: Fill; onCancel: () => void }) {
   const me = useMe()
   const [to, setTo] = useState<Person | null>(null)
-  const [amount, setAmount] = useState('')
-  const [period, setPeriod] = useState(30 * DAY)
+  const [amount, setAmount] = useState(v.amount ?? '')
+  const [period, setPeriod] = useState(v.every === 'week' ? 7 * DAY : 30 * DAY)
   const [times, setTimes] = useState('6')
   const { busy, error, run } = useAction()
 
@@ -98,8 +101,8 @@ function NewAutopay({ onCancel }: { onCancel: () => void }) {
       }
       footer={<Button title="Start Autopay" onPress={start} busy={busy} disabled={!to || !total || self} />}
     >
-      <PersonPicker label="Who gets paid?" onPick={setTo} />
-      <MoneyInput label="How much each time?" value={amount} onChange={setAmount} />
+      <PersonPicker label="Who gets paid?" onPick={setTo} initial={v.to} />
+      <MoneyInput label="How much each time?" value={amount} onChange={setAmount} hint={getCurrency() !== 'USD' && each > 0n ? `≈ ${formatMoney(each, 'USD')} at today's rate (Data by CoinGecko)` : undefined} />
       <View className="gap-1.5">
         <Text className="font-sans-medium text-sm text-muted">How often?</Text>
         <Choice options={EVERY} value={period} onChange={setPeriod} />

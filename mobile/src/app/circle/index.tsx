@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Kinko } from '../../components/kinko/Kinko'
@@ -22,11 +22,12 @@ const ROUND_LENGTHS = [
 export default function Circles() {
   useRates()
   const me = useMe()
-  const [creating, setCreating] = useState(false)
+  const v = useLocalSearchParams<Fill>() // voice pre-fill
+  const [creating, setCreating] = useState(Object.keys(v).length > 0)
   const [link, setLink] = useState('')
   const q = useQuery({ queryKey: ['circles', me], queryFn: () => listCircles(me!), enabled: !!me })
 
-  if (creating) return <NewCircle onCancel={() => setCreating(false)} />
+  if (creating) return <NewCircle v={v} onCancel={() => setCreating(false)} />
   // Pasted invite link ("…/circle/join#<circle id>") or a bare id. Tapped links open circle/join.tsx directly.
   const invited = toAddress(link.trim().split('#').pop())
 
@@ -66,10 +67,12 @@ function CircleRow({ c, me }: { c: Circle; me?: Address }) {
   )
 }
 
-function NewCircle({ onCancel }: { onCancel: () => void }) {
-  const [amount, setAmount] = useState('')
-  const [length, setLength] = useState(ROUND_LENGTHS[1].value)
-  const [seats, setSeats] = useState(4)
+type Fill = { amount?: string; every?: string; count?: string }
+
+function NewCircle({ v, onCancel }: { v: Fill; onCancel: () => void }) {
+  const [amount, setAmount] = useState(v.amount ?? '')
+  const [length, setLength] = useState(ROUND_LENGTHS[v.every === 'week' ? 0 : 1].value)
+  const [seats, setSeats] = useState(Math.min(MAX, Math.max(2, Number(v.count) || 4))) // ponytail: "5 friends" taken as 5 total, not 5 + you
   const { busy, error, run } = useAction()
   const value = Number(amount) > 0 ? fromLocal(amount) : 0n
   const n = BigInt(seats)

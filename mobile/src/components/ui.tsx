@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Circle, Path, Rect, Svg } from 'react-native-svg'
 import { ScopedVariables, useCSSVariable, useResolveClassNames } from 'uniwind'
 import { formatMoney, getCurrency } from '../lib/chain/money'
+import type { Verdict } from '../lib/market'
 import { usePrivate } from '../lib/ui/privacy'
 import { Ico, type IconName } from './Ico'
 import { Kinko } from './kinko/Kinko'
@@ -473,6 +474,16 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 export const CoinGeckoNote = () => <Text className="font-sans text-xs text-muted">Rates: Data by CoinGecko</Text>
 /** Required next to CoinGecko onchain (GeckoTerminal) data, per the CoinGecko attribution guide. */
 export const GeckoTerminalNote = () => <Text className="font-sans text-xs text-muted">On-chain data provided by GeckoTerminal</Text>
+
+/** CoinGecko token label (market.ts verdict). Put GeckoTerminalNote on the same screen. */
+export function SafeLabel({ v }: { v: Verdict }) {
+  const [cls, text] = {
+    listed: ['text-good', 'Listed on CoinGecko'],
+    caution: ['text-warn', `Be careful: ${v.reason}`],
+    unknown: ['text-muted', 'Unknown token — not on CoinGecko'],
+  }[v.kind]
+  return <Text numberOfLines={1} className={`font-sans-semibold text-xs ${cls}`}>{text}</Text>
+}
 
 /** Quiet centered empty state; optional Kinko on top. */
 export const Empty = ({ children, kinko }: { children: ReactNode; kinko?: boolean }) => (

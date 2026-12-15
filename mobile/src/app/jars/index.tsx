@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { EmptyState, JAR_ICONS, ListScreen, Loading, MoneyInput, Pad, jarMeta, setJarMeta, useAction, useMe } from '../../components/programs/kit'
@@ -15,10 +15,11 @@ import { useRates } from '../../lib/rates'
 export default function Jars() {
   useRates()
   const me = useMe()
-  const [creating, setCreating] = useState(false)
+  const v = useLocalSearchParams<{ label?: string; amount?: string }>() // voice pre-fill
+  const [creating, setCreating] = useState(Object.keys(v).length > 0)
   const q = useQuery({ queryKey: ['jars', me], queryFn: () => listPots(me!).then((ps) => ps.filter(isJar)), enabled: !!me })
 
-  if (creating) return <NewJar onCancel={() => setCreating(false)} />
+  if (creating) return <NewJar v={v} onCancel={() => setCreating(false)} />
   const saved = q.data?.reduce((a, p) => a + p.balance, 0n) ?? 0n
 
   return (
@@ -59,11 +60,11 @@ export default function Jars() {
   )
 }
 
-function NewJar({ onCancel }: { onCancel: () => void }) {
+function NewJar({ v, onCancel }: { v: { label?: string; amount?: string }; onCancel: () => void }) {
   const me = useMe()
-  const [name, setName] = useState('')
+  const [name, setName] = useState(v.label ?? '')
   const [icon, setIcon] = useState<IconName>('jars')
-  const [goal, setGoal] = useState('')
+  const [goal, setGoal] = useState(v.amount ?? '')
   const { busy, error, run } = useAction()
   const value = Number(goal) > 0 ? fromLocal(goal) : 0n
   const n = name.trim()

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { router, type Href } from 'expo-router'
+import { router, useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { EmptyState, ListScreen, Loading, Pad } from '../../components/programs/kit'
@@ -14,11 +14,12 @@ import { createTrip, listTrips } from '../../lib/social/trips'
 
 export default function Trips() {
   const { profile, canRead } = useAccount()
-  const [creating, setCreating] = useState(false)
+  const { label } = useLocalSearchParams<{ label?: string }>() // voice pre-fill
+  const [creating, setCreating] = useState(!!label)
   // Only with a read session: loading must never open the wallet on its own.
   const q = useQuery({ queryKey: ['trips', profile?.address], queryFn: listTrips, enabled: canRead })
 
-  if (creating) return <NewTrip onClose={() => setCreating(false)} />
+  if (creating) return <NewTrip label={label} onClose={() => setCreating(false)} />
 
   return (
     <ListScreen title="Trips" back="/explore" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} footer={<Button title="New trip" onPress={() => setCreating(true)} />}>
@@ -50,8 +51,8 @@ export default function Trips() {
   )
 }
 
-function NewTrip({ onClose }: { onClose: () => void }) {
-  const [name, setName] = useState('')
+function NewTrip({ label, onClose }: { label?: string; onClose: () => void }) {
+  const [name, setName] = useState(label ?? '')
   const [people, setPeople] = useState<Person[]>([])
   const [pickerKey, setPickerKey] = useState(0)
   const [busy, setBusy] = useState(false)
