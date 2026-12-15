@@ -1,6 +1,7 @@
 import { resolveName, HANDLE_RE } from "@/lib/chain/names";
 import { q, route, UPSERT_ME, verifiedName } from "@/lib/server/graph";
 import { notify } from "@/lib/server/push";
+import { CURRENCIES } from "@/lib/server/coingecko";
 
 const ID = /^[a-z]{2,12}$/;
 
@@ -16,13 +17,15 @@ function cleanLook(v: unknown): string | null {
 /**
  * Register the caller in the phonebook (sign-up, unlock, after collecting a link) so others can
  * find them; optionally publish their Kinko look so others see their character.
+ * `currency` = their display currency (Me screen), shown to trip-mates next to what they owe.
  * `ref` = the @name whose invite link they opened. First referrer wins, forever; self-refs ignored.
  */
 export function POST(req: Request) {
   return route(req, { ok: true }, async (me, b) => {
     const look = cleanLook(b.look);
+    const currency = ["USD", ...CURRENCIES].includes(b.currency as string) ? (b.currency as string) : null;
     const meName = await verifiedName(me);
-    await q(`${UPSERT_ME} SET me.look = coalesce($look, me.look) RETURN me.address`, { me, meName, look });
+    await q(`${UPSERT_ME} SET me.look = coalesce($look, me.look), me.currency = coalesce($currency, me.currency) RETURN me.address`, { me, meName, look, currency });
 
     const ref = typeof b.ref === "string" ? b.ref.toLowerCase() : "";
     const inviter = HANDLE_RE.test(ref) ? await resolveName(ref).catch(() => null) : null;

@@ -5,7 +5,7 @@ import { cg } from "@/lib/server/coingecko";
 const B58 = "[1-9A-HJ-NP-Za-km-z]{32,44}";
 const SOL = `onchain/networks/solana`;
 const ALLOW: [RegExp, number][] = [
-  [/^coins\/markets$/, 60],
+  [/^coins\/markets$/, 20], // voice/price answers: keep close to coingecko.com
   [/^coins\/[a-z0-9-]{1,60}\/market_chart$/, 300],
   [new RegExp(`^${SOL}/(trending_pools|new_pools)$`), 60],
   [/^onchain\/search\/pools$/, 60],

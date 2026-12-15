@@ -11,7 +11,7 @@ import { balances, settleUp } from "@/lib/social/split";
 
 export const MAX_MEMBERS = 20;
 
-type Member = { address: Address; name: string };
+type Member = { address: Address; name: string; currency: string | null }; // currency: set on their Me screen (/api/contacts/me)
 type Expense = {
   id: string; amount: string; note: string; category: string; at: number; by: Address; payer: Address; participants: Address[];
   origAmount: string | null; origCurrency: string | null; rate: number | null;
@@ -27,7 +27,7 @@ export async function loadTrip(id: string, me: Address) {
   );
   if (!trip) return null;
   const [members, expenses, settlements, reminders] = await Promise.all([
-    q<Member>(`MATCH (p:Person)-[:IN]->(:Trip {id: $id}) RETURN p.address AS address, coalesce(p.name, '') AS name ORDER BY name`, { id }),
+    q<Member>(`MATCH (p:Person)-[:IN]->(:Trip {id: $id}) RETURN p.address AS address, coalesce(p.name, '') AS name, p.currency AS currency ORDER BY name`, { id }),
     q<Expense>(
       `MATCH (e:Expense)-[:OF]->(:Trip {id: $id}), (e)-[:PAID_BY]->(payer:Person)
        OPTIONAL MATCH (e)-[:SHARE]->(s:Person)
