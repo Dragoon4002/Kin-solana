@@ -8,6 +8,7 @@
     },
     "name": "Kin",
     "slug": "kin",
+    "icon": "./assets/icon.png",
     "android": {
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
@@ -49,7 +50,12 @@
             "DEFAULT"
           ]
         }
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1f1f1f"
+      }
     },
     "plugins": [
       [
@@ -72,7 +78,33 @@
       [
         "expo-notifications",
         {
-          "color": "#e2573b"
+          "color": "#1f1f1f"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Kin",
+              "label": "Kin",
+              "description": "Your balance in your currency",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Kin listens only after you tap the mic, to answer what you ask.",
+          "speechRecognitionPermission": "Kin turns what you say into text on your phone to answer you.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
         }
       ]
     ]
