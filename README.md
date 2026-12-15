@@ -11,7 +11,7 @@ Entered in the Long Tail hackathon, **Solana Mobile × CoinGecko** track.
 | What | Where |
 |---|---|
 | Program (Solana devnet) | `8BS7dSf31zsGmfFAtoW9JFNPxuYQEL86Paxa5A9iW4wY` · [Explorer](https://explorer.solana.com/address/8BS7dSf31zsGmfFAtoW9JFNPxuYQEL86Paxa5A9iW4wY?cluster=devnet) |
-| Android APK | [kin-v1.0.0-arm64.apk](https://github.com/Dragoon4002/Kin-solana/releases/download/v1.0.0/kin-v1.0.0-arm64.apk) (55 MB) |
+| Android APK | [kin-v1.1.0-arm64.apk](https://github.com/Dragoon4002/Kin-solana/releases/download/v1.1.0/kin-v1.1.0-arm64.apk) (55 MB) |
 | Demo video | TODO |
 
 ## Features
