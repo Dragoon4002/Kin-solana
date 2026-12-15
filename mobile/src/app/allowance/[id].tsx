@@ -6,11 +6,11 @@ import { Bar, Done, Loading, MoneyInput, Pad, WhoAvatar, dateLabel, localParts, 
 import { Band, Button, Card, Chip, Delivered, ErrorText, Ico, Row, Screen, Sheet } from '../../components/ui'
 import { toAddress, type Address } from '../../lib/chain/chain'
 import { humanError } from '../../lib/chain/errors'
-import { formatMoney, fromLocal } from '../../lib/chain/money'
+import { formatMoney, fromLocal, toDollars } from '../../lib/chain/money'
 import { accrued, expiryAfter, getStream, listEscrows, nowSec, same, vestedAt, ZERO, type Escrow, type Stream } from '../../lib/chain/programs'
 import { approveEscrow, cancelStream, createEscrow, releaseEscrow, withdrawStream } from '../../lib/chain/tx'
 import { api, recordPayment } from '../../lib/social/contacts'
-import { useRates } from '../../lib/rates'
+import { daysSince, fxStats, local, useRateHistory, useRates } from '../../lib/rates'
 import { usePrivate } from '../../lib/ui/privacy'
 
 export default function AllowanceDetail() {
@@ -30,6 +30,7 @@ export default function AllowanceDetail() {
     enabled: !!id && !!me && !closed,
     refetchInterval: 8000,
   })
+  const hist = useRateHistory(q.data ? daysSince(q.data.s.start) : 0)
 
   // Fully paid or stopped allowances close, so they can't be read again.
   if (closed) {
@@ -47,6 +48,7 @@ export default function AllowanceDetail() {
   const isPayer = same(s.payer, me)
   const other = isPayer ? s.payee : s.payer
   const reload = () => void q.refetch()
+  const fx = hist.data && hist.data.length > 1 ? fxStats(hist.data, toDollars(s.amount)) : null
 
   return (
     <Screen title="Live allowance" back="/allowance" wide footer={<Actions s={s} isPayer={isPayer} onDone={reload} onClosed={setClosed} />}>
@@ -55,6 +57,8 @@ export default function AllowanceDetail() {
         <Band>Details</Band>
         <Row icon={<WhoAvatar a={other} size={40} />} title={<WhoText a={other} me={me} cls="font-sans-semibold text-base text-ink" />} sub={isPayer ? 'Gets this allowance' : 'Sends you this allowance'} />
         <Row title="Total" trail={<Text className="font-display text-2xl text-ink">{formatMoney(s.amount)}</Text>} />
+        {fx ? <Row title="Total when set up" sub={`Worth ${local(Math.abs(fx.gain))} ${fx.gain >= 0 ? 'more' : 'less'} today · Data by CoinGecko`} trail={local(fx.first * toDollars(s.amount))} /> : null}
+        {nowSec() < s.start ? <Row title="Starts" trail={dateLabel(s.start)} /> : null}
         <Row title={nowSec() < s.end ? 'Grows until' : 'Ended'} trail={dateLabel(s.end)} />
       </View>
       <Pad className="gap-4">
@@ -85,7 +89,7 @@ function Ticker({ s, isPayer }: { s: Stream; isPayer: boolean }) {
         {live && !hidden ? <Text className="ml-1 font-sans-medium text-base text-muted" style={{ fontVariant: ['tabular-nums'] }}>{p.tail}</Text> : null}
       </View>
       <Bar value={vested / Number(s.amount)} />
-      <Text className="font-sans text-sm text-muted">{live ? 'Grows every second' : 'All paid out'}</Text>
+      <Text className="font-sans text-sm text-muted">{t < s.start ? `Starts ${dateLabel(s.start)}` : live ? 'Grows every second' : 'All paid out'}</Text>
     </View>
   )
 }
@@ -126,7 +130,7 @@ function Actions({ s, isPayer, onDone, onClosed }: { s: Stream; isPayer: boolean
     <>
       {done ? <Done>{done}</Done> : null}
       <ErrorText>{!confirm ? error : null}</ErrorText>
-      {!isPayer && open ? <Button title="Collect" onPress={collect} busy={busy} /> : null}
+      {!isPayer && open && nowSec() >= s.start ? <Button title="Collect" onPress={collect} busy={busy} /> : null}
       {isPayer && open && live ? <Button title="Stop allowance" kind="ghost" onPress={askStop} disabled={busy} /> : null}
       <Sheet open={confirm} onClose={() => !busy && setConfirm(false)}>
         <Text className="font-sans-bold text-xl text-ink">Stop this allowance?</Text>
