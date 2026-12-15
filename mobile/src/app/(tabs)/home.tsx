@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ActivityFeed } from '../../components/activity/ActivityFeed'
 import { GLASS_SHADOW, GlassRing } from '../../components/core/Glass'
 import { useExpand, type Seg } from '../../components/home/HomeDrawer'
+import { Voice } from '../../components/home/Voice'
 import { PeopleBook } from '../../components/people/PeopleBook'
 import { Amount, Ico, OnSheet, type IconName } from '../../components/ui'
 import { useAccount } from '../../lib/chain/account'
@@ -176,6 +177,7 @@ export default function Home() {
                 </Pressable>
               ))}
             </View>
+            <Voice />
           </View>
         </ScrollView>
       </OnSheet>
